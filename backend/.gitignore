@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Generated Prisma Client (recreated by `prisma generate` on install and build)
+src/generated/
+
+# Private keys
+*.key
+
+# Environment files (keep the example)
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Test coverage
+coverage/
+
+# Caches
+.cache/
+.vitest/
+.eslintcache
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local database backups (may contain production data)
+backups/

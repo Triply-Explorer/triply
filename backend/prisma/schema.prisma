@@ -1,0 +1,191 @@
+// Prisma schema for the Triply backend.
+// Connection URLs are not set here (Prisma 7): the CLI reads DIRECT_URL via
+// prisma.config.ts, and the app connects with DATABASE_URL through @prisma/adapter-pg.
+//
+// CHECK constraints cannot be expressed in the Prisma schema language. They live in the
+// migration SQL (prisma/migrations/*/migration.sql, section "Custom CHECK constraints")
+// and are documented in docs/database-architecture.md §4.2 and §10.2.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Destination catalog
+// ---------------------------------------------------------------------------
+
+/// Continent of a city's location (not of its country: Istanbul is in Europe, Izmir in Asia).
+/// Converted to display labels ("North America") in the API layer.
+enum Continent {
+  AFRICA
+  ANTARCTICA
+  ASIA
+  EUROPE
+  NORTH_AMERICA
+  OCEANIA
+  SOUTH_AMERICA
+
+  @@map("continent")
+}
+
+/// ISO 3166-1 country. Reference data and foreign-key target for cities.
+model Country {
+  /// ISO 3166-1 alpha-2, upper case ("TR"). CHECK: ^[A-Z]{2}$
+  code         String     @id @db.Char(2)
+  /// ISO 3166-1 alpha-3 ("TUR"), when available. CHECK: ^[A-Z]{3}$
+  iso3         String?    @unique @db.Char(3)
+  /// English display name, stored exactly as shown ("Türkiye"). CHECK: not blank
+  name         String     @unique
+  /// normalizeSearchText(name), maintained by the application. CHECK: not blank
+  searchName   String     @map("search_name")
+  /// Primary continent (GeoNames countryInfo). Null when no source has it.
+  continent    Continent?
+  /// Capital name as published by GeoNames ("Ankara"). CHECK: null or not blank
+  capital      String?
+  /// ISO 4217 code ("TRY"). CHECK: ^[A-Z]{3}$
+  currencyCode String?    @map("currency_code") @db.Char(3)
+  /// English currency name ("Lira"). CHECK: null or not blank
+  currencyName String?    @map("currency_name")
+  /// Language tags in GeoNames order ("tr-TR", "ku"). Empty when unknown.
+  languages    String[]   @default([])
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  cities      City[]
+  homeOf      User[]     @relation("UserHomeCountry")
+  favoritedBy Favorite[]
+
+  @@index([continent])
+  @@map("countries")
+}
+
+/// A destination shown on the globe and the Explore page.
+/// The public API exposes `slug` as `Destination.id`.
+model City {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Stable, immutable public identifier ("izmir", "paris-texas-us"). CHECK: lowercase URL-safe
+  slug        String    @unique
+  countryCode String    @map("country_code") @db.Char(2)
+  /// Display name exactly as shown ("Izmir"). Names are NOT unique. CHECK: not blank
+  name        String
+  /// Native spelling when it differs ("İzmir", "東京"). Searchable. CHECK: null or not blank
+  localName   String?   @map("local_name")
+  /// State / province, used to tell same-named cities apart ("Texas"). CHECK: null or not blank
+  adminRegion String?   @map("admin_region")
+  /// buildCitySearchName(name, localName), maintained by the application. CHECK: not blank
+  searchName  String    @map("search_name")
+  continent   Continent
+  /// WGS 84 degrees. CHECK: -90..90
+  latitude    Float     @db.DoublePrecision
+  /// WGS 84 degrees. CHECK: -180..180
+  longitude   Float     @db.DoublePrecision
+  /// IANA time zone ("Europe/Istanbul"). Validated in the application. CHECK: not blank
+  timezone    String
+  /// Optional curated description. CHECK: null or not blank
+  description String?
+  /// GeoNames geonameid. CHECK: > 0
+  geonamesId  Int?      @unique @map("geonames_id")
+  /// Wikidata item ("Q406" = Istanbul). CHECK: ^Q[1-9][0-9]*$
+  wikidataId  String?   @unique @map("wikidata_id")
+  /// GeoNames population. Null when unknown. CHECK: null or > 0
+  population  Int?
+  /// National capital (GeoNames feature code PPLC).
+  isCapital   Boolean   @default(false) @map("is_capital")
+  /// Curated featured destination (the original 12).
+  isFeatured  Boolean   @default(false) @map("is_featured")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country     Country    @relation(fields: [countryCode], references: [code], onDelete: Restrict, onUpdate: Cascade)
+  favoritedBy Favorite[]
+
+  @@index([countryCode])
+  @@index([continent])
+  @@index([population(sort: Desc)])
+  @@index([isFeatured])
+  @@map("cities")
+}
+
+// ---------------------------------------------------------------------------
+// Identity & Access, personal travel profile (database-architecture §4.1, §4.6)
+// ---------------------------------------------------------------------------
+
+/// Registered account. Guests have no row. Never exposed with passwordHash.
+model User {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Trimmed, lower case. CHECK: email = lower(email), length 3-254
+  email             String    @unique
+  /// Argon2id PHC string; never the password. CHECK: starts with $argon2id$
+  passwordHash      String    @map("password_hash")
+  /// CHECK: length 1-50, not blank
+  displayName       String    @map("display_name")
+  /// https URL. CHECK: null or https://, length <= 2048
+  avatarUrl         String?   @map("avatar_url")
+  /// CHECK: null or length <= 500
+  bio               String?
+  homeCountryCode   String?   @map("home_country_code") @db.Char(2)
+  /// ISO 4217. CHECK: ^[A-Z]{3}$
+  preferredCurrency String?   @map("preferred_currency") @db.Char(3)
+  /// Incremented on password change and logout-all; access tokens carry it, older ones are rejected.
+  tokenVersion      Int       @default(0) @map("token_version")
+  passwordChangedAt DateTime? @map("password_changed_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  homeCountry   Country?       @relation("UserHomeCountry", fields: [homeCountryCode], references: [code], onDelete: SetNull, onUpdate: Cascade)
+  refreshTokens RefreshToken[]
+  favorites     Favorite[]
+
+  @@map("users")
+}
+
+/// Login session. Only the SHA-256 hash of the cookie value is stored.
+model RefreshToken {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  /// All tokens rotated from one login share a family; reuse revokes the family.
+  familyId     String    @map("family_id") @db.Uuid
+  /// Hex SHA-256. CHECK: ^[0-9a-f]{64}$
+  tokenHash    String    @unique @map("token_hash")
+  /// CHECK: expires_at > created_at
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(6)
+  replacedById String?   @unique @map("replaced_by_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replacedBy RefreshToken? @relation("RefreshTokenRotation", fields: [replacedById], references: [id], onDelete: SetNull)
+  replaces   RefreshToken? @relation("RefreshTokenRotation")
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+/// A user's favorite: exactly one target (city or country). CHECK: num_nonnulls(city_id, country_code) = 1
+model Favorite {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  cityId      String?  @map("city_id") @db.Uuid
+  countryCode String?  @map("country_code") @db.Char(2)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city    City?    @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  country Country? @relation(fields: [countryCode], references: [code], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, cityId])
+  @@unique([userId, countryCode])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([cityId])
+  @@map("favorites")
+}

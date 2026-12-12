@@ -1,0 +1,732 @@
+# TRIPLY — REST API Contract (v1)
+
+| | |
+|---|---|
+| **Status** | Implemented: health, `GET /destinations`, `GET /destinations/:slug`, `GET /countries`, `GET /destinations/:slug/weather`, `GET /destinations/:slug/guide`, `/random`, `/:slug/images`, `/:slug/places`, `/:slug/time`, `GET /currencies/rates` (see §5.0 for current limits), authentication, profile and favorites (§7). Everything else is a proposal. |
+| **Base path** | `/api/v1` |
+| **Format** | JSON (UTF-8), `camelCase` field names |
+| **Related documents** | [database-architecture.md](database-architecture.md) · [backend-roadmap.md](backend-roadmap.md) |
+
+This contract is the agreement between the backend (Person 2) and the frontend (Person 1).
+The **destination endpoints are designed to be a drop-in replacement for the frontend's
+temporary 12-city dataset**: the list endpoint returns objects that match the existing
+`Destination` interface exactly.
+
+---
+
+## Contents
+
+1. [General conventions](#1-general-conventions)
+2. [Response format](#2-response-format)
+3. [Error codes](#3-error-codes)
+4. [Pagination, sorting, search and filters](#4-pagination-sorting-search-and-filters)
+5. [Priority endpoints: Destination Catalog](#5-priority-endpoints-destination-catalog)
+6. [DTO reference](#6-dto-reference)
+7. [Authentication](#7-authentication)
+8. [Planned endpoints overview](#8-planned-endpoints-overview)
+9. [Frontend migration notes](#9-frontend-migration-notes)
+
+---
+
+## 1. General conventions
+
+| Topic | Rule |
+|---|---|
+| Versioning | All endpoints live under `/api/v1`. Breaking changes require `/api/v2`; adding optional fields is not breaking. |
+| Field names | `camelCase` in JSON (`countryCode`), `snake_case` only inside the database. |
+| Identifiers | Destinations: **slug** (`izmir`). Countries: **ISO 3166-1 alpha-2**, upper case (`TR`). Everything else: UUID strings. |
+| Dates | `YYYY-MM-DD` for calendar dates (`2026-07-14`). |
+| Times | `HH:mm` local wall-clock time (`09:30`). |
+| Instants | ISO 8601 in UTC (`2026-12-12T14:07:10.224Z`). |
+| Money | Amount as a **decimal string** + ISO 4217 code: `{ "amount": "125.50", "currency": "EUR" }`. Never a JSON number. |
+| Nullable fields | Always present, with `null` when empty (never omitted), so frontend types are predictable. |
+| Request bodies | `Content-Type: application/json`, maximum 100 kb (photo upload uses `multipart/form-data`). |
+| Unknown query parameters | Ignored. Invalid values of known parameters → `400 VALIDATION_ERROR`. |
+| Caching | Public catalog responses send `Cache-Control: public, max-age=300`. Authenticated responses send `Cache-Control: no-store`. |
+
+---
+
+## 2. Response format
+
+Every response has a boolean `success` field, which matches the backend's existing health
+endpoints.
+
+### 2.1 Success: single resource
+
+```json
+{
+  "success": true,
+  "data": { "id": "izmir", "name": "Izmir" }
+}
+```
+
+### 2.2 Success: collection
+
+```json
+{
+  "success": true,
+  "data": [ { "id": "izmir" }, { "id": "istanbul" } ],
+  "meta": {
+    "page": 1,
+    "limit": 20,
+    "total": 12,
+    "totalPages": 1
+  }
+}
+```
+
+- `message` is optional on success. Read endpoints omit it; create/update/delete
+  endpoints and health checks include a short human-readable message.
+- `201 Created` is returned for successful creation; `204 No Content` (empty body) for
+  successful deletion.
+
+### 2.3 Error
+
+```json
+{
+  "success": false,
+  "message": "Destination not found",
+  "code": "DESTINATION_NOT_FOUND"
+}
+```
+
+Validation errors add a `details` array with one entry per invalid field:
+
+```json
+{
+  "success": false,
+  "message": "Invalid query parameters",
+  "code": "VALIDATION_ERROR",
+  "details": [
+    { "field": "limit", "message": "Must be an integer between 1 and 100" },
+    { "field": "country", "message": "Must be a two-letter ISO country code" }
+  ]
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `success` | `false` | Always present |
+| `message` | `string` | Human-readable, safe to show; never contains internal details |
+| `code` | `string` | **Machine-readable** — the frontend should branch on this, not on `message` |
+| `details` | `array` | Only for `VALIDATION_ERROR` |
+
+> **Compatibility:** today's error responses contain `success` and `message` only.
+> Adding `code` is backward compatible. Stack traces are never returned in production
+> (already implemented).
+
+---
+
+## 3. Error codes
+
+| HTTP | `code` | When |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | Invalid query parameters, path parameters or body |
+| 400 | `MALFORMED_JSON` | Request body is not valid JSON |
+| 4xx | `BAD_REQUEST` | Other client errors raised by the HTTP layer |
+| 401 | `UNAUTHENTICATED` | Missing, invalid or expired access token |
+| 401 | `INVALID_CREDENTIALS` | Wrong e-mail or password at login |
+| 403 | `FORBIDDEN` | Signed in and a trip member, but the role does not allow the action (e.g. viewer edits); or an `/auth` request failed the CSRF origin check |
+| 404 | `ROUTE_NOT_FOUND` | No such endpoint |
+| 404 | `DESTINATION_NOT_FOUND` | Unknown destination slug |
+| 404 | `COUNTRY_NOT_FOUND` | Unknown country code |
+| 404 | `RESOURCE_NOT_FOUND` | Trip, stop, expense … does not exist **or the user may not see it** |
+| 404 | `SHARE_LINK_NOT_FOUND` | Unknown, revoked or expired share link (deliberately indistinguishable) |
+| 409 | `EMAIL_ALREADY_REGISTERED` | Registration with an existing e-mail |
+| 409 | `CONFLICT` | Duplicate or conflicting state (e.g. already a member) |
+| 410 | `INVITATION_EXPIRED` | Invitation is past `expiresAt` |
+| 410 | `INVITATION_NOT_PENDING` | Invitation already accepted, declined or revoked |
+| 413 | `PAYLOAD_TOO_LARGE` | Body or upload over the size limit |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` | Photo is not JPEG, PNG or WebP |
+| 429 | `RATE_LIMITED` | Too many requests (login, registration, search proxy) |
+| 500 | `INTERNAL_ERROR` | Unexpected server error |
+| 502 | `UPSTREAM_ERROR` | External provider (weather, places, exchange rates) failed |
+| 503 | `DATABASE_UNAVAILABLE` | Database not reachable |
+| 503 | `SERVICE_NOT_CONFIGURED` | The provider key is not configured on the server (places) |
+
+**Privacy rule:** for a trip the user cannot access, the API answers `404 RESOURCE_NOT_FOUND`,
+never `403`, so the existence of other people's trips cannot be detected.
+
+---
+
+## 4. Pagination, sorting, search and filters
+
+### 4.1 Pagination
+
+| Parameter | Type | Default | Rules |
+|---|---|---|---|
+| `page` | integer | `1` | ≥ 1 |
+| `limit` | integer | `20` | 1–100 |
+
+`meta.total` is the number of matching items; `meta.totalPages = ceil(total / limit)`.
+A page beyond the end returns `data: []` with status `200`.
+
+Page-based pagination was chosen over cursors because catalog lists are small and
+mostly static, and it maps directly to numbered pages in the UI.
+
+### 4.2 Sorting
+
+`sort` takes a field name; a leading `-` means descending. Ties are always broken by
+slug/ID so the order is stable across pages.
+
+### 4.3 Search normalization
+
+The `q` parameter is normalized **exactly like the frontend does**, then matched as a
+substring:
+
+| Step | Example |
+|---|---|
+| Unicode decomposition + remove accents | `Zürich` → `zurich`, `São Paulo` → `sao paulo` |
+| Turkish letters | `İzmir` → `izmir`, `IZMIR` → `izmir`, `ısparta` → `isparta` |
+| Lower-case | `NEW YORK` → `new york` |
+| Trim and collapse whitespace | `"  new    york "` → `new york` |
+
+Rules:
+
+- Max length 100 characters; an empty or whitespace-only `q` is ignored (no filter).
+- Destinations match on city name, local name **or** country name (`q=turkey` returns
+  Turkish cities; `q=istanbul` returns Istanbul).
+- Search and filters combine with **AND**: `q=an&country=TR` → Turkish cities containing "an".
+
+---
+
+## 5. Priority endpoints: Destination Catalog
+
+### 5.0 Implementation status
+
+`GET /destinations`, `GET /destinations/:slug` and `GET /countries` are implemented
+(`src/routes`, `src/controllers`, `src/services`, `src/validators`). Until the deferred
+columns exist (database-architecture.md §4.2), these parts of the contract are limited:
+
+| Contract item | Current behaviour |
+|---|---|
+| `GET /destinations?featured=true\|false` | Supported (`cities.is_featured`: the 12 curated destinations) |
+| `GET /destinations?sort=-population\|population` | Supported; unknown population last, then name, then slug |
+| `GET /countries?continent=` | Supported (`countries.continent`, GeoNames) |
+| `DestinationDetail.images` / `localFoods` | `[]` / `[]` (use `/destinations/:slug/images`) |
+| Catalog size | ≈ 5,900 GeoNames cities (see `prisma/seed-data/SOURCES.md`). Verified city subdivisions are excluded; some districts without verification remain (e.g. Istanbul's Fatih) |
+| `GET /countries?hasDestinations=false` | Same as omitting the parameter (no filter) |
+| `q=turkey`, `q=usa`, `q=uk` … | Country aliases (`src/utils/countryAliases.ts`): an exact alias, or its first ≥ 4 characters, also matches that country (Turkey → Türkiye, USA/America → United States, UK/Britain/England → United Kingdom, Holland → Netherlands …). Applies to `/destinations` and `/countries`. |
+
+Sorting uses the normalized `search_name` (collation `"C"`), so the order is accent-insensitive
+and identical on every PostgreSQL installation; the slug (countries: code) breaks ties.
+
+All four endpoints are **public** (no authentication; available in guest mode).
+
+### 5.1 `GET /api/v1/destinations`
+
+List and search destinations (cities).
+
+| Query parameter | Type | Default | Description |
+|---|---|---|---|
+| `q` | string | — | Search text (§4.3) |
+| `country` | string | — | ISO alpha-2 code, case-insensitive (`tr`, `TR`) |
+| `continent` | string | — | `africa`, `antarctica`, `asia`, `europe`, `north-america`, `oceania`, `south-america` |
+| `featured` | boolean | — | `true` → only featured destinations |
+| `sort` | string | `name` | `name`, `-name`, `-population`, `population`, `country` |
+| `page` | integer | `1` | §4.1 |
+| `limit` | integer | `20` | §4.1 (max 100) |
+
+When `q` is given and `sort` is not, names that **start with** the search text are listed
+first, then other matches alphabetically.
+
+A valid but unknown country code is not an error: it simply returns an empty list.
+
+**Response `200`** — `data` is `Destination[]` (§6.1):
+
+```http
+GET /api/v1/destinations?q=izm&country=TR
+```
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "izmir",
+      "name": "Izmir",
+      "country": "Türkiye",
+      "countryCode": "TR",
+      "continent": "Asia",
+      "latitude": 38.4237,
+      "longitude": 27.1428,
+      "description": "Türkiye's Aegean pearl, known for its seafront promenade, Kemeraltı bazaar and boyoz."
+    }
+  ],
+  "meta": { "page": 1, "limit": 20, "total": 1, "totalPages": 1 }
+}
+```
+
+**Errors:** `400 VALIDATION_ERROR` (e.g. `limit=500`, `country=TUR`, `continent=mars`).
+
+### 5.2 `GET /api/v1/destinations/:slug`
+
+Full destination detail for the detail panel.
+
+| Path parameter | Rules |
+|---|---|
+| `slug` | Lower-case slug (`^[a-z0-9]+(-[a-z0-9]+)*$`). Anything else → `404` |
+
+**Response `200`** — `data` is `DestinationDetail` (§6.2), a superset of `Destination`:
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "new-york",
+    "name": "New York",
+    "country": "United States",
+    "countryCode": "US",
+    "continent": "North America",
+    "latitude": 40.7128,
+    "longitude": -74.006,
+    "description": "The city that never sleeps: Central Park, Broadway and world-class museums.",
+    "localName": null,
+    "adminRegion": "New York",
+    "timezone": "America/New_York",
+    "population": 8336817,
+    "images": [
+      {
+        "url": "https://upload.wikimedia.org/…/Manhattan_skyline.jpg",
+        "altText": "Manhattan skyline at dusk",
+        "attribution": "Photo: Jane Doe",
+        "license": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:…"
+      }
+    ],
+    "localFoods": [
+      {
+        "id": "5f0c1a7e-3d2b-4c55-9a1e-2b7f9d1e8c40",
+        "name": "New York-style pizza",
+        "description": "Large, thin, foldable slices.",
+        "imageUrl": null,
+        "imageAttribution": null
+      }
+    ]
+  }
+}
+```
+
+The current local time is computed by the frontend from `timezone`
+(`Intl.DateTimeFormat` with `timeZone`), so it never goes stale. Weather comes from a
+separate endpoint (§8) so a slow weather provider cannot delay the detail panel.
+
+**Errors:** `404 DESTINATION_NOT_FOUND`.
+
+### 5.3 `GET /api/v1/countries`
+
+Countries for the filter dropdown and country exploration. The full list is about 250
+rows, so it is returned **without pagination**.
+
+| Query parameter | Type | Default | Description |
+|---|---|---|---|
+| `q` | string | — | Search by country name (§4.3) |
+| `continent` | string | — | Same values as for destinations (filters by the country's primary continent) |
+| `hasDestinations` | boolean | — | `true` → only countries with at least one destination (recommended for the filter dropdown) |
+| `sort` | string | `name` | `name`, `-destinationCount` |
+
+**Response `200`** — `data` is `Country[]` (§6.3):
+
+```json
+{
+  "success": true,
+  "data": [
+    { "code": "FR", "name": "France", "continent": "Europe", "destinationCount": 1, "capital": "Paris",
+      "currency": { "code": "EUR", "name": "Euro" }, "languages": ["fr-FR", "frp", "br", "co", "ca", "eu", "oc"], "flagEmoji": "🇫🇷" }
+  ],
+  "meta": { "total": 1 }
+}
+```
+
+**Errors:** `400 VALIDATION_ERROR`.
+
+### 5.4 `GET /api/v1/destinations/:slug/places`
+
+**Implemented** with Geoapify Places (OpenStreetMap data) around the city coordinates, nearest first.
+
+| Query parameter | Type | Default | Description |
+|---|---|---|---|
+| `category` | string | all four | `attraction`, `museum`, `restaurant`, `cafe`; comma-separated (`restaurant,cafe`), case-insensitive |
+| `radius` | integer | `5000` | Metres around the city centre, 500–20000 |
+| `limit` | integer | `20` | 1–50 |
+
+Geoapify keys: attraction → `tourism.attraction,tourism.sights`, museum → `entertainment.museum`,
+restaurant → `catering.restaurant`, cafe → `catering.cafe`. Only named places are requested (`conditions=named`).
+`park`, `nightlife`, `shopping`, `other`, `sort` and `page` are not supported yet (`400`).
+
+**Response `200`** — `data` is `Place[]` (§6.4):
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "51a3…",
+      "name": "Saat Kulesi",
+      "category": "attraction",
+      "description": null,
+      "address": "Saat Kulesi, Konak, İzmir, Türkiye",
+      "latitude": 38.4189,
+      "longitude": 27.1287,
+      "distance": 512,
+      "source": { "provider": "openstreetmap", "attribution": "© OpenStreetMap contributors" }
+    }
+  ],
+  "meta": {
+    "categories": ["attraction", "cafe", "museum", "restaurant"],
+    "radius": 5000, "limit": 20, "count": 1,
+    "attribution": [
+      { "provider": "OpenStreetMap", "text": "© OpenStreetMap contributors", "url": "https://www.openstreetmap.org/copyright", "license": "ODbL 1.0", "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/" },
+      { "provider": "Geoapify", "text": "Powered by Geoapify", "url": "https://www.geoapify.com/", "license": null, "licenseUrl": null }
+    ]
+  }
+}
+```
+
+`meta.attribution` **must be displayed** (OSM always; Geoapify on the free plan). `name` is the English OSM name (`name:en`) when available, otherwise the local name;
+`localName` holds the local name when it differs (additive field). `id` is the
+Geoapify `place_id` (not a UUID). Cached 24 h (max 500 entries), 8 s timeout (dense cities are slow).
+
+**Errors:** `404 DESTINATION_NOT_FOUND`, `400 VALIDATION_ERROR`, `502 UPSTREAM_ERROR`,
+`503 SERVICE_NOT_CONFIGURED` (no `GEOAPIFY_API_KEY`).
+
+---
+
+## 6. DTO reference
+
+TypeScript definitions the frontend can copy. Optional future fields will only ever be
+**added**, never renamed or removed, within `v1`.
+
+### 6.1 `Destination` (unchanged frontend interface)
+
+```ts
+interface Destination {
+  id: string;          // city slug, e.g. "izmir"
+  name: string;        // English display name
+  country: string;     // country name, e.g. "Türkiye"
+  countryCode: string; // ISO 3166-1 alpha-2, upper case, e.g. "TR"
+  continent: string;   // "Africa" | "Antarctica" | "Asia" | "Europe" | "North America" | "Oceania" | "South America"
+  latitude: number;
+  longitude: number;
+  description: string; // always a non-empty string, never null
+}
+```
+
+| Field | Database source |
+|---|---|
+| `id` | `cities.slug` |
+| `name` | `cities.name` |
+| `country` | `countries.name` (joined) |
+| `countryCode` | `cities.country_code` |
+| `continent` | `cities.continent` enum converted to a label (table below) |
+| `latitude`, `longitude` | `cities.latitude`, `cities.longitude` |
+| `description` | `cities.description`; when it is NULL, a generated sentence: `"<name> is a city in <country>."` |
+
+**Continent labels** (D11). The frontend confirmed six labels in Stage 8:
+
+| PostgreSQL enum (`continent`) | Public label | `continent` query value | Frontend status |
+|---|---|---|---|
+| `AFRICA` | `Africa` | `africa` | ✅ confirmed |
+| `ASIA` | `Asia` | `asia` | ✅ confirmed |
+| `EUROPE` | `Europe` | `europe` | ✅ confirmed |
+| `NORTH_AMERICA` | `North America` | `north-america` | ✅ confirmed |
+| `OCEANIA` | `Oceania` | `oceania` | ✅ confirmed |
+| `SOUTH_AMERICA` | `South America` | `south-america` | ✅ confirmed |
+| `ANTARCTICA` | `Antarctica` | `antarctica` | ⚠️ not in the frontend list |
+
+`ANTARCTICA` exists in the enum for completeness, but no current destination uses it.
+Agree with the frontend that it may receive `Antarctica` before any such city is seeded.
+
+### 6.2 `DestinationDetail`
+
+```ts
+interface DestinationDetail extends Destination {
+  localName: string | null;   // e.g. "İzmir"
+  adminRegion: string | null; // state / province
+  timezone: string;           // IANA, e.g. "Europe/Istanbul"
+  population: number | null;  // GeoNames
+  isCapital: boolean;         // national capital (GeoNames PPLC)
+  isFeatured: boolean;        // one of the 12 curated destinations
+  images: CityImage[];        // ordered
+  localFoods: LocalFood[];
+}
+
+interface CityImage {
+  url: string;
+  altText: string;
+  attribution: string | null;
+  license: string | null;
+  sourceUrl: string | null;
+}
+
+interface LocalFood {
+  id: string;
+  name: string;
+  description: string;
+  imageUrl: string | null;
+  imageAttribution: string | null;
+}
+```
+
+### 6.3 `Country`
+
+```ts
+interface Country {
+  code: string;             // "TR"
+  name: string;             // "Türkiye"
+  continent: string | null; // primary continent label (GeoNames)
+  destinationCount: number; // number of destinations in the catalog
+  capital: string | null;   // "Ankara"
+  currency: { code: string; name: string | null } | null; // ISO 4217, { "code": "TRY", "name": "Lira" }
+  languages: string[];      // GeoNames tags, most used first: ["tr-TR", "ku", ...]
+  flagEmoji: string | null; // computed from code: "🇹🇷"
+}
+```
+
+### 6.4 `Place`
+
+```ts
+type PlaceCategory =
+  | 'attraction' | 'museum' | 'park' | 'restaurant'
+  | 'cafe' | 'nightlife' | 'shopping' | 'other';
+
+interface Place {
+  id: string; // UUID for curated places; Geoapify place_id for openstreetmap places
+  name: string;
+  category: PlaceCategory;
+  description: string | null;
+  address: string | null;
+  latitude: number;
+  longitude: number;
+  distance?: number; // metres from the city centre (provider places)
+  source: {
+    provider: 'triply' | 'openstreetmap' | 'geonames' | 'wikidata';
+    attribution: string | null;
+  };
+}
+```
+
+### 6.5 Shared envelope types
+
+```ts
+interface ApiSuccess<T, M = undefined> {
+  success: true;
+  message?: string;
+  data: T;
+  meta?: M;
+}
+
+interface PageMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+interface ApiError {
+  success: false;
+  message: string;
+  code: string;
+  details?: { field: string; message: string }[];
+}
+```
+
+---
+
+## 7. Authentication
+
+**Implemented.** Code: `src/auth/`, `src/services/auth.service.ts`, `src/middleware/{requireAuth,csrf,rateLimit}.ts`.
+
+| Item | Design |
+|---|---|
+| Passwords | Argon2id (19 MiB, t=2, p=1; OWASP baseline), 8–128 characters. Unknown e-mails take as long as wrong passwords. |
+| Access token | HS256 JWT (`iss=triply-api`, `aud=triply-web`, `sub`=user id, `ver`=`users.token_version`), **15 minutes**, sent as `Authorization: Bearer <token>`. Keep it in memory, not in `localStorage`. |
+| Refresh token | 256 random bits in the **HttpOnly** cookie `triply_refresh` (`Path=/api/v1/auth`, 30 days, `SameSite=Lax` by default, `Secure` in production and with `SameSite=None`). Only its SHA-256 is stored. Never in a response body. |
+| Rotation | Every `POST /auth/refresh` revokes the presented token and issues a new one (same *family*). |
+| Reuse detection | Presenting an already rotated token revokes the whole family: the thief and the victim must sign in again. Two parallel refreshes with one token count as reuse, so the frontend must run **one refresh at a time** (single-flight). |
+| Invalidation | Password change and `logout-all` increment `users.token_version`: every access token issued before is rejected immediately (each authenticated request checks it), and all refresh tokens are revoked. |
+| CSRF | All `/auth/*` requests must send `Origin` (or `Referer`) equal to a `CLIENT_URL` origin **and** `X-Requested-With: XMLHttpRequest`; otherwise `403 FORBIDDEN`. Endpoints using only the Bearer header are not CSRF-prone. |
+| Rate limiting | Per IP, 15-minute window: register/login/password change 10, refresh/logout 60 (`AUTH_RATE_LIMIT_MAX`). `429 RATE_LIMITED` with `RateLimit` headers. In-memory: one API process. |
+| Caching | Every authenticated or auth response sends `Cache-Control: no-store`. |
+| Not configured | Without `JWT_ACCESS_SECRET`, auth endpoints answer `503 SERVICE_NOT_CONFIGURED`. |
+
+| Endpoint group | Authentication |
+|---|---|
+| Health, destinations, countries, currencies, weather, guide, places, images, time | **Public** (guest mode), unchanged |
+| `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` | Public, CSRF-checked, rate-limited |
+| `/auth/logout-all`, `/users/me…`, `/favorites…` | **Signed in** (Bearer); `401 UNAUTHENTICATED` otherwise |
+
+### 7.1 Flow
+
+1. `POST /auth/register` or `/auth/login` → `{ accessToken, tokenType, expiresIn, user }` + refresh cookie.
+2. Call personal endpoints with `Authorization: Bearer <accessToken>`.
+3. On `401 UNAUTHENTICATED` (or shortly before `expiresIn`), call `POST /auth/refresh` once
+   (`credentials: 'include'`), then retry. A `401` from refresh means: show the login screen.
+4. On page load, call `/auth/refresh` to restore the session from the cookie.
+5. `POST /auth/logout` ends this device; `POST /auth/logout-all` ends every device.
+
+### 7.2 Endpoints
+
+All bodies are JSON; unknown fields → `400 VALIDATION_ERROR`. Passwords are never echoed.
+
+| Method & path | Body | Success | Errors |
+|---|---|---|---|
+| `POST /auth/register` | `{ email, password, displayName }` | `201` `AuthSession` + cookie | `400`, `403`, `409 EMAIL_ALREADY_REGISTERED`, `429` |
+| `POST /auth/login` | `{ email, password }` | `200` `AuthSession` + cookie | `400`, `401 INVALID_CREDENTIALS`, `403`, `429` |
+| `POST /auth/refresh` | — (cookie) | `200` `AuthSession` + new cookie | `401 UNAUTHENTICATED` (cookie cleared), `403`, `429` |
+| `POST /auth/logout` | — (cookie) | `204`, cookie cleared (idempotent) | `403`, `429` |
+| `POST /auth/logout-all` | — (Bearer) | `204`, cookie cleared | `401`, `403`, `429` |
+| `GET /users/me` | — | `200` `UserProfile` | `401` |
+| `PATCH /users/me` | any of `displayName` (1–50), `avatarUrl` (https URL ≤ 2048 or `null`), `bio` (≤ 500 or `null`/`""`), `homeCountryCode` (known ISO alpha-2 or `null`), `preferredCurrency` (ISO 4217 or `null`) | `200` `UserProfile` | `400`, `401` |
+| `PATCH /users/me/password` | `{ currentPassword, newPassword }` | `204`; **all sessions end**, sign in again | `400` (wrong current password: `details[0].field = "currentPassword"`), `401`, `429` |
+| `GET /favorites?page=&limit=` | — | `200` `Destination[]` (§6.1), newest first, `meta` = page meta (§4) | `400`, `401` |
+| `PUT /favorites/:slug` | — | `201` added / `200` already a favorite; `data` = `Destination` | `401`, `404 DESTINATION_NOT_FOUND` |
+| `DELETE /favorites/:slug` | — | `204` (also when it was not a favorite) | `401`, `404 DESTINATION_NOT_FOUND` |
+
+E-mails are trimmed and lower-cased; the e-mail cannot be changed yet (no verification flow).
+Favorites always belong to the token's user; there is no user id in any path.
+
+```ts
+interface UserProfile {
+  id: string;                       // UUID
+  email: string;
+  displayName: string;
+  avatarUrl: string | null;
+  bio: string | null;
+  homeCountryCode: string | null;   // "TR"
+  preferredCurrency: string | null; // "TRY"
+  createdAt: string;                // ISO 8601
+  updatedAt: string;
+}
+
+interface AuthSession {
+  accessToken: string;
+  tokenType: 'Bearer';
+  expiresIn: number;                // seconds
+  user: UserProfile;
+}
+```
+
+> Cookie note: in development the frontend (`localhost:5173`) and API (`localhost:5000`)
+> are *same-site*, so `SameSite=Lax` works. If they are deployed on different sites, set
+> `AUTH_COOKIE_SAMESITE=none` (the cookie becomes `Secure`, HTTPS required). Deploying both
+> under one site is simpler.
+
+---
+
+## 8. Planned endpoints overview
+
+Detailed request/response schemas will be added to this document when each phase starts.
+🔓 = public, 🔐 = signed in. The role column refers to the permission matrix in
+[database-architecture.md §7](database-architecture.md#7-authorization-and-privacy).
+
+### 8.1 Health (implemented)
+
+| Method & path | Auth | Purpose |
+|---|---|---|
+| `GET /health` | 🔓 | API is running |
+| `GET /health/db` | 🔓 | Database reachable (`200` / `503`) |
+
+### 8.2 Catalog
+
+| Method & path | Auth | Purpose |
+|---|---|---|
+| `GET /destinations` | 🔓 | §5.1 |
+| `GET /destinations/:slug` | 🔓 | §5.2 |
+| `GET /destinations/random` | 🔓 | **Implemented.** One random `Destination` (§6.1). Optional `continent` (§5.1 values), `country` (ISO alpha-2) and `featured` (`true`\|`false`). Registered before `/:slug`; `random` is a reserved slug. `Cache-Control: no-store`. Errors: `400 VALIDATION_ERROR`, `404 DESTINATION_NOT_FOUND` (no match). |
+| `GET /destinations/:slug/places` | 🔓 | **Implemented.** §5.4 |
+| `GET /destinations/:slug/images` | 🔓 | **Implemented.** Up to 5 Unsplash photos (`search/photos`, `query="<city> <country>"`, landscape, `content_filter=high`). `data[]`: `CityImage` fields (`url` = hotlinked `urls.regular`, `altText`, `attribution` = "Photo by <name> on Unsplash", `license`, `sourceUrl` = photo page) plus `id`, `provider`, `thumbnailUrl`, `width`, `height`, `color`, `blurHash`, `photographer` (`name`, `username`, `profileUrl`). Links carry `utm_source=triply&utm_medium=referral`. Show the photographer credit next to each photo; never download or re-host the files. `meta.unsplash`: `ok`\|`not_configured`\|`unavailable` — always `200` with `[]` when the key is missing or Unsplash fails. Cached 1 h (max 300). |
+| `GET /destinations/:slug/time` | 🔓 | **Implemented.** Computed with `Intl` from `cities.timezone`, no external call. `data`: `id`, `timezone`, `localDate`, `localTime` (`HH:mm:ss`), `localDateTime`, `weekday`, `utcOffset` (`+03:00`), `utcOffsetMinutes`, `utcDateTime`. `Cache-Control: no-store`. Errors: `404 DESTINATION_NOT_FOUND`. |
+| `GET /currencies/rates` | 🔓 | **Implemented.** Frankfurter v2 (`/v2/rates?base=&quotes=`). Query: `base` (ISO 4217, default `EUR`), `targets` (comma-separated, max 30, default `TRY,EUR,USD` minus the base). `data`: `{ base, date, rates: { "TRY": 55.31, … } }` (rates are numbers, not money amounts); `meta`: `fetchedAt`, `attribution[]`. Cached 1 h (max 200). Errors: `400 VALIDATION_ERROR` (invalid or unsupported currency), `502 UPSTREAM_ERROR`. |
+| `GET /destinations/:slug/weather` | 🔓 | **Implemented.** Open-Meteo, city coordinates and timezone, °C and km/h. `data`: `timezone`, `units`, `current` (`time`, `temperature`, `apparentTemperature`, `humidity`, `windSpeed`, `weatherCode`, `condition`, `description`, `isDay`), `daily[7]` (`date`, `weatherCode`, `condition`, `description`, `temperatureMin`, `temperatureMax`, `precipitationProbability` or null). `meta`: `fetchedAt`, `attribution[]` (must be displayed). Cached 15 min (max 500 entries), 3 s timeout. Errors: `404 DESTINATION_NOT_FOUND`, `502 UPSTREAM_ERROR` (hide the widget). |
+| `GET /countries` | 🔓 | §5.3 |
+| `GET /destinations/:slug/guide` | 🔓 | **Implemented (overview).** English Wikipedia introduction via the MediaWiki Action API (`action=query`, `prop=extracts\|coordinates\|pageprops\|info`, redirects followed). Candidate titles: name, `name (city)`, `name City`, `name, region`, `name, country`, local name. A page is accepted only if it is not missing or a disambiguation page, is not a section redirect, has primary coordinates within 50 km of the city and, when `cities.wikidata_id` is set, the same Wikidata item. Otherwise `cities.description`, then the generated sentence. `data`: `id`, `name`, `country`, `countryCode`, `overview` (`text`, `source`: `wikipedia`\|`curated`\|`generated`, `sourceUrl`, `title`, `wikidataId`, `language`). `meta`: `wikipedia` (`ok`\|`no_match`\|`unavailable`), `attribution[]` (CC BY-SA 4.0 with article link; **must be displayed**). Always `200` for a known slug, even when Wikipedia fails. Cached 24 h (max 500), 3 s timeout, ≤ 3 concurrent Wikimedia requests. Errors: `404 DESTINATION_NOT_FOUND`. |
+| `GET /countries/:code` | 🔓 | Country guide: description, currency, destinations, local foods |
+| `GET /places/search?q=&lat=&lng=` | 🔓 | Map place search proxied to the external provider (rate-limited) |
+
+### 8.3 Auth and profile
+
+| Method & path | Auth | Purpose |
+|---|---|---|
+| `POST /auth/register` · `/login` · `/refresh` · `/logout` | 🔓 (cookie, CSRF-checked) | **Implemented.** §7.2 |
+| `POST /auth/logout-all` | 🔐 | **Implemented.** §7.2 |
+| `GET /users/me` · `PATCH /users/me` · `PATCH /users/me/password` | 🔐 | **Implemented.** §7.2 |
+| `DELETE /users/me` | 🔐 | Account deletion (planned) |
+
+### 8.4 Trips and itinerary
+
+| Method & path | Auth / role | Purpose |
+|---|---|---|
+| `GET /trips` | 🔐 | Trips I own or collaborate on |
+| `POST /trips` | 🔐 | Create trip |
+| `GET /trips/:tripId` | 🔐 member | Trip with cities, days and stops (full itinerary) |
+| `PATCH /trips/:tripId` · `DELETE /trips/:tripId` | 🔐 owner | Edit / delete trip |
+| `POST /trips/:tripId/cities` · `PATCH`/`DELETE …/cities/:tripCityId` | 🔐 editor | Manage the city route |
+| `PUT /trips/:tripId/cities/order` | 🔐 editor | Reorder cities (full ordered ID list) |
+| `POST /trips/:tripId/days` · `PATCH`/`DELETE …/days/:dayId` | 🔐 editor | Manage days |
+| `POST /trips/:tripId/days/:dayId/stops` | 🔐 editor | Add place or custom stop |
+| `PATCH /trips/:tripId/stops/:stopId` · `DELETE …` | 🔐 editor | Edit stop, notes, or move to another day |
+| `PUT /trips/:tripId/days/:dayId/stops/order` | 🔐 editor | Reorder stops (full ordered ID list) |
+| `POST /trips/:tripId/days/:dayId/optimize` | 🔐 editor | **Suggest** an optimized order (does not save) |
+| `POST /trips/:tripId/stops/:stopId/photos` | 🔐 editor | Upload photo (`multipart/form-data`) |
+| `DELETE /trips/:tripId/photos/:photoId` | 🔐 editor | Delete photo |
+| `GET /trips/:tripId/export.pdf` | 🔐 member | PDF itinerary |
+
+Reorder endpoints receive the **complete** list of IDs in the new order. If the list does
+not contain exactly the current children, the API returns `409 CONFLICT` (someone else
+changed the day meanwhile) and the client reloads.
+
+### 8.5 Collaboration and sharing
+
+| Method & path | Auth / role | Purpose |
+|---|---|---|
+| `GET /trips/:tripId/members` | 🔐 member | List members (owner + collaborators) |
+| `PATCH /trips/:tripId/members/:userId` · `DELETE …` | 🔐 owner | Change role / remove member |
+| `POST /trips/:tripId/leave` | 🔐 editor/viewer | Leave a trip |
+| `POST /trips/:tripId/invitations` · `GET …` | 🔐 owner | Invite by e-mail / list invitations |
+| `DELETE /trips/:tripId/invitations/:invitationId` | 🔐 owner | Revoke invitation |
+| `GET /invitations/:token` | 🔓 | Invitation preview (trip title, inviter name, role) |
+| `POST /invitations/:token/accept` · `…/decline` | 🔐 | Respond to invitation |
+| `POST /trips/:tripId/share-links` · `GET …` | 🔐 owner | Create / list share links (token shown once) |
+| `DELETE /trips/:tripId/share-links/:linkId` | 🔐 owner | Revoke link |
+| `GET /shared/:token` | 🔓 | Read-only itinerary (no expenses, no e-mails) |
+| `GET /shared/:token/export.pdf` | 🔓 | PDF of the shared itinerary |
+
+### 8.6 Expenses, favorites, passport
+
+| Method & path | Auth / role | Purpose |
+|---|---|---|
+| `GET /trips/:tripId/expenses` · `POST …` | 🔐 member / editor | List (own private + shared) / create |
+| `PATCH`/`DELETE /trips/:tripId/expenses/:expenseId` | 🔐 creator or owner | Edit / delete |
+| `GET /trips/:tripId/expenses/summary` | 🔐 member | Totals per currency and category |
+| `GET /favorites` · `PUT /favorites/:slug` · `DELETE /favorites/:slug` | 🔐 | **Implemented** (cities). §7.2. Country favorites: the table is ready, no endpoint yet. |
+| `GET /users/me/passport` | 🔐 | Stamps + statistics (countries, continents, % of world) |
+| `PUT /users/me/passport/:countryCode` · `DELETE …` | 🔐 | Mark / unmark a visited country (idempotent) |
+
+---
+
+## 9. Frontend migration notes
+
+Steps for Person 1 to replace the mock dataset:
+
+1. Replace the local 12-city array with `GET /api/v1/destinations?limit=100`.
+   The objects already have the `Destination` shape, and the 12 slugs stay the same.
+2. Keep client-side search for instant feedback, or send `q` and `country` to the API.
+   Both give the same results because the normalization rules are identical (§4.3).
+3. Populate the country filter from `GET /api/v1/countries?hasDestinations=true`.
+4. Open detail panels with `GET /api/v1/destinations/:slug`.
+5. Branch on `code` in error responses, never on `message`.
+
+**To agree on together before implementation:**
+
+- ~~The exact continent labels used by the mock data~~ Confirmed in Stage 8 (§6.1). Only
+  `Antarctica` is still open.
+- The country names used for display (proposed: ISO short names in English,
+  e.g. `Türkiye`, `United States`).
+- A shared list of search test cases (Turkish characters, accents, whitespace) that both
+  implementations must pass.
+- Punctuation in search. Today hyphens and apostrophes are kept:
+  - `saint etienne` does not find `Saint-Étienne`;
+  - `xian` does not find `Xi’an`.
+
+  Decide together whether both sides should fold punctuation to spaces.

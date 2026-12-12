@@ -1,0 +1,183 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { MAX_SLUG_LENGTH } from '../src/utils/slug.js';
+
+// Static review of the prepared migration file. Nothing is executed against a database.
+const migrationsDir = fileURLToPath(new URL('../prisma/migrations/', import.meta.url));
+const initDir = readdirSync(migrationsDir).find((entry) => entry.endsWith('_init_destination_catalog'));
+const sql = initDir ? readFileSync(`${migrationsDir}${initDir}/migration.sql`, 'utf8') : '';
+const statements = sql
+  .split('\n')
+  .filter((line) => !line.trimStart().startsWith('--'))
+  .join('\n');
+
+describe('initial destination catalog migration', () => {
+  it('exists', () => {
+    expect(initDir).toBeDefined();
+    expect(statements.length).toBeGreaterThan(0);
+  });
+
+  it('contains no destructive statements', () => {
+    // "ON DELETE RESTRICT" in a foreign key is allowed; a DELETE FROM statement is not.
+    expect(statements).not.toMatch(/\b(DROP|TRUNCATE|RENAME|GRANT|REVOKE)\b/i);
+    expect(statements).not.toMatch(/\bDELETE\s+FROM\b/i);
+    expect(statements).not.toMatch(/\bUPDATE\s+"?\w+"?\s+SET\b/i);
+    expect(statements).not.toMatch(/ALTER\s+(TYPE|SCHEMA|EXTENSION|DATABASE|ROLE)/i);
+  });
+
+  it('runs in one explicit transaction (prisma migrate deploy does not roll back by itself)', () => {
+    const lines = statements
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+    expect(lines[0]).toBe('BEGIN;');
+    expect(lines.at(-1)).toBe('COMMIT;');
+    expect(statements.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)).toHaveLength(2);
+  });
+
+  it('only alters tables it creates', () => {
+    const created = new Set([...statements.matchAll(/CREATE TABLE "(\w+)"/g)].map((m) => m[1]));
+    const altered = new Set([...statements.matchAll(/ALTER TABLE "(\w+)"/g)].map((m) => m[1]));
+    expect([...created].sort()).toEqual(['cities', 'countries']);
+    for (const table of altered) expect(created.has(table)).toBe(true);
+  });
+
+  it('does not create schemas or extensions (no PostGIS yet)', () => {
+    expect(statements).not.toMatch(/CREATE\s+(SCHEMA|EXTENSION)/i);
+    expect(statements).not.toMatch(/postgis|geography|geometry/i);
+  });
+
+  it('protects countries that still contain cities', () => {
+    expect(statements).toMatch(
+      /FOREIGN KEY \("country_code"\) REFERENCES "countries"\("code"\) ON DELETE RESTRICT ON UPDATE CASCADE/,
+    );
+  });
+
+  it.each([
+    'countries_code_format',
+    'countries_iso3_format',
+    'countries_name_not_blank',
+    'countries_search_name_not_blank',
+    'cities_slug_format',
+    'cities_geonames_id_positive',
+    'cities_wikidata_id_format',
+    'cities_name_not_blank',
+    'cities_local_name_not_blank',
+    'cities_admin_region_not_blank',
+    'cities_search_name_not_blank',
+    'cities_timezone_not_blank',
+    'cities_description_not_blank',
+    'cities_latitude_range',
+    'cities_longitude_range',
+  ])('defines CHECK constraint %s', (name) => {
+    expect(statements).toMatch(new RegExp(`ADD CONSTRAINT "${name}"\\s+CHECK`));
+  });
+
+  it('uses the same slug length limit as the application', () => {
+    expect(statements).toContain(`char_length("slug") <= ${MAX_SLUG_LENGTH}`);
+  });
+
+  it('keeps city names non-unique and slugs unique', () => {
+    expect(statements).toContain('CREATE UNIQUE INDEX "cities_slug_key"');
+    expect(statements).not.toMatch(/UNIQUE INDEX "\w+" ON "cities"\("name"\)/);
+  });
+});
+
+describe('expanded destination catalog migration (additive)', () => {
+  const dir = readdirSync(migrationsDir).find((entry) => entry.endsWith('_expand_destination_catalog'));
+  const body = dir
+    ? readFileSync(`${migrationsDir}${dir}/migration.sql`, 'utf8')
+        .split('\n')
+        .filter((line) => !line.trimStart().startsWith('--'))
+        .join('\n')
+    : '';
+
+  it('exists and runs after the initial migration in one transaction', () => {
+    expect(dir).toBeDefined();
+    expect(dir! > initDir!).toBe(true);
+    expect(body.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
+  });
+
+  it('only adds columns, indexes and CHECK constraints', () => {
+    expect(body).not.toMatch(/\b(DROP|TRUNCATE|RENAME|GRANT|REVOKE|CREATE TABLE)\b/i);
+    expect(body).not.toMatch(/\bDELETE\s+FROM\b|\bUPDATE\s+"?\w+"?\s+SET\b/i);
+    expect(body).not.toMatch(/ALTER\s+COLUMN|SET\s+NOT\s+NULL/i);
+    const alters = [...body.matchAll(/ALTER TABLE "\w+" ADD (\w+)/g)].map((m) => m[1]);
+    expect(new Set(alters)).toEqual(new Set(['COLUMN', 'CONSTRAINT']));
+    // New NOT NULL columns must have a constant default, or existing rows would fail.
+    for (const column of body.matchAll(/ADD COLUMN\s+"\w+" [^,;]*NOT NULL[^,;]*/g)) {
+      expect(column[0]).toMatch(/DEFAULT (false|true)/);
+    }
+  });
+
+  it.each([
+    'countries_capital_not_blank',
+    'countries_currency_code_format',
+    'countries_currency_name_not_blank',
+    'countries_languages_valid',
+    'cities_population_positive',
+  ])('defines CHECK constraint %s', (name) => {
+    expect(body).toMatch(new RegExp(`ADD CONSTRAINT "${name}"\\s+CHECK`));
+  });
+});
+
+describe('authentication, profiles and favorites migration (additive)', () => {
+  const dirs = readdirSync(migrationsDir).filter((entry) => /^\d{14}_/.test(entry)).sort();
+  const dir = dirs.find((entry) => entry.endsWith('_auth_profiles_favorites'));
+  const body = dir
+    ? readFileSync(`${migrationsDir}${dir}/migration.sql`, 'utf8')
+        .split('\n')
+        .filter((line) => !line.trimStart().startsWith('--'))
+        .join('\n')
+    : '';
+
+  it('is the newest migration and runs in one transaction', () => {
+    expect(dir).toBeDefined();
+    expect(dirs.at(-1)).toBe(dir);
+    // The PL/pgSQL block has its own BEGIN/END; only top-level statements count.
+    const topLevel = body.replace(/DO \$\$[\s\S]*?\$\$;/g, '');
+    expect(topLevel.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
+  });
+
+  it('creates only the three new tables and never changes catalog tables', () => {
+    expect([...body.matchAll(/CREATE TABLE "(\w+)"/g)].map((m) => m[1])).toEqual(['users', 'refresh_tokens', 'favorites']);
+    expect(body).not.toMatch(/\b(DROP|TRUNCATE|RENAME|GRANT)\b/i);
+    expect(body).not.toMatch(/\bDELETE\s+FROM\b|\bUPDATE\s+"?\w+"?\s+SET\b|ALTER\s+COLUMN/i);
+    const altered = new Set([...body.matchAll(/ALTER TABLE "(\w+)"/g)].map((m) => m[1]));
+    expect(altered).toEqual(new Set(['users', 'refresh_tokens', 'favorites']));
+  });
+
+  it('keeps the Supabase Data API roles away from the new tables', () => {
+    for (const table of ['users', 'refresh_tokens', 'favorites']) {
+      expect(body).toMatch(new RegExp(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;`));
+    }
+    expect(body).toMatch(/ARRAY\['anon', 'authenticated'\]/);
+    expect(body).toMatch(/REVOKE ALL ON TABLE "users", "refresh_tokens", "favorites" FROM %I/);
+    expect(body).not.toMatch(/CREATE POLICY/i);
+  });
+
+  it.each([
+    'users_email_normalized',
+    'users_password_hash_argon2id',
+    'users_display_name_valid',
+    'users_avatar_url_https',
+    'users_bio_length',
+    'users_preferred_currency_format',
+    'users_token_version_non_negative',
+    'refresh_tokens_token_hash_format',
+    'refresh_tokens_expires_after_creation',
+    'refresh_tokens_not_self_replaced',
+    'favorites_exactly_one_target',
+  ])('defines CHECK constraint %s', (name) => {
+    expect(body).toMatch(new RegExp(`ADD CONSTRAINT "${name}"\\s+CHECK`));
+  });
+
+  it('makes favorites unique per user and target and cascades with the user', () => {
+    expect(body).toMatch(/UNIQUE INDEX "favorites_user_id_city_id_key" ON "favorites"\("user_id", "city_id"\)/);
+    expect(body).toMatch(/"favorites_user_id_fkey" FOREIGN KEY \("user_id"\) REFERENCES "users"\("id"\) ON DELETE CASCADE/);
+    expect(body).toMatch(/"refresh_tokens_user_id_fkey" FOREIGN KEY \("user_id"\) REFERENCES "users"\("id"\) ON DELETE CASCADE/);
+    expect(body).toMatch(/UNIQUE INDEX "users_email_key"/);
+    expect(body).toMatch(/UNIQUE INDEX "refresh_tokens_token_hash_key"/);
+  });
+});

@@ -1,0 +1,3494 @@
+{
+  "generatedBy": "scripts/build-seed-data.ts",
+  "sources": [
+    {
+      "name": "mledoze/countries countries.json",
+      "license": "ODbL 1.0",
+      "url": "https://github.com/mledoze/countries",
+      "version": "commit 5d15c0ff8c87ef2f1f8e944093522d4b2de2dd5b, sha256 c48c0d479fc71799c8f5b1b1a6eee4a4a6a86f626c29b9db62b542bf1b8d8741"
+    },
+    {
+      "name": "GeoNames countryInfo.txt",
+      "license": "CC BY 4.0",
+      "url": "https://download.geonames.org/export/dump/",
+      "version": "retrieved 2026-12-12, sha256 79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04"
+    }
+  ],
+  "records": [
+    {
+      "code": "AD",
+      "iso3": "AND",
+      "name": "Andorra",
+      "continent": "EUROPE",
+      "capital": "Andorra la Vella",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "ca"
+      ]
+    },
+    {
+      "code": "AE",
+      "iso3": "ARE",
+      "name": "United Arab Emirates",
+      "continent": "ASIA",
+      "capital": "Abu Dhabi",
+      "currencyCode": "AED",
+      "currencyName": "Dirham",
+      "languages": [
+        "ar-AE",
+        "fa",
+        "en",
+        "hi",
+        "ur"
+      ]
+    },
+    {
+      "code": "AF",
+      "iso3": "AFG",
+      "name": "Afghanistan",
+      "continent": "ASIA",
+      "capital": "Kabul",
+      "currencyCode": "AFN",
+      "currencyName": "Afghani",
+      "languages": [
+        "fa-AF",
+        "ps",
+        "uz-AF",
+        "tk"
+      ]
+    },
+    {
+      "code": "AG",
+      "iso3": "ATG",
+      "name": "Antigua and Barbuda",
+      "continent": "NORTH_AMERICA",
+      "capital": "St. John's",
+      "currencyCode": "XCD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-AG"
+      ]
+    },
+    {
+      "code": "AI",
+      "iso3": "AIA",
+      "name": "Anguilla",
+      "continent": "NORTH_AMERICA",
+      "capital": "The Valley",
+      "currencyCode": "XCD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-AI"
+      ]
+    },
+    {
+      "code": "AL",
+      "iso3": "ALB",
+      "name": "Albania",
+      "continent": "EUROPE",
+      "capital": "Tirana",
+      "currencyCode": "ALL",
+      "currencyName": "Lek",
+      "languages": [
+        "sq",
+        "el"
+      ]
+    },
+    {
+      "code": "AM",
+      "iso3": "ARM",
+      "name": "Armenia",
+      "continent": "ASIA",
+      "capital": "Yerevan",
+      "currencyCode": "AMD",
+      "currencyName": "Dram",
+      "languages": [
+        "hy"
+      ]
+    },
+    {
+      "code": "AO",
+      "iso3": "AGO",
+      "name": "Angola",
+      "continent": "AFRICA",
+      "capital": "Luanda",
+      "currencyCode": "AOA",
+      "currencyName": "Kwanza",
+      "languages": [
+        "pt-AO"
+      ]
+    },
+    {
+      "code": "AQ",
+      "iso3": "ATA",
+      "name": "Antarctica",
+      "continent": "ANTARCTICA",
+      "capital": null,
+      "currencyCode": null,
+      "currencyName": null,
+      "languages": []
+    },
+    {
+      "code": "AR",
+      "iso3": "ARG",
+      "name": "Argentina",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Buenos Aires",
+      "currencyCode": "ARS",
+      "currencyName": "Peso",
+      "languages": [
+        "es-AR",
+        "en",
+        "it",
+        "de",
+        "fr",
+        "gn"
+      ]
+    },
+    {
+      "code": "AS",
+      "iso3": "ASM",
+      "name": "American Samoa",
+      "continent": "OCEANIA",
+      "capital": "Pago Pago",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-AS",
+        "sm",
+        "to"
+      ]
+    },
+    {
+      "code": "AT",
+      "iso3": "AUT",
+      "name": "Austria",
+      "continent": "EUROPE",
+      "capital": "Vienna",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "de-AT",
+        "hr",
+        "hu",
+        "sl"
+      ]
+    },
+    {
+      "code": "AU",
+      "iso3": "AUS",
+      "name": "Australia",
+      "continent": "OCEANIA",
+      "capital": "Canberra",
+      "currencyCode": "AUD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-AU"
+      ]
+    },
+    {
+      "code": "AW",
+      "iso3": "ABW",
+      "name": "Aruba",
+      "continent": "NORTH_AMERICA",
+      "capital": "Oranjestad",
+      "currencyCode": "AWG",
+      "currencyName": "Guilder",
+      "languages": [
+        "nl-AW",
+        "pap",
+        "es",
+        "en"
+      ]
+    },
+    {
+      "code": "AX",
+      "iso3": "ALA",
+      "name": "Åland Islands",
+      "continent": "EUROPE",
+      "capital": "Mariehamn",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "sv-AX"
+      ]
+    },
+    {
+      "code": "AZ",
+      "iso3": "AZE",
+      "name": "Azerbaijan",
+      "continent": "ASIA",
+      "capital": "Baku",
+      "currencyCode": "AZN",
+      "currencyName": "Manat",
+      "languages": [
+        "az",
+        "ru",
+        "hy"
+      ]
+    },
+    {
+      "code": "BA",
+      "iso3": "BIH",
+      "name": "Bosnia and Herzegovina",
+      "continent": "EUROPE",
+      "capital": "Sarajevo",
+      "currencyCode": "BAM",
+      "currencyName": "Marka",
+      "languages": [
+        "bs",
+        "hr-BA",
+        "sr-BA"
+      ]
+    },
+    {
+      "code": "BB",
+      "iso3": "BRB",
+      "name": "Barbados",
+      "continent": "NORTH_AMERICA",
+      "capital": "Bridgetown",
+      "currencyCode": "BBD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-BB"
+      ]
+    },
+    {
+      "code": "BD",
+      "iso3": "BGD",
+      "name": "Bangladesh",
+      "continent": "ASIA",
+      "capital": "Dhaka",
+      "currencyCode": "BDT",
+      "currencyName": "Taka",
+      "languages": [
+        "bn-BD",
+        "en"
+      ]
+    },
+    {
+      "code": "BE",
+      "iso3": "BEL",
+      "name": "Belgium",
+      "continent": "EUROPE",
+      "capital": "Brussels",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "nl-BE",
+        "fr-BE",
+        "de-BE"
+      ]
+    },
+    {
+      "code": "BF",
+      "iso3": "BFA",
+      "name": "Burkina Faso",
+      "continent": "AFRICA",
+      "capital": "Ouagadougou",
+      "currencyCode": "XOF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-BF",
+        "mos"
+      ]
+    },
+    {
+      "code": "BG",
+      "iso3": "BGR",
+      "name": "Bulgaria",
+      "continent": "EUROPE",
+      "capital": "Sofia",
+      "currencyCode": "BGN",
+      "currencyName": "Lev",
+      "languages": [
+        "bg",
+        "tr-BG",
+        "rom"
+      ]
+    },
+    {
+      "code": "BH",
+      "iso3": "BHR",
+      "name": "Bahrain",
+      "continent": "ASIA",
+      "capital": "Manama",
+      "currencyCode": "BHD",
+      "currencyName": "Dinar",
+      "languages": [
+        "ar-BH",
+        "en",
+        "fa",
+        "ur"
+      ]
+    },
+    {
+      "code": "BI",
+      "iso3": "BDI",
+      "name": "Burundi",
+      "continent": "AFRICA",
+      "capital": "Gitega",
+      "currencyCode": "BIF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-BI",
+        "rn"
+      ]
+    },
+    {
+      "code": "BJ",
+      "iso3": "BEN",
+      "name": "Benin",
+      "continent": "AFRICA",
+      "capital": "Porto-Novo",
+      "currencyCode": "XOF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-BJ"
+      ]
+    },
+    {
+      "code": "BL",
+      "iso3": "BLM",
+      "name": "Saint Barthélemy",
+      "continent": "NORTH_AMERICA",
+      "capital": "Gustavia",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "fr"
+      ]
+    },
+    {
+      "code": "BM",
+      "iso3": "BMU",
+      "name": "Bermuda",
+      "continent": "NORTH_AMERICA",
+      "capital": "Hamilton",
+      "currencyCode": "BMD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-BM",
+        "pt"
+      ]
+    },
+    {
+      "code": "BN",
+      "iso3": "BRN",
+      "name": "Brunei",
+      "continent": "ASIA",
+      "capital": "Bandar Seri Begawan",
+      "currencyCode": "BND",
+      "currencyName": "Dollar",
+      "languages": [
+        "ms-BN",
+        "en-BN"
+      ]
+    },
+    {
+      "code": "BO",
+      "iso3": "BOL",
+      "name": "Bolivia",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Sucre",
+      "currencyCode": "BOB",
+      "currencyName": "Boliviano",
+      "languages": [
+        "es-BO",
+        "qu",
+        "ay"
+      ]
+    },
+    {
+      "code": "BQ",
+      "iso3": "BES",
+      "name": "Caribbean Netherlands",
+      "continent": "NORTH_AMERICA",
+      "capital": null,
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "nl",
+        "pap",
+        "en"
+      ]
+    },
+    {
+      "code": "BR",
+      "iso3": "BRA",
+      "name": "Brazil",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Brasilia",
+      "currencyCode": "BRL",
+      "currencyName": "Real",
+      "languages": [
+        "pt-BR",
+        "es",
+        "en",
+        "fr"
+      ]
+    },
+    {
+      "code": "BS",
+      "iso3": "BHS",
+      "name": "Bahamas",
+      "continent": "NORTH_AMERICA",
+      "capital": "Nassau",
+      "currencyCode": "BSD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-BS"
+      ]
+    },
+    {
+      "code": "BT",
+      "iso3": "BTN",
+      "name": "Bhutan",
+      "continent": "ASIA",
+      "capital": "Thimphu",
+      "currencyCode": "BTN",
+      "currencyName": "Ngultrum",
+      "languages": [
+        "dz"
+      ]
+    },
+    {
+      "code": "BV",
+      "iso3": "BVT",
+      "name": "Bouvet Island",
+      "continent": "ANTARCTICA",
+      "capital": null,
+      "currencyCode": "NOK",
+      "currencyName": "Krone",
+      "languages": []
+    },
+    {
+      "code": "BW",
+      "iso3": "BWA",
+      "name": "Botswana",
+      "continent": "AFRICA",
+      "capital": "Gaborone",
+      "currencyCode": "BWP",
+      "currencyName": "Pula",
+      "languages": [
+        "en-BW",
+        "tn-BW"
+      ]
+    },
+    {
+      "code": "BY",
+      "iso3": "BLR",
+      "name": "Belarus",
+      "continent": "EUROPE",
+      "capital": "Minsk",
+      "currencyCode": "BYN",
+      "currencyName": "Belarusian ruble",
+      "languages": [
+        "be",
+        "ru"
+      ]
+    },
+    {
+      "code": "BZ",
+      "iso3": "BLZ",
+      "name": "Belize",
+      "continent": "NORTH_AMERICA",
+      "capital": "Belmopan",
+      "currencyCode": "BZD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-BZ",
+        "es"
+      ]
+    },
+    {
+      "code": "CA",
+      "iso3": "CAN",
+      "name": "Canada",
+      "continent": "NORTH_AMERICA",
+      "capital": "Ottawa",
+      "currencyCode": "CAD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-CA",
+        "fr-CA",
+        "iu"
+      ]
+    },
+    {
+      "code": "CC",
+      "iso3": "CCK",
+      "name": "Cocos (Keeling) Islands",
+      "continent": "ASIA",
+      "capital": "West Island",
+      "currencyCode": "AUD",
+      "currencyName": "Dollar",
+      "languages": [
+        "ms-CC",
+        "en"
+      ]
+    },
+    {
+      "code": "CD",
+      "iso3": "COD",
+      "name": "DR Congo",
+      "continent": "AFRICA",
+      "capital": "Kinshasa",
+      "currencyCode": "CDF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-CD",
+        "ln",
+        "ktu",
+        "kg",
+        "sw",
+        "lua"
+      ]
+    },
+    {
+      "code": "CF",
+      "iso3": "CAF",
+      "name": "Central African Republic",
+      "continent": "AFRICA",
+      "capital": "Bangui",
+      "currencyCode": "XAF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-CF",
+        "sg",
+        "ln",
+        "kg"
+      ]
+    },
+    {
+      "code": "CG",
+      "iso3": "COG",
+      "name": "Congo",
+      "continent": "AFRICA",
+      "capital": "Brazzaville",
+      "currencyCode": "XAF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-CG",
+        "kg",
+        "ln-CG"
+      ]
+    },
+    {
+      "code": "CH",
+      "iso3": "CHE",
+      "name": "Switzerland",
+      "continent": "EUROPE",
+      "capital": "Bern",
+      "currencyCode": "CHF",
+      "currencyName": "Franc",
+      "languages": [
+        "de-CH",
+        "fr-CH",
+        "it-CH",
+        "rm"
+      ]
+    },
+    {
+      "code": "CI",
+      "iso3": "CIV",
+      "name": "Ivory Coast",
+      "continent": "AFRICA",
+      "capital": "Yamoussoukro",
+      "currencyCode": "XOF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-CI"
+      ]
+    },
+    {
+      "code": "CK",
+      "iso3": "COK",
+      "name": "Cook Islands",
+      "continent": "OCEANIA",
+      "capital": "Avarua",
+      "currencyCode": "NZD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-CK",
+        "mi"
+      ]
+    },
+    {
+      "code": "CL",
+      "iso3": "CHL",
+      "name": "Chile",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Santiago",
+      "currencyCode": "CLP",
+      "currencyName": "Peso",
+      "languages": [
+        "es-CL"
+      ]
+    },
+    {
+      "code": "CM",
+      "iso3": "CMR",
+      "name": "Cameroon",
+      "continent": "AFRICA",
+      "capital": "Yaounde",
+      "currencyCode": "XAF",
+      "currencyName": "Franc",
+      "languages": [
+        "en-CM",
+        "fr-CM"
+      ]
+    },
+    {
+      "code": "CN",
+      "iso3": "CHN",
+      "name": "China",
+      "continent": "ASIA",
+      "capital": "Beijing",
+      "currencyCode": "CNY",
+      "currencyName": "Yuan Renminbi",
+      "languages": [
+        "zh-CN",
+        "yue",
+        "wuu",
+        "dta",
+        "ug",
+        "za"
+      ]
+    },
+    {
+      "code": "CO",
+      "iso3": "COL",
+      "name": "Colombia",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Bogota",
+      "currencyCode": "COP",
+      "currencyName": "Peso",
+      "languages": [
+        "es-CO"
+      ]
+    },
+    {
+      "code": "CR",
+      "iso3": "CRI",
+      "name": "Costa Rica",
+      "continent": "NORTH_AMERICA",
+      "capital": "San Jose",
+      "currencyCode": "CRC",
+      "currencyName": "Colon",
+      "languages": [
+        "es-CR",
+        "en"
+      ]
+    },
+    {
+      "code": "CU",
+      "iso3": "CUB",
+      "name": "Cuba",
+      "continent": "NORTH_AMERICA",
+      "capital": "Havana",
+      "currencyCode": "CUP",
+      "currencyName": "Peso",
+      "languages": [
+        "es-CU",
+        "pap"
+      ]
+    },
+    {
+      "code": "CV",
+      "iso3": "CPV",
+      "name": "Cape Verde",
+      "continent": "AFRICA",
+      "capital": "Praia",
+      "currencyCode": "CVE",
+      "currencyName": "Escudo",
+      "languages": [
+        "pt-CV"
+      ]
+    },
+    {
+      "code": "CW",
+      "iso3": "CUW",
+      "name": "Curaçao",
+      "continent": "NORTH_AMERICA",
+      "capital": "Willemstad",
+      "currencyCode": "XCG",
+      "currencyName": "Guilder",
+      "languages": [
+        "nl",
+        "pap"
+      ]
+    },
+    {
+      "code": "CX",
+      "iso3": "CXR",
+      "name": "Christmas Island",
+      "continent": "OCEANIA",
+      "capital": "Flying Fish Cove",
+      "currencyCode": "AUD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en",
+        "zh",
+        "ms-CX"
+      ]
+    },
+    {
+      "code": "CY",
+      "iso3": "CYP",
+      "name": "Cyprus",
+      "continent": "EUROPE",
+      "capital": "Nicosia",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "el-CY",
+        "tr-CY",
+        "en"
+      ]
+    },
+    {
+      "code": "CZ",
+      "iso3": "CZE",
+      "name": "Czechia",
+      "continent": "EUROPE",
+      "capital": "Prague",
+      "currencyCode": "CZK",
+      "currencyName": "Koruna",
+      "languages": [
+        "cs",
+        "sk"
+      ]
+    },
+    {
+      "code": "DE",
+      "iso3": "DEU",
+      "name": "Germany",
+      "continent": "EUROPE",
+      "capital": "Berlin",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "de"
+      ]
+    },
+    {
+      "code": "DJ",
+      "iso3": "DJI",
+      "name": "Djibouti",
+      "continent": "AFRICA",
+      "capital": "Djibouti",
+      "currencyCode": "DJF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-DJ",
+        "ar",
+        "so-DJ",
+        "aa"
+      ]
+    },
+    {
+      "code": "DK",
+      "iso3": "DNK",
+      "name": "Denmark",
+      "continent": "EUROPE",
+      "capital": "Copenhagen",
+      "currencyCode": "DKK",
+      "currencyName": "Krone",
+      "languages": [
+        "da-DK",
+        "en",
+        "fo",
+        "de-DK"
+      ]
+    },
+    {
+      "code": "DM",
+      "iso3": "DMA",
+      "name": "Dominica",
+      "continent": "NORTH_AMERICA",
+      "capital": "Roseau",
+      "currencyCode": "XCD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-DM"
+      ]
+    },
+    {
+      "code": "DO",
+      "iso3": "DOM",
+      "name": "Dominican Republic",
+      "continent": "NORTH_AMERICA",
+      "capital": "Santo Domingo",
+      "currencyCode": "DOP",
+      "currencyName": "Peso",
+      "languages": [
+        "es-DO"
+      ]
+    },
+    {
+      "code": "DZ",
+      "iso3": "DZA",
+      "name": "Algeria",
+      "continent": "AFRICA",
+      "capital": "Algiers",
+      "currencyCode": "DZD",
+      "currencyName": "Dinar",
+      "languages": [
+        "ar-DZ"
+      ]
+    },
+    {
+      "code": "EC",
+      "iso3": "ECU",
+      "name": "Ecuador",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Quito",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "es-EC"
+      ]
+    },
+    {
+      "code": "EE",
+      "iso3": "EST",
+      "name": "Estonia",
+      "continent": "EUROPE",
+      "capital": "Tallinn",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "et",
+        "ru"
+      ]
+    },
+    {
+      "code": "EG",
+      "iso3": "EGY",
+      "name": "Egypt",
+      "continent": "AFRICA",
+      "capital": "Cairo",
+      "currencyCode": "EGP",
+      "currencyName": "Pound",
+      "languages": [
+        "ar-EG",
+        "en",
+        "fr"
+      ]
+    },
+    {
+      "code": "EH",
+      "iso3": "ESH",
+      "name": "Western Sahara",
+      "continent": "AFRICA",
+      "capital": "El-Aaiun",
+      "currencyCode": "MAD",
+      "currencyName": "Dirham",
+      "languages": [
+        "ar",
+        "mey"
+      ]
+    },
+    {
+      "code": "ER",
+      "iso3": "ERI",
+      "name": "Eritrea",
+      "continent": "AFRICA",
+      "capital": "Asmara",
+      "currencyCode": "ERN",
+      "currencyName": "Nakfa",
+      "languages": [
+        "aa-ER",
+        "ar",
+        "tig",
+        "kun",
+        "ti-ER"
+      ]
+    },
+    {
+      "code": "ES",
+      "iso3": "ESP",
+      "name": "Spain",
+      "continent": "EUROPE",
+      "capital": "Madrid",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "es-ES",
+        "ca",
+        "gl",
+        "eu",
+        "oc"
+      ]
+    },
+    {
+      "code": "ET",
+      "iso3": "ETH",
+      "name": "Ethiopia",
+      "continent": "AFRICA",
+      "capital": "Addis Ababa",
+      "currencyCode": "ETB",
+      "currencyName": "Birr",
+      "languages": [
+        "am",
+        "en-ET",
+        "om-ET",
+        "ti-ET",
+        "so-ET",
+        "sid"
+      ]
+    },
+    {
+      "code": "FI",
+      "iso3": "FIN",
+      "name": "Finland",
+      "continent": "EUROPE",
+      "capital": "Helsinki",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "fi-FI",
+        "sv-FI",
+        "smn"
+      ]
+    },
+    {
+      "code": "FJ",
+      "iso3": "FJI",
+      "name": "Fiji",
+      "continent": "OCEANIA",
+      "capital": "Suva",
+      "currencyCode": "FJD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-FJ",
+        "fj"
+      ]
+    },
+    {
+      "code": "FK",
+      "iso3": "FLK",
+      "name": "Falkland Islands",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Stanley",
+      "currencyCode": "FKP",
+      "currencyName": "Pound",
+      "languages": [
+        "en-FK"
+      ]
+    },
+    {
+      "code": "FM",
+      "iso3": "FSM",
+      "name": "Micronesia",
+      "continent": "OCEANIA",
+      "capital": "Palikir",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-FM",
+        "chk",
+        "pon",
+        "yap",
+        "kos",
+        "uli",
+        "woe",
+        "nkr",
+        "kpg"
+      ]
+    },
+    {
+      "code": "FO",
+      "iso3": "FRO",
+      "name": "Faroe Islands",
+      "continent": "EUROPE",
+      "capital": "Torshavn",
+      "currencyCode": "DKK",
+      "currencyName": "Krone",
+      "languages": [
+        "fo",
+        "da-FO"
+      ]
+    },
+    {
+      "code": "FR",
+      "iso3": "FRA",
+      "name": "France",
+      "continent": "EUROPE",
+      "capital": "Paris",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "fr-FR",
+        "frp",
+        "br",
+        "co",
+        "ca",
+        "eu",
+        "oc"
+      ]
+    },
+    {
+      "code": "GA",
+      "iso3": "GAB",
+      "name": "Gabon",
+      "continent": "AFRICA",
+      "capital": "Libreville",
+      "currencyCode": "XAF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-GA"
+      ]
+    },
+    {
+      "code": "GB",
+      "iso3": "GBR",
+      "name": "United Kingdom",
+      "continent": "EUROPE",
+      "capital": "London",
+      "currencyCode": "GBP",
+      "currencyName": "Pound",
+      "languages": [
+        "en-GB",
+        "cy-GB",
+        "gd"
+      ]
+    },
+    {
+      "code": "GD",
+      "iso3": "GRD",
+      "name": "Grenada",
+      "continent": "NORTH_AMERICA",
+      "capital": "St. George's",
+      "currencyCode": "XCD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-GD"
+      ]
+    },
+    {
+      "code": "GE",
+      "iso3": "GEO",
+      "name": "Georgia",
+      "continent": "ASIA",
+      "capital": "Tbilisi",
+      "currencyCode": "GEL",
+      "currencyName": "Lari",
+      "languages": [
+        "ka",
+        "ru",
+        "hy",
+        "az"
+      ]
+    },
+    {
+      "code": "GF",
+      "iso3": "GUF",
+      "name": "French Guiana",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Cayenne",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "fr-GF"
+      ]
+    },
+    {
+      "code": "GG",
+      "iso3": "GGY",
+      "name": "Guernsey",
+      "continent": "EUROPE",
+      "capital": "St Peter Port",
+      "currencyCode": "GBP",
+      "currencyName": "Pound",
+      "languages": [
+        "en",
+        "nrf"
+      ]
+    },
+    {
+      "code": "GH",
+      "iso3": "GHA",
+      "name": "Ghana",
+      "continent": "AFRICA",
+      "capital": "Accra",
+      "currencyCode": "GHS",
+      "currencyName": "Cedi",
+      "languages": [
+        "en-GH",
+        "ak",
+        "ee",
+        "tw"
+      ]
+    },
+    {
+      "code": "GI",
+      "iso3": "GIB",
+      "name": "Gibraltar",
+      "continent": "EUROPE",
+      "capital": "Gibraltar",
+      "currencyCode": "GIP",
+      "currencyName": "Pound",
+      "languages": [
+        "en-GI",
+        "es",
+        "it",
+        "pt"
+      ]
+    },
+    {
+      "code": "GL",
+      "iso3": "GRL",
+      "name": "Greenland",
+      "continent": "NORTH_AMERICA",
+      "capital": "Nuuk",
+      "currencyCode": "DKK",
+      "currencyName": "Krone",
+      "languages": [
+        "kl",
+        "da-GL",
+        "en"
+      ]
+    },
+    {
+      "code": "GM",
+      "iso3": "GMB",
+      "name": "Gambia",
+      "continent": "AFRICA",
+      "capital": "Banjul",
+      "currencyCode": "GMD",
+      "currencyName": "Dalasi",
+      "languages": [
+        "en-GM",
+        "mnk",
+        "wof",
+        "wo",
+        "ff"
+      ]
+    },
+    {
+      "code": "GN",
+      "iso3": "GIN",
+      "name": "Guinea",
+      "continent": "AFRICA",
+      "capital": "Conakry",
+      "currencyCode": "GNF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-GN"
+      ]
+    },
+    {
+      "code": "GP",
+      "iso3": "GLP",
+      "name": "Guadeloupe",
+      "continent": "NORTH_AMERICA",
+      "capital": "Basse-Terre",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "fr-GP"
+      ]
+    },
+    {
+      "code": "GQ",
+      "iso3": "GNQ",
+      "name": "Equatorial Guinea",
+      "continent": "AFRICA",
+      "capital": "Ciudad de la Paz",
+      "currencyCode": "XAF",
+      "currencyName": "Franc",
+      "languages": [
+        "es-GQ",
+        "fr",
+        "pt"
+      ]
+    },
+    {
+      "code": "GR",
+      "iso3": "GRC",
+      "name": "Greece",
+      "continent": "EUROPE",
+      "capital": "Athens",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "el-GR",
+        "en",
+        "fr"
+      ]
+    },
+    {
+      "code": "GS",
+      "iso3": "SGS",
+      "name": "South Georgia",
+      "continent": "ANTARCTICA",
+      "capital": "Grytviken",
+      "currencyCode": "GBP",
+      "currencyName": "Pound",
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "code": "GT",
+      "iso3": "GTM",
+      "name": "Guatemala",
+      "continent": "NORTH_AMERICA",
+      "capital": "Guatemala City",
+      "currencyCode": "GTQ",
+      "currencyName": "Quetzal",
+      "languages": [
+        "es-GT"
+      ]
+    },
+    {
+      "code": "GU",
+      "iso3": "GUM",
+      "name": "Guam",
+      "continent": "OCEANIA",
+      "capital": "Hagatna",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-GU",
+        "ch-GU"
+      ]
+    },
+    {
+      "code": "GW",
+      "iso3": "GNB",
+      "name": "Guinea-Bissau",
+      "continent": "AFRICA",
+      "capital": "Bissau",
+      "currencyCode": "XOF",
+      "currencyName": "Franc",
+      "languages": [
+        "pt-GW",
+        "pov"
+      ]
+    },
+    {
+      "code": "GY",
+      "iso3": "GUY",
+      "name": "Guyana",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Georgetown",
+      "currencyCode": "GYD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-GY"
+      ]
+    },
+    {
+      "code": "HK",
+      "iso3": "HKG",
+      "name": "Hong Kong",
+      "continent": "ASIA",
+      "capital": "Hong Kong",
+      "currencyCode": "HKD",
+      "currencyName": "Dollar",
+      "languages": [
+        "zh-HK",
+        "yue",
+        "zh",
+        "en"
+      ]
+    },
+    {
+      "code": "HM",
+      "iso3": "HMD",
+      "name": "Heard Island and McDonald Islands",
+      "continent": "ANTARCTICA",
+      "capital": null,
+      "currencyCode": "AUD",
+      "currencyName": "Dollar",
+      "languages": []
+    },
+    {
+      "code": "HN",
+      "iso3": "HND",
+      "name": "Honduras",
+      "continent": "NORTH_AMERICA",
+      "capital": "Tegucigalpa",
+      "currencyCode": "HNL",
+      "currencyName": "Lempira",
+      "languages": [
+        "es-HN",
+        "cab",
+        "miq"
+      ]
+    },
+    {
+      "code": "HR",
+      "iso3": "HRV",
+      "name": "Croatia",
+      "continent": "EUROPE",
+      "capital": "Zagreb",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "hr-HR",
+        "sr"
+      ]
+    },
+    {
+      "code": "HT",
+      "iso3": "HTI",
+      "name": "Haiti",
+      "continent": "NORTH_AMERICA",
+      "capital": "Port-au-Prince",
+      "currencyCode": "HTG",
+      "currencyName": "Gourde",
+      "languages": [
+        "ht",
+        "fr-HT"
+      ]
+    },
+    {
+      "code": "HU",
+      "iso3": "HUN",
+      "name": "Hungary",
+      "continent": "EUROPE",
+      "capital": "Budapest",
+      "currencyCode": "HUF",
+      "currencyName": "Forint",
+      "languages": [
+        "hu-HU"
+      ]
+    },
+    {
+      "code": "ID",
+      "iso3": "IDN",
+      "name": "Indonesia",
+      "continent": "ASIA",
+      "capital": "Jakarta",
+      "currencyCode": "IDR",
+      "currencyName": "Rupiah",
+      "languages": [
+        "id",
+        "en",
+        "nl",
+        "jv"
+      ]
+    },
+    {
+      "code": "IE",
+      "iso3": "IRL",
+      "name": "Ireland",
+      "continent": "EUROPE",
+      "capital": "Dublin",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "en-IE",
+        "ga-IE"
+      ]
+    },
+    {
+      "code": "IL",
+      "iso3": "ISR",
+      "name": "Israel",
+      "continent": "ASIA",
+      "capital": "Jerusalem",
+      "currencyCode": "ILS",
+      "currencyName": "Shekel",
+      "languages": [
+        "he",
+        "ar-IL",
+        "en-IL"
+      ]
+    },
+    {
+      "code": "IM",
+      "iso3": "IMN",
+      "name": "Isle of Man",
+      "continent": "EUROPE",
+      "capital": "Douglas",
+      "currencyCode": "GBP",
+      "currencyName": "Pound",
+      "languages": [
+        "en",
+        "gv"
+      ]
+    },
+    {
+      "code": "IN",
+      "iso3": "IND",
+      "name": "India",
+      "continent": "ASIA",
+      "capital": "New Delhi",
+      "currencyCode": "INR",
+      "currencyName": "Rupee",
+      "languages": [
+        "en-IN",
+        "hi",
+        "bn",
+        "te",
+        "mr",
+        "ta",
+        "ur",
+        "gu",
+        "kn",
+        "ml",
+        "or",
+        "pa",
+        "as",
+        "bh",
+        "sat",
+        "ks",
+        "ne",
+        "sd",
+        "kok",
+        "doi",
+        "mni",
+        "sit",
+        "sa",
+        "fr",
+        "lus",
+        "inc"
+      ]
+    },
+    {
+      "code": "IO",
+      "iso3": "IOT",
+      "name": "British Indian Ocean Territory",
+      "continent": "ASIA",
+      "capital": "Diego Garcia",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-IO"
+      ]
+    },
+    {
+      "code": "IQ",
+      "iso3": "IRQ",
+      "name": "Iraq",
+      "continent": "ASIA",
+      "capital": "Baghdad",
+      "currencyCode": "IQD",
+      "currencyName": "Dinar",
+      "languages": [
+        "ar-IQ",
+        "ku",
+        "hy"
+      ]
+    },
+    {
+      "code": "IR",
+      "iso3": "IRN",
+      "name": "Iran",
+      "continent": "ASIA",
+      "capital": "Tehran",
+      "currencyCode": "IRR",
+      "currencyName": "Rial",
+      "languages": [
+        "fa-IR",
+        "ku"
+      ]
+    },
+    {
+      "code": "IS",
+      "iso3": "ISL",
+      "name": "Iceland",
+      "continent": "EUROPE",
+      "capital": "Reykjavik",
+      "currencyCode": "ISK",
+      "currencyName": "Krona",
+      "languages": [
+        "is",
+        "en",
+        "de",
+        "da",
+        "sv",
+        "no"
+      ]
+    },
+    {
+      "code": "IT",
+      "iso3": "ITA",
+      "name": "Italy",
+      "continent": "EUROPE",
+      "capital": "Rome",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "it-IT",
+        "de-IT",
+        "fr-IT",
+        "sc",
+        "ca",
+        "co",
+        "sl"
+      ]
+    },
+    {
+      "code": "JE",
+      "iso3": "JEY",
+      "name": "Jersey",
+      "continent": "EUROPE",
+      "capital": "Saint Helier",
+      "currencyCode": "GBP",
+      "currencyName": "Pound",
+      "languages": [
+        "en",
+        "fr",
+        "nrf"
+      ]
+    },
+    {
+      "code": "JM",
+      "iso3": "JAM",
+      "name": "Jamaica",
+      "continent": "NORTH_AMERICA",
+      "capital": "Kingston",
+      "currencyCode": "JMD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-JM"
+      ]
+    },
+    {
+      "code": "JO",
+      "iso3": "JOR",
+      "name": "Jordan",
+      "continent": "ASIA",
+      "capital": "Amman",
+      "currencyCode": "JOD",
+      "currencyName": "Dinar",
+      "languages": [
+        "ar-JO",
+        "en"
+      ]
+    },
+    {
+      "code": "JP",
+      "iso3": "JPN",
+      "name": "Japan",
+      "continent": "ASIA",
+      "capital": "Tokyo",
+      "currencyCode": "JPY",
+      "currencyName": "Yen",
+      "languages": [
+        "ja"
+      ]
+    },
+    {
+      "code": "KE",
+      "iso3": "KEN",
+      "name": "Kenya",
+      "continent": "AFRICA",
+      "capital": "Nairobi",
+      "currencyCode": "KES",
+      "currencyName": "Shilling",
+      "languages": [
+        "en-KE",
+        "sw-KE"
+      ]
+    },
+    {
+      "code": "KG",
+      "iso3": "KGZ",
+      "name": "Kyrgyzstan",
+      "continent": "ASIA",
+      "capital": "Bishkek",
+      "currencyCode": "KGS",
+      "currencyName": "Som",
+      "languages": [
+        "ky",
+        "uz",
+        "ru"
+      ]
+    },
+    {
+      "code": "KH",
+      "iso3": "KHM",
+      "name": "Cambodia",
+      "continent": "ASIA",
+      "capital": "Phnom Penh",
+      "currencyCode": "KHR",
+      "currencyName": "Riels",
+      "languages": [
+        "km",
+        "fr",
+        "en"
+      ]
+    },
+    {
+      "code": "KI",
+      "iso3": "KIR",
+      "name": "Kiribati",
+      "continent": "OCEANIA",
+      "capital": "Tarawa",
+      "currencyCode": "AUD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-KI",
+        "gil"
+      ]
+    },
+    {
+      "code": "KM",
+      "iso3": "COM",
+      "name": "Comoros",
+      "continent": "AFRICA",
+      "capital": "Moroni",
+      "currencyCode": "KMF",
+      "currencyName": "Franc",
+      "languages": [
+        "ar",
+        "fr-KM"
+      ]
+    },
+    {
+      "code": "KN",
+      "iso3": "KNA",
+      "name": "Saint Kitts and Nevis",
+      "continent": "NORTH_AMERICA",
+      "capital": "Basseterre",
+      "currencyCode": "XCD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-KN"
+      ]
+    },
+    {
+      "code": "KP",
+      "iso3": "PRK",
+      "name": "North Korea",
+      "continent": "ASIA",
+      "capital": "Pyongyang",
+      "currencyCode": "KPW",
+      "currencyName": "Won",
+      "languages": [
+        "ko-KP"
+      ]
+    },
+    {
+      "code": "KR",
+      "iso3": "KOR",
+      "name": "South Korea",
+      "continent": "ASIA",
+      "capital": "Seoul",
+      "currencyCode": "KRW",
+      "currencyName": "Won",
+      "languages": [
+        "ko-KR",
+        "en"
+      ]
+    },
+    {
+      "code": "KW",
+      "iso3": "KWT",
+      "name": "Kuwait",
+      "continent": "ASIA",
+      "capital": "Kuwait City",
+      "currencyCode": "KWD",
+      "currencyName": "Dinar",
+      "languages": [
+        "ar-KW",
+        "en"
+      ]
+    },
+    {
+      "code": "KY",
+      "iso3": "CYM",
+      "name": "Cayman Islands",
+      "continent": "NORTH_AMERICA",
+      "capital": "George Town",
+      "currencyCode": "KYD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-KY"
+      ]
+    },
+    {
+      "code": "KZ",
+      "iso3": "KAZ",
+      "name": "Kazakhstan",
+      "continent": "ASIA",
+      "capital": "Nur-Sultan",
+      "currencyCode": "KZT",
+      "currencyName": "Tenge",
+      "languages": [
+        "kk",
+        "ru"
+      ]
+    },
+    {
+      "code": "LA",
+      "iso3": "LAO",
+      "name": "Laos",
+      "continent": "ASIA",
+      "capital": "Vientiane",
+      "currencyCode": "LAK",
+      "currencyName": "Kip",
+      "languages": [
+        "lo",
+        "fr",
+        "en"
+      ]
+    },
+    {
+      "code": "LB",
+      "iso3": "LBN",
+      "name": "Lebanon",
+      "continent": "ASIA",
+      "capital": "Beirut",
+      "currencyCode": "LBP",
+      "currencyName": "Pound",
+      "languages": [
+        "ar-LB",
+        "fr-LB",
+        "en",
+        "hy"
+      ]
+    },
+    {
+      "code": "LC",
+      "iso3": "LCA",
+      "name": "Saint Lucia",
+      "continent": "NORTH_AMERICA",
+      "capital": "Castries",
+      "currencyCode": "XCD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-LC"
+      ]
+    },
+    {
+      "code": "LI",
+      "iso3": "LIE",
+      "name": "Liechtenstein",
+      "continent": "EUROPE",
+      "capital": "Vaduz",
+      "currencyCode": "CHF",
+      "currencyName": "Franc",
+      "languages": [
+        "de-LI"
+      ]
+    },
+    {
+      "code": "LK",
+      "iso3": "LKA",
+      "name": "Sri Lanka",
+      "continent": "ASIA",
+      "capital": "Colombo",
+      "currencyCode": "LKR",
+      "currencyName": "Rupee",
+      "languages": [
+        "si",
+        "ta",
+        "en"
+      ]
+    },
+    {
+      "code": "LR",
+      "iso3": "LBR",
+      "name": "Liberia",
+      "continent": "AFRICA",
+      "capital": "Monrovia",
+      "currencyCode": "LRD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-LR"
+      ]
+    },
+    {
+      "code": "LS",
+      "iso3": "LSO",
+      "name": "Lesotho",
+      "continent": "AFRICA",
+      "capital": "Maseru",
+      "currencyCode": "LSL",
+      "currencyName": "Loti",
+      "languages": [
+        "en-LS",
+        "st",
+        "zu",
+        "xh"
+      ]
+    },
+    {
+      "code": "LT",
+      "iso3": "LTU",
+      "name": "Lithuania",
+      "continent": "EUROPE",
+      "capital": "Vilnius",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "lt",
+        "ru",
+        "pl"
+      ]
+    },
+    {
+      "code": "LU",
+      "iso3": "LUX",
+      "name": "Luxembourg",
+      "continent": "EUROPE",
+      "capital": "Luxembourg",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "lb",
+        "de-LU",
+        "fr-LU"
+      ]
+    },
+    {
+      "code": "LV",
+      "iso3": "LVA",
+      "name": "Latvia",
+      "continent": "EUROPE",
+      "capital": "Riga",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "lv",
+        "ru",
+        "lt"
+      ]
+    },
+    {
+      "code": "LY",
+      "iso3": "LBY",
+      "name": "Libya",
+      "continent": "AFRICA",
+      "capital": "Tripoli",
+      "currencyCode": "LYD",
+      "currencyName": "Dinar",
+      "languages": [
+        "ar-LY",
+        "it",
+        "en"
+      ]
+    },
+    {
+      "code": "MA",
+      "iso3": "MAR",
+      "name": "Morocco",
+      "continent": "AFRICA",
+      "capital": "Rabat",
+      "currencyCode": "MAD",
+      "currencyName": "Dirham",
+      "languages": [
+        "ar-MA",
+        "ber",
+        "fr"
+      ]
+    },
+    {
+      "code": "MC",
+      "iso3": "MCO",
+      "name": "Monaco",
+      "continent": "EUROPE",
+      "capital": "Monaco",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "fr-MC",
+        "en",
+        "it"
+      ]
+    },
+    {
+      "code": "MD",
+      "iso3": "MDA",
+      "name": "Moldova",
+      "continent": "EUROPE",
+      "capital": "Chisinau",
+      "currencyCode": "MDL",
+      "currencyName": "Leu",
+      "languages": [
+        "ro",
+        "ru",
+        "gag",
+        "tr"
+      ]
+    },
+    {
+      "code": "ME",
+      "iso3": "MNE",
+      "name": "Montenegro",
+      "continent": "EUROPE",
+      "capital": "Podgorica",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "sr",
+        "hu",
+        "bs",
+        "sq",
+        "hr",
+        "rom"
+      ]
+    },
+    {
+      "code": "MF",
+      "iso3": "MAF",
+      "name": "Saint Martin",
+      "continent": "NORTH_AMERICA",
+      "capital": "Marigot",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "fr"
+      ]
+    },
+    {
+      "code": "MG",
+      "iso3": "MDG",
+      "name": "Madagascar",
+      "continent": "AFRICA",
+      "capital": "Antananarivo",
+      "currencyCode": "MGA",
+      "currencyName": "Ariary",
+      "languages": [
+        "fr-MG",
+        "mg"
+      ]
+    },
+    {
+      "code": "MH",
+      "iso3": "MHL",
+      "name": "Marshall Islands",
+      "continent": "OCEANIA",
+      "capital": "Majuro",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "mh",
+        "en-MH"
+      ]
+    },
+    {
+      "code": "MK",
+      "iso3": "MKD",
+      "name": "North Macedonia",
+      "continent": "EUROPE",
+      "capital": "Skopje",
+      "currencyCode": "MKD",
+      "currencyName": "Denar",
+      "languages": [
+        "mk",
+        "sq",
+        "tr",
+        "rmm",
+        "sr"
+      ]
+    },
+    {
+      "code": "ML",
+      "iso3": "MLI",
+      "name": "Mali",
+      "continent": "AFRICA",
+      "capital": "Bamako",
+      "currencyCode": "XOF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-ML",
+        "bm"
+      ]
+    },
+    {
+      "code": "MM",
+      "iso3": "MMR",
+      "name": "Myanmar",
+      "continent": "ASIA",
+      "capital": "Nay Pyi Taw",
+      "currencyCode": "MMK",
+      "currencyName": "Kyat",
+      "languages": [
+        "my"
+      ]
+    },
+    {
+      "code": "MN",
+      "iso3": "MNG",
+      "name": "Mongolia",
+      "continent": "ASIA",
+      "capital": "Ulaanbaatar",
+      "currencyCode": "MNT",
+      "currencyName": "Tugrik",
+      "languages": [
+        "mn",
+        "ru"
+      ]
+    },
+    {
+      "code": "MO",
+      "iso3": "MAC",
+      "name": "Macau",
+      "continent": "ASIA",
+      "capital": "Macao",
+      "currencyCode": "MOP",
+      "currencyName": "Pataca",
+      "languages": [
+        "zh",
+        "zh-MO",
+        "pt"
+      ]
+    },
+    {
+      "code": "MP",
+      "iso3": "MNP",
+      "name": "Northern Mariana Islands",
+      "continent": "OCEANIA",
+      "capital": "Saipan",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "fil",
+        "tl",
+        "zh",
+        "ch-MP",
+        "en-MP"
+      ]
+    },
+    {
+      "code": "MQ",
+      "iso3": "MTQ",
+      "name": "Martinique",
+      "continent": "NORTH_AMERICA",
+      "capital": "Fort-de-France",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "fr-MQ"
+      ]
+    },
+    {
+      "code": "MR",
+      "iso3": "MRT",
+      "name": "Mauritania",
+      "continent": "AFRICA",
+      "capital": "Nouakchott",
+      "currencyCode": "MRU",
+      "currencyName": "Ouguiya",
+      "languages": [
+        "ar-MR",
+        "fuc",
+        "snk",
+        "fr",
+        "mey",
+        "wo"
+      ]
+    },
+    {
+      "code": "MS",
+      "iso3": "MSR",
+      "name": "Montserrat",
+      "continent": "NORTH_AMERICA",
+      "capital": "Plymouth",
+      "currencyCode": "XCD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-MS"
+      ]
+    },
+    {
+      "code": "MT",
+      "iso3": "MLT",
+      "name": "Malta",
+      "continent": "EUROPE",
+      "capital": "Valletta",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "mt",
+        "en-MT"
+      ]
+    },
+    {
+      "code": "MU",
+      "iso3": "MUS",
+      "name": "Mauritius",
+      "continent": "AFRICA",
+      "capital": "Port Louis",
+      "currencyCode": "MUR",
+      "currencyName": "Rupee",
+      "languages": [
+        "en-MU",
+        "bho",
+        "fr"
+      ]
+    },
+    {
+      "code": "MV",
+      "iso3": "MDV",
+      "name": "Maldives",
+      "continent": "ASIA",
+      "capital": "Male",
+      "currencyCode": "MVR",
+      "currencyName": "Rufiyaa",
+      "languages": [
+        "dv",
+        "en"
+      ]
+    },
+    {
+      "code": "MW",
+      "iso3": "MWI",
+      "name": "Malawi",
+      "continent": "AFRICA",
+      "capital": "Lilongwe",
+      "currencyCode": "MWK",
+      "currencyName": "Kwacha",
+      "languages": [
+        "ny",
+        "yao",
+        "tum",
+        "swk"
+      ]
+    },
+    {
+      "code": "MX",
+      "iso3": "MEX",
+      "name": "Mexico",
+      "continent": "NORTH_AMERICA",
+      "capital": "Mexico City",
+      "currencyCode": "MXN",
+      "currencyName": "Peso",
+      "languages": [
+        "es-MX"
+      ]
+    },
+    {
+      "code": "MY",
+      "iso3": "MYS",
+      "name": "Malaysia",
+      "continent": "ASIA",
+      "capital": "Kuala Lumpur",
+      "currencyCode": "MYR",
+      "currencyName": "Ringgit",
+      "languages": [
+        "ms-MY",
+        "en",
+        "zh",
+        "ta",
+        "te",
+        "ml",
+        "pa",
+        "th"
+      ]
+    },
+    {
+      "code": "MZ",
+      "iso3": "MOZ",
+      "name": "Mozambique",
+      "continent": "AFRICA",
+      "capital": "Maputo",
+      "currencyCode": "MZN",
+      "currencyName": "Metical",
+      "languages": [
+        "pt-MZ",
+        "vmw"
+      ]
+    },
+    {
+      "code": "NA",
+      "iso3": "NAM",
+      "name": "Namibia",
+      "continent": "AFRICA",
+      "capital": "Windhoek",
+      "currencyCode": "NAD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-NA",
+        "af",
+        "de",
+        "hz",
+        "naq"
+      ]
+    },
+    {
+      "code": "NC",
+      "iso3": "NCL",
+      "name": "New Caledonia",
+      "continent": "OCEANIA",
+      "capital": "Noumea",
+      "currencyCode": "XPF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-NC"
+      ]
+    },
+    {
+      "code": "NE",
+      "iso3": "NER",
+      "name": "Niger",
+      "continent": "AFRICA",
+      "capital": "Niamey",
+      "currencyCode": "XOF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-NE",
+        "ha",
+        "kr",
+        "dje"
+      ]
+    },
+    {
+      "code": "NF",
+      "iso3": "NFK",
+      "name": "Norfolk Island",
+      "continent": "OCEANIA",
+      "capital": "Kingston",
+      "currencyCode": "AUD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-NF"
+      ]
+    },
+    {
+      "code": "NG",
+      "iso3": "NGA",
+      "name": "Nigeria",
+      "continent": "AFRICA",
+      "capital": "Abuja",
+      "currencyCode": "NGN",
+      "currencyName": "Naira",
+      "languages": [
+        "en-NG",
+        "ha",
+        "yo",
+        "ig",
+        "ff"
+      ]
+    },
+    {
+      "code": "NI",
+      "iso3": "NIC",
+      "name": "Nicaragua",
+      "continent": "NORTH_AMERICA",
+      "capital": "Managua",
+      "currencyCode": "NIO",
+      "currencyName": "Cordoba",
+      "languages": [
+        "es-NI",
+        "en"
+      ]
+    },
+    {
+      "code": "NL",
+      "iso3": "NLD",
+      "name": "Netherlands",
+      "continent": "EUROPE",
+      "capital": "Amsterdam",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "nl-NL",
+        "fy-NL"
+      ]
+    },
+    {
+      "code": "NO",
+      "iso3": "NOR",
+      "name": "Norway",
+      "continent": "EUROPE",
+      "capital": "Oslo",
+      "currencyCode": "NOK",
+      "currencyName": "Krone",
+      "languages": [
+        "no",
+        "nb",
+        "nn",
+        "se",
+        "fi"
+      ]
+    },
+    {
+      "code": "NP",
+      "iso3": "NPL",
+      "name": "Nepal",
+      "continent": "ASIA",
+      "capital": "Kathmandu",
+      "currencyCode": "NPR",
+      "currencyName": "Rupee",
+      "languages": [
+        "ne",
+        "en"
+      ]
+    },
+    {
+      "code": "NR",
+      "iso3": "NRU",
+      "name": "Nauru",
+      "continent": "OCEANIA",
+      "capital": "Yaren",
+      "currencyCode": "AUD",
+      "currencyName": "Dollar",
+      "languages": [
+        "na",
+        "en-NR"
+      ]
+    },
+    {
+      "code": "NU",
+      "iso3": "NIU",
+      "name": "Niue",
+      "continent": "OCEANIA",
+      "capital": "Alofi",
+      "currencyCode": "NZD",
+      "currencyName": "Dollar",
+      "languages": [
+        "niu",
+        "en-NU"
+      ]
+    },
+    {
+      "code": "NZ",
+      "iso3": "NZL",
+      "name": "New Zealand",
+      "continent": "OCEANIA",
+      "capital": "Wellington",
+      "currencyCode": "NZD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-NZ",
+        "mi"
+      ]
+    },
+    {
+      "code": "OM",
+      "iso3": "OMN",
+      "name": "Oman",
+      "continent": "ASIA",
+      "capital": "Muscat",
+      "currencyCode": "OMR",
+      "currencyName": "Rial",
+      "languages": [
+        "ar-OM",
+        "en",
+        "bal",
+        "ur"
+      ]
+    },
+    {
+      "code": "PA",
+      "iso3": "PAN",
+      "name": "Panama",
+      "continent": "NORTH_AMERICA",
+      "capital": "Panama City",
+      "currencyCode": "PAB",
+      "currencyName": "Balboa",
+      "languages": [
+        "es-PA",
+        "en"
+      ]
+    },
+    {
+      "code": "PE",
+      "iso3": "PER",
+      "name": "Peru",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Lima",
+      "currencyCode": "PEN",
+      "currencyName": "Sol",
+      "languages": [
+        "es-PE",
+        "qu",
+        "ay"
+      ]
+    },
+    {
+      "code": "PF",
+      "iso3": "PYF",
+      "name": "French Polynesia",
+      "continent": "OCEANIA",
+      "capital": "Papeete",
+      "currencyCode": "XPF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-PF",
+        "ty"
+      ]
+    },
+    {
+      "code": "PG",
+      "iso3": "PNG",
+      "name": "Papua New Guinea",
+      "continent": "OCEANIA",
+      "capital": "Port Moresby",
+      "currencyCode": "PGK",
+      "currencyName": "Kina",
+      "languages": [
+        "en-PG",
+        "ho",
+        "meu",
+        "tpi"
+      ]
+    },
+    {
+      "code": "PH",
+      "iso3": "PHL",
+      "name": "Philippines",
+      "continent": "ASIA",
+      "capital": "Manila",
+      "currencyCode": "PHP",
+      "currencyName": "Peso",
+      "languages": [
+        "tl",
+        "en-PH",
+        "fil",
+        "ceb",
+        "ilo",
+        "hil",
+        "war",
+        "pam",
+        "bik",
+        "bcl",
+        "pag",
+        "mrw",
+        "tsg",
+        "mdh",
+        "cbk",
+        "krj",
+        "sgd",
+        "msb",
+        "akl",
+        "ibg",
+        "yka",
+        "mta",
+        "abx"
+      ]
+    },
+    {
+      "code": "PK",
+      "iso3": "PAK",
+      "name": "Pakistan",
+      "continent": "ASIA",
+      "capital": "Islamabad",
+      "currencyCode": "PKR",
+      "currencyName": "Rupee",
+      "languages": [
+        "ur-PK",
+        "en-PK",
+        "pa",
+        "sd",
+        "ps",
+        "brh"
+      ]
+    },
+    {
+      "code": "PL",
+      "iso3": "POL",
+      "name": "Poland",
+      "continent": "EUROPE",
+      "capital": "Warsaw",
+      "currencyCode": "PLN",
+      "currencyName": "Zloty",
+      "languages": [
+        "pl"
+      ]
+    },
+    {
+      "code": "PM",
+      "iso3": "SPM",
+      "name": "Saint Pierre and Miquelon",
+      "continent": "NORTH_AMERICA",
+      "capital": "Saint-Pierre",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "fr-PM"
+      ]
+    },
+    {
+      "code": "PN",
+      "iso3": "PCN",
+      "name": "Pitcairn Islands",
+      "continent": "OCEANIA",
+      "capital": "Adamstown",
+      "currencyCode": "NZD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-PN"
+      ]
+    },
+    {
+      "code": "PR",
+      "iso3": "PRI",
+      "name": "Puerto Rico",
+      "continent": "NORTH_AMERICA",
+      "capital": "San Juan",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-PR",
+        "es-PR"
+      ]
+    },
+    {
+      "code": "PS",
+      "iso3": "PSE",
+      "name": "Palestine",
+      "continent": "ASIA",
+      "capital": "East Jerusalem",
+      "currencyCode": "ILS",
+      "currencyName": "Shekel",
+      "languages": [
+        "ar-PS"
+      ]
+    },
+    {
+      "code": "PT",
+      "iso3": "PRT",
+      "name": "Portugal",
+      "continent": "EUROPE",
+      "capital": "Lisbon",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "pt-PT",
+        "mwl"
+      ]
+    },
+    {
+      "code": "PW",
+      "iso3": "PLW",
+      "name": "Palau",
+      "continent": "OCEANIA",
+      "capital": "Melekeok",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "pau",
+        "sov",
+        "en-PW",
+        "tox",
+        "ja",
+        "fil",
+        "zh"
+      ]
+    },
+    {
+      "code": "PY",
+      "iso3": "PRY",
+      "name": "Paraguay",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Asuncion",
+      "currencyCode": "PYG",
+      "currencyName": "Guarani",
+      "languages": [
+        "es-PY",
+        "gn"
+      ]
+    },
+    {
+      "code": "QA",
+      "iso3": "QAT",
+      "name": "Qatar",
+      "continent": "ASIA",
+      "capital": "Doha",
+      "currencyCode": "QAR",
+      "currencyName": "Rial",
+      "languages": [
+        "ar-QA",
+        "es"
+      ]
+    },
+    {
+      "code": "RE",
+      "iso3": "REU",
+      "name": "Réunion",
+      "continent": "AFRICA",
+      "capital": "Saint-Denis",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "fr-RE"
+      ]
+    },
+    {
+      "code": "RO",
+      "iso3": "ROU",
+      "name": "Romania",
+      "continent": "EUROPE",
+      "capital": "Bucharest",
+      "currencyCode": "RON",
+      "currencyName": "Leu",
+      "languages": [
+        "ro",
+        "hu",
+        "rom"
+      ]
+    },
+    {
+      "code": "RS",
+      "iso3": "SRB",
+      "name": "Serbia",
+      "continent": "EUROPE",
+      "capital": "Belgrade",
+      "currencyCode": "RSD",
+      "currencyName": "Dinar",
+      "languages": [
+        "sr",
+        "hu",
+        "bs",
+        "rom"
+      ]
+    },
+    {
+      "code": "RU",
+      "iso3": "RUS",
+      "name": "Russia",
+      "continent": "EUROPE",
+      "capital": "Moscow",
+      "currencyCode": "RUB",
+      "currencyName": "Ruble",
+      "languages": [
+        "ru",
+        "tt",
+        "xal",
+        "cau",
+        "ady",
+        "kv",
+        "ce",
+        "tyv",
+        "cv",
+        "udm",
+        "tut",
+        "mns",
+        "bua",
+        "myv",
+        "mdf",
+        "chm",
+        "ba",
+        "inh",
+        "kbd",
+        "krc",
+        "av",
+        "sah",
+        "nog"
+      ]
+    },
+    {
+      "code": "RW",
+      "iso3": "RWA",
+      "name": "Rwanda",
+      "continent": "AFRICA",
+      "capital": "Kigali",
+      "currencyCode": "RWF",
+      "currencyName": "Franc",
+      "languages": [
+        "rw",
+        "en-RW",
+        "fr-RW",
+        "sw"
+      ]
+    },
+    {
+      "code": "SA",
+      "iso3": "SAU",
+      "name": "Saudi Arabia",
+      "continent": "ASIA",
+      "capital": "Riyadh",
+      "currencyCode": "SAR",
+      "currencyName": "Rial",
+      "languages": [
+        "ar-SA"
+      ]
+    },
+    {
+      "code": "SB",
+      "iso3": "SLB",
+      "name": "Solomon Islands",
+      "continent": "OCEANIA",
+      "capital": "Honiara",
+      "currencyCode": "SBD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-SB",
+        "tpi"
+      ]
+    },
+    {
+      "code": "SC",
+      "iso3": "SYC",
+      "name": "Seychelles",
+      "continent": "AFRICA",
+      "capital": "Victoria",
+      "currencyCode": "SCR",
+      "currencyName": "Rupee",
+      "languages": [
+        "en-SC",
+        "fr-SC"
+      ]
+    },
+    {
+      "code": "SD",
+      "iso3": "SDN",
+      "name": "Sudan",
+      "continent": "AFRICA",
+      "capital": "Khartoum",
+      "currencyCode": "SDG",
+      "currencyName": "Pound",
+      "languages": [
+        "ar-SD",
+        "en",
+        "fia"
+      ]
+    },
+    {
+      "code": "SE",
+      "iso3": "SWE",
+      "name": "Sweden",
+      "continent": "EUROPE",
+      "capital": "Stockholm",
+      "currencyCode": "SEK",
+      "currencyName": "Krona",
+      "languages": [
+        "sv-SE",
+        "se",
+        "sma",
+        "fi-SE"
+      ]
+    },
+    {
+      "code": "SG",
+      "iso3": "SGP",
+      "name": "Singapore",
+      "continent": "ASIA",
+      "capital": "Singapore",
+      "currencyCode": "SGD",
+      "currencyName": "Dollar",
+      "languages": [
+        "cmn",
+        "en-SG",
+        "ms-SG",
+        "ta-SG",
+        "zh-SG"
+      ]
+    },
+    {
+      "code": "SH",
+      "iso3": "SHN",
+      "name": "Saint Helena, Ascension and Tristan da Cunha",
+      "continent": "AFRICA",
+      "capital": "Jamestown",
+      "currencyCode": "SHP",
+      "currencyName": "Pound",
+      "languages": [
+        "en-SH"
+      ]
+    },
+    {
+      "code": "SI",
+      "iso3": "SVN",
+      "name": "Slovenia",
+      "continent": "EUROPE",
+      "capital": "Ljubljana",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "sl",
+        "sh"
+      ]
+    },
+    {
+      "code": "SJ",
+      "iso3": "SJM",
+      "name": "Svalbard and Jan Mayen",
+      "continent": "EUROPE",
+      "capital": "Longyearbyen",
+      "currencyCode": "NOK",
+      "currencyName": "Krone",
+      "languages": [
+        "no",
+        "ru"
+      ]
+    },
+    {
+      "code": "SK",
+      "iso3": "SVK",
+      "name": "Slovakia",
+      "continent": "EUROPE",
+      "capital": "Bratislava",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "sk",
+        "hu"
+      ]
+    },
+    {
+      "code": "SL",
+      "iso3": "SLE",
+      "name": "Sierra Leone",
+      "continent": "AFRICA",
+      "capital": "Freetown",
+      "currencyCode": "SLE",
+      "currencyName": "Leone",
+      "languages": [
+        "en-SL",
+        "men",
+        "tem"
+      ]
+    },
+    {
+      "code": "SM",
+      "iso3": "SMR",
+      "name": "San Marino",
+      "continent": "EUROPE",
+      "capital": "San Marino",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "it-SM"
+      ]
+    },
+    {
+      "code": "SN",
+      "iso3": "SEN",
+      "name": "Senegal",
+      "continent": "AFRICA",
+      "capital": "Dakar",
+      "currencyCode": "XOF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-SN",
+        "wo",
+        "fuc",
+        "mnk"
+      ]
+    },
+    {
+      "code": "SO",
+      "iso3": "SOM",
+      "name": "Somalia",
+      "continent": "AFRICA",
+      "capital": "Mogadishu",
+      "currencyCode": "SOS",
+      "currencyName": "Shilling",
+      "languages": [
+        "so-SO",
+        "ar-SO",
+        "it",
+        "en-SO"
+      ]
+    },
+    {
+      "code": "SR",
+      "iso3": "SUR",
+      "name": "Suriname",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Paramaribo",
+      "currencyCode": "SRD",
+      "currencyName": "Dollar",
+      "languages": [
+        "nl-SR",
+        "en",
+        "srn",
+        "hns",
+        "jv"
+      ]
+    },
+    {
+      "code": "SS",
+      "iso3": "SSD",
+      "name": "South Sudan",
+      "continent": "AFRICA",
+      "capital": "Juba",
+      "currencyCode": "SSP",
+      "currencyName": "Pound",
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "code": "ST",
+      "iso3": "STP",
+      "name": "São Tomé and Príncipe",
+      "continent": "AFRICA",
+      "capital": "Sao Tome",
+      "currencyCode": "STN",
+      "currencyName": "Dobra",
+      "languages": [
+        "pt-ST"
+      ]
+    },
+    {
+      "code": "SV",
+      "iso3": "SLV",
+      "name": "El Salvador",
+      "continent": "NORTH_AMERICA",
+      "capital": "San Salvador",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "es-SV"
+      ]
+    },
+    {
+      "code": "SX",
+      "iso3": "SXM",
+      "name": "Sint Maarten",
+      "continent": "NORTH_AMERICA",
+      "capital": "Philipsburg",
+      "currencyCode": "XCG",
+      "currencyName": "Guilder",
+      "languages": [
+        "nl",
+        "en"
+      ]
+    },
+    {
+      "code": "SY",
+      "iso3": "SYR",
+      "name": "Syria",
+      "continent": "ASIA",
+      "capital": "Damascus",
+      "currencyCode": "SYP",
+      "currencyName": "Pound",
+      "languages": [
+        "ar-SY",
+        "ku",
+        "hy",
+        "arc",
+        "fr",
+        "en"
+      ]
+    },
+    {
+      "code": "SZ",
+      "iso3": "SWZ",
+      "name": "Eswatini",
+      "continent": "AFRICA",
+      "capital": "Mbabane",
+      "currencyCode": "SZL",
+      "currencyName": "Lilangeni",
+      "languages": [
+        "en-SZ",
+        "ss-SZ"
+      ]
+    },
+    {
+      "code": "TC",
+      "iso3": "TCA",
+      "name": "Turks and Caicos Islands",
+      "continent": "NORTH_AMERICA",
+      "capital": "Cockburn Town",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-TC"
+      ]
+    },
+    {
+      "code": "TD",
+      "iso3": "TCD",
+      "name": "Chad",
+      "continent": "AFRICA",
+      "capital": "N'Djamena",
+      "currencyCode": "XAF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-TD",
+        "ar-TD",
+        "sre"
+      ]
+    },
+    {
+      "code": "TF",
+      "iso3": "ATF",
+      "name": "French Southern and Antarctic Lands",
+      "continent": "ANTARCTICA",
+      "capital": "Port-aux-Francais",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "fr"
+      ]
+    },
+    {
+      "code": "TG",
+      "iso3": "TGO",
+      "name": "Togo",
+      "continent": "AFRICA",
+      "capital": "Lome",
+      "currencyCode": "XOF",
+      "currencyName": "Franc",
+      "languages": [
+        "fr-TG",
+        "ee",
+        "hna",
+        "kbp",
+        "dag",
+        "ha"
+      ]
+    },
+    {
+      "code": "TH",
+      "iso3": "THA",
+      "name": "Thailand",
+      "continent": "ASIA",
+      "capital": "Bangkok",
+      "currencyCode": "THB",
+      "currencyName": "Baht",
+      "languages": [
+        "th",
+        "en"
+      ]
+    },
+    {
+      "code": "TJ",
+      "iso3": "TJK",
+      "name": "Tajikistan",
+      "continent": "ASIA",
+      "capital": "Dushanbe",
+      "currencyCode": "TJS",
+      "currencyName": "Somoni",
+      "languages": [
+        "tg",
+        "ru"
+      ]
+    },
+    {
+      "code": "TK",
+      "iso3": "TKL",
+      "name": "Tokelau",
+      "continent": "OCEANIA",
+      "capital": null,
+      "currencyCode": "NZD",
+      "currencyName": "Dollar",
+      "languages": [
+        "tkl",
+        "en-TK"
+      ]
+    },
+    {
+      "code": "TL",
+      "iso3": "TLS",
+      "name": "Timor-Leste",
+      "continent": "OCEANIA",
+      "capital": "Dili",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "tet",
+        "pt-TL",
+        "id",
+        "en"
+      ]
+    },
+    {
+      "code": "TM",
+      "iso3": "TKM",
+      "name": "Turkmenistan",
+      "continent": "ASIA",
+      "capital": "Ashgabat",
+      "currencyCode": "TMT",
+      "currencyName": "Manat",
+      "languages": [
+        "tk",
+        "ru",
+        "uz"
+      ]
+    },
+    {
+      "code": "TN",
+      "iso3": "TUN",
+      "name": "Tunisia",
+      "continent": "AFRICA",
+      "capital": "Tunis",
+      "currencyCode": "TND",
+      "currencyName": "Dinar",
+      "languages": [
+        "ar-TN",
+        "fr"
+      ]
+    },
+    {
+      "code": "TO",
+      "iso3": "TON",
+      "name": "Tonga",
+      "continent": "OCEANIA",
+      "capital": "Nuku'alofa",
+      "currencyCode": "TOP",
+      "currencyName": "Pa'anga",
+      "languages": [
+        "to",
+        "en-TO"
+      ]
+    },
+    {
+      "code": "TR",
+      "iso3": "TUR",
+      "name": "Türkiye",
+      "continent": "ASIA",
+      "capital": "Ankara",
+      "currencyCode": "TRY",
+      "currencyName": "Lira",
+      "languages": [
+        "tr-TR",
+        "ku",
+        "diq",
+        "az",
+        "av"
+      ]
+    },
+    {
+      "code": "TT",
+      "iso3": "TTO",
+      "name": "Trinidad and Tobago",
+      "continent": "NORTH_AMERICA",
+      "capital": "Port of Spain",
+      "currencyCode": "TTD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-TT",
+        "hns",
+        "fr",
+        "es",
+        "zh"
+      ]
+    },
+    {
+      "code": "TV",
+      "iso3": "TUV",
+      "name": "Tuvalu",
+      "continent": "OCEANIA",
+      "capital": "Funafuti",
+      "currencyCode": "AUD",
+      "currencyName": "Dollar",
+      "languages": [
+        "tvl",
+        "en",
+        "sm",
+        "gil"
+      ]
+    },
+    {
+      "code": "TW",
+      "iso3": "TWN",
+      "name": "Taiwan",
+      "continent": "ASIA",
+      "capital": "Taipei",
+      "currencyCode": "TWD",
+      "currencyName": "Dollar",
+      "languages": [
+        "zh-TW",
+        "zh",
+        "nan",
+        "hak"
+      ]
+    },
+    {
+      "code": "TZ",
+      "iso3": "TZA",
+      "name": "Tanzania",
+      "continent": "AFRICA",
+      "capital": "Dodoma",
+      "currencyCode": "TZS",
+      "currencyName": "Shilling",
+      "languages": [
+        "sw-TZ",
+        "en",
+        "ar"
+      ]
+    },
+    {
+      "code": "UA",
+      "iso3": "UKR",
+      "name": "Ukraine",
+      "continent": "EUROPE",
+      "capital": "Kyiv",
+      "currencyCode": "UAH",
+      "currencyName": "Hryvnia",
+      "languages": [
+        "uk",
+        "ru-UA",
+        "rom",
+        "pl",
+        "hu"
+      ]
+    },
+    {
+      "code": "UG",
+      "iso3": "UGA",
+      "name": "Uganda",
+      "continent": "AFRICA",
+      "capital": "Kampala",
+      "currencyCode": "UGX",
+      "currencyName": "Shilling",
+      "languages": [
+        "en-UG",
+        "lg",
+        "sw",
+        "ar"
+      ]
+    },
+    {
+      "code": "UM",
+      "iso3": "UMI",
+      "name": "United States Minor Outlying Islands",
+      "continent": "OCEANIA",
+      "capital": null,
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-UM"
+      ]
+    },
+    {
+      "code": "US",
+      "iso3": "USA",
+      "name": "United States",
+      "continent": "NORTH_AMERICA",
+      "capital": "Washington",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-US",
+        "es-US",
+        "haw",
+        "fr"
+      ]
+    },
+    {
+      "code": "UY",
+      "iso3": "URY",
+      "name": "Uruguay",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Montevideo",
+      "currencyCode": "UYU",
+      "currencyName": "Peso",
+      "languages": [
+        "es-UY"
+      ]
+    },
+    {
+      "code": "UZ",
+      "iso3": "UZB",
+      "name": "Uzbekistan",
+      "continent": "ASIA",
+      "capital": "Tashkent",
+      "currencyCode": "UZS",
+      "currencyName": "Som",
+      "languages": [
+        "uz",
+        "ru",
+        "tg"
+      ]
+    },
+    {
+      "code": "VA",
+      "iso3": "VAT",
+      "name": "Vatican City",
+      "continent": "EUROPE",
+      "capital": "Vatican City",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "la",
+        "it",
+        "fr"
+      ]
+    },
+    {
+      "code": "VC",
+      "iso3": "VCT",
+      "name": "Saint Vincent and the Grenadines",
+      "continent": "NORTH_AMERICA",
+      "capital": "Kingstown",
+      "currencyCode": "XCD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-VC",
+        "fr"
+      ]
+    },
+    {
+      "code": "VE",
+      "iso3": "VEN",
+      "name": "Venezuela",
+      "continent": "SOUTH_AMERICA",
+      "capital": "Caracas",
+      "currencyCode": "VES",
+      "currencyName": "Bolivar Soberano",
+      "languages": [
+        "es-VE"
+      ]
+    },
+    {
+      "code": "VG",
+      "iso3": "VGB",
+      "name": "British Virgin Islands",
+      "continent": "NORTH_AMERICA",
+      "capital": "Road Town",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-VG"
+      ]
+    },
+    {
+      "code": "VI",
+      "iso3": "VIR",
+      "name": "United States Virgin Islands",
+      "continent": "NORTH_AMERICA",
+      "capital": "Charlotte Amalie",
+      "currencyCode": "USD",
+      "currencyName": "Dollar",
+      "languages": [
+        "en-VI"
+      ]
+    },
+    {
+      "code": "VN",
+      "iso3": "VNM",
+      "name": "Vietnam",
+      "continent": "ASIA",
+      "capital": "Hanoi",
+      "currencyCode": "VND",
+      "currencyName": "Dong",
+      "languages": [
+        "vi",
+        "en",
+        "fr",
+        "zh",
+        "km"
+      ]
+    },
+    {
+      "code": "VU",
+      "iso3": "VUT",
+      "name": "Vanuatu",
+      "continent": "OCEANIA",
+      "capital": "Port Vila",
+      "currencyCode": "VUV",
+      "currencyName": "Vatu",
+      "languages": [
+        "bi",
+        "en-VU",
+        "fr-VU"
+      ]
+    },
+    {
+      "code": "WF",
+      "iso3": "WLF",
+      "name": "Wallis and Futuna",
+      "continent": "OCEANIA",
+      "capital": "Mata Utu",
+      "currencyCode": "XPF",
+      "currencyName": "Franc",
+      "languages": [
+        "wls",
+        "fud",
+        "fr-WF"
+      ]
+    },
+    {
+      "code": "WS",
+      "iso3": "WSM",
+      "name": "Samoa",
+      "continent": "OCEANIA",
+      "capital": "Apia",
+      "currencyCode": "WST",
+      "currencyName": "Tala",
+      "languages": [
+        "sm",
+        "en-WS"
+      ]
+    },
+    {
+      "code": "XK",
+      "iso3": null,
+      "name": "Kosovo",
+      "continent": "EUROPE",
+      "capital": "Pristina",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "sq",
+        "sr"
+      ]
+    },
+    {
+      "code": "YE",
+      "iso3": "YEM",
+      "name": "Yemen",
+      "continent": "ASIA",
+      "capital": "Sanaa",
+      "currencyCode": "YER",
+      "currencyName": "Rial",
+      "languages": [
+        "ar-YE"
+      ]
+    },
+    {
+      "code": "YT",
+      "iso3": "MYT",
+      "name": "Mayotte",
+      "continent": "AFRICA",
+      "capital": "Mamoudzou",
+      "currencyCode": "EUR",
+      "currencyName": "Euro",
+      "languages": [
+        "fr-YT"
+      ]
+    },
+    {
+      "code": "ZA",
+      "iso3": "ZAF",
+      "name": "South Africa",
+      "continent": "AFRICA",
+      "capital": "Pretoria",
+      "currencyCode": "ZAR",
+      "currencyName": "Rand",
+      "languages": [
+        "zu",
+        "xh",
+        "af",
+        "nso",
+        "en-ZA",
+        "tn",
+        "st",
+        "ts",
+        "ss",
+        "ve",
+        "nr"
+      ]
+    },
+    {
+      "code": "ZM",
+      "iso3": "ZMB",
+      "name": "Zambia",
+      "continent": "AFRICA",
+      "capital": "Lusaka",
+      "currencyCode": "ZMW",
+      "currencyName": "Kwacha",
+      "languages": [
+        "en-ZM",
+        "bem",
+        "loz",
+        "lun",
+        "lue",
+        "ny",
+        "toi"
+      ]
+    },
+    {
+      "code": "ZW",
+      "iso3": "ZWE",
+      "name": "Zimbabwe",
+      "continent": "AFRICA",
+      "capital": "Harare",
+      "currencyCode": "ZWG",
+      "currencyName": "Zimbabwe Gold",
+      "languages": [
+        "en-ZW",
+        "sn",
+        "nr",
+        "nd"
+      ]
+    }
+  ]
+}
