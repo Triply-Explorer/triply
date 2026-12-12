@@ -1,0 +1,104 @@
+import dotenv from 'dotenv';
+import { z } from 'zod';
+
+// Tests supply their own variables and must never read real credentials from .env
+// (VITEST is checked too, because some tests switch NODE_ENV to other values).
+if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) {
+  dotenv.config({ quiet: true });
+}
+
+function isPostgresUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (url.protocol === 'postgresql:' || url.protocol === 'postgres:') && url.hostname !== '';
+  } catch {
+    return false;
+  }
+}
+
+// Messages are fixed strings: validation errors must never echo the (secret) value.
+const postgresUrl = (name: string) =>
+  z.string({ error: `${name} is required` }).refine(isPostgresUrl, {
+    error: `${name} must be a valid postgresql:// connection string`,
+  });
+
+/** Optional API key: blank means "not configured"; a missing key never prevents startup. */
+const optionalApiKey = (name: string) =>
+  z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9_-]{8,200}$/, `${name} must be 8-200 letters, digits, '-' or '_'`)
+      .optional(),
+  );
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(5000),
+  CLIENT_URL: z
+    .string()
+    .default('http://localhost:5173')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter((origin) => origin.length > 0),
+    )
+    .pipe(z.array(z.url({ protocol: /^https?$/ })).min(1))
+    // Browsers send Origin without a path or trailing slash; normalise so CORS matches.
+    .transform((origins) => origins.map((origin) => new URL(origin).origin)),
+
+  // Runtime connection (Supabase transaction pooler).
+  DATABASE_URL: postgresUrl('DATABASE_URL'),
+  // CLI-only connection (Supabase session pooler); read by prisma.config.ts.
+  DIRECT_URL: postgresUrl('DIRECT_URL').optional(),
+  // Maximum connections this process opens to the pooler.
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(20).default(5),
+  // Optional path to a PEM CA bundle for verifying the database TLS certificate.
+  DB_SSL_CA_PATH: z.string().min(1).optional(),
+  // Optional contact (URL or e-mail) for the User-Agent of outbound API calls (Wikimedia policy).
+  EXTERNAL_API_CONTACT: z
+    .string()
+    .trim()
+    .min(3)
+    .max(200)
+    .regex(/^[^\u0000-\u001f\u007f()]+$/, 'EXTERNAL_API_CONTACT must not contain control characters or parentheses')
+    .optional(),
+  // Optional provider keys. Without them /images answers an empty list and /places 503.
+  UNSPLASH_ACCESS_KEY: optionalApiKey('UNSPLASH_ACCESS_KEY'),
+  GEOAPIFY_API_KEY: optionalApiKey('GEOAPIFY_API_KEY'),
+
+  // Authentication. Without JWT_ACCESS_SECRET the auth, profile and favorites endpoints answer
+  // 503 SERVICE_NOT_CONFIGURED; the public catalog keeps working.
+  JWT_ACCESS_SECRET: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters').max(512).optional(),
+  ),
+  ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().min(1).max(60).default(15),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
+  // SameSite of the refresh cookie: lax when frontend and API share a site, none for
+  // separate sites (then the cookie is always Secure).
+  AUTH_COOKIE_SAMESITE: z.enum(['lax', 'strict', 'none']).default('lax'),
+  // Number of reverse proxies in front of the API (for the client IP used by rate limiting).
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+  // Register/login/password attempts per IP per 15 minutes (refresh/logout: 6x).
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10_000).default(10),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+function loadEnv(): Env {
+  const result = envSchema.safeParse(process.env);
+
+  if (!result.success) {
+    const details = z.prettifyError(result.error);
+    throw new Error(`Invalid environment configuration:\n${details}`);
+  }
+
+  return result.data;
+}
+
+export const env = loadEnv();
+
+export const isProduction = env.NODE_ENV === 'production';

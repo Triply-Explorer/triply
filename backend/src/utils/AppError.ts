@@ -1,0 +1,49 @@
+/** Machine-readable error codes (api-contract §3). The frontend branches on these. */
+export type ErrorCode =
+  | 'VALIDATION_ERROR'
+  | 'MALFORMED_JSON'
+  | 'BAD_REQUEST'
+  | 'ROUTE_NOT_FOUND'
+  | 'DESTINATION_NOT_FOUND'
+  | 'COUNTRY_NOT_FOUND'
+  | 'PAYLOAD_TOO_LARGE'
+  | 'UNSUPPORTED_MEDIA_TYPE'
+  | 'INTERNAL_ERROR'
+  | 'UPSTREAM_ERROR'
+  | 'DATABASE_UNAVAILABLE'
+  | 'SERVICE_NOT_CONFIGURED'
+  | 'UNAUTHENTICATED'
+  | 'INVALID_CREDENTIALS'
+  | 'FORBIDDEN'
+  | 'EMAIL_ALREADY_REGISTERED'
+  | 'RATE_LIMITED';
+
+export interface ErrorDetail {
+  field: string;
+  message: string;
+}
+
+/**
+ * An expected, client-facing error. Its message is safe to send in responses.
+ */
+export class AppError extends Error {
+  public readonly statusCode: number;
+  public readonly code: ErrorCode;
+  public readonly details?: ErrorDetail[];
+
+  constructor(message: string, statusCode = 500, code?: ErrorCode, details?: ErrorDetail[]) {
+    super(message);
+    this.name = 'AppError';
+    this.statusCode = statusCode;
+    this.code = code ?? defaultCode(statusCode);
+    if (details !== undefined) {
+      this.details = details;
+    }
+  }
+}
+
+function defaultCode(statusCode: number): ErrorCode {
+  if (statusCode === 404) return 'ROUTE_NOT_FOUND';
+  if (statusCode >= 400 && statusCode < 500) return 'BAD_REQUEST';
+  return 'INTERNAL_ERROR';
+}
