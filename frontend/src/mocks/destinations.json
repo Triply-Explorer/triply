@@ -1,0 +1,122 @@
+[
+  {
+    "id": "istanbul",
+    "name": "Istanbul",
+    "country": "Türkiye",
+    "countryCode": "TR",
+    "continent": "Europe",
+    "latitude": 41.0082,
+    "longitude": 28.9784,
+    "description": "A city on both sides of the Bosphorus, where Europe and Asia meet and historic mosques, covered bazaars and waterfront neighbourhoods share the same skyline."
+  },
+  {
+    "id": "izmir",
+    "name": "İzmir",
+    "country": "Türkiye",
+    "countryCode": "TR",
+    "continent": "Asia",
+    "latitude": 38.4237,
+    "longitude": 27.1428,
+    "description": "A relaxed city on the Aegean coast with a long seaside promenade, the historic Kemeraltı market area and the ruins of ancient Ephesus within reach."
+  },
+  {
+    "id": "paris",
+    "name": "Paris",
+    "country": "France",
+    "countryCode": "FR",
+    "continent": "Europe",
+    "latitude": 48.8566,
+    "longitude": 2.3522,
+    "description": "France's capital on the Seine, shaped by wide boulevards, major art museums and neighbourhood cafés."
+  },
+  {
+    "id": "rome",
+    "name": "Rome",
+    "country": "Italy",
+    "countryCode": "IT",
+    "continent": "Europe",
+    "latitude": 41.9028,
+    "longitude": 12.4964,
+    "description": "Italy's capital, where ancient sites such as the Colosseum and the Roman Forum stand close to Renaissance squares and fountains."
+  },
+  {
+    "id": "london",
+    "name": "London",
+    "country": "United Kingdom",
+    "countryCode": "GB",
+    "continent": "Europe",
+    "latitude": 51.5074,
+    "longitude": -0.1278,
+    "description": "The UK's capital on the River Thames, combining historic landmarks, large royal parks and many museums."
+  },
+  {
+    "id": "tokyo",
+    "name": "Tokyo",
+    "country": "Japan",
+    "countryCode": "JP",
+    "continent": "Asia",
+    "latitude": 35.6762,
+    "longitude": 139.6503,
+    "description": "Japan's capital, a vast metropolis where neon-lit districts, quiet shrines and an extensive rail network sit side by side."
+  },
+  {
+    "id": "kyoto",
+    "name": "Kyoto",
+    "country": "Japan",
+    "countryCode": "JP",
+    "continent": "Asia",
+    "latitude": 35.0116,
+    "longitude": 135.7681,
+    "description": "Japan's former imperial capital, known for Buddhist temples, Shinto shrines, traditional wooden townhouses and carefully kept gardens."
+  },
+  {
+    "id": "new-york",
+    "name": "New York",
+    "country": "United States",
+    "countryCode": "US",
+    "continent": "North America",
+    "latitude": 40.7128,
+    "longitude": -74.006,
+    "description": "A city of five boroughs on the Atlantic coast, recognised for the Manhattan skyline, Central Park and Broadway theatres."
+  },
+  {
+    "id": "rio-de-janeiro",
+    "name": "Rio de Janeiro",
+    "country": "Brazil",
+    "countryCode": "BR",
+    "continent": "South America",
+    "latitude": -22.9068,
+    "longitude": -43.1729,
+    "description": "A Brazilian city set between steep green mountains and the Atlantic, with Copacabana beach and Sugarloaf Mountain on its shoreline."
+  },
+  {
+    "id": "cape-town",
+    "name": "Cape Town",
+    "country": "South Africa",
+    "countryCode": "ZA",
+    "continent": "Africa",
+    "latitude": -33.9249,
+    "longitude": 18.4241,
+    "description": "A coastal city at the foot of Table Mountain, with the scenic Cape Peninsula stretching to the south."
+  },
+  {
+    "id": "sydney",
+    "name": "Sydney",
+    "country": "Australia",
+    "countryCode": "AU",
+    "continent": "Oceania",
+    "latitude": -33.8688,
+    "longitude": 151.2093,
+    "description": "A harbour city known for the Sydney Opera House and the Harbour Bridge, with ocean beaches a short trip from the centre."
+  },
+  {
+    "id": "cairo",
+    "name": "Cairo",
+    "country": "Egypt",
+    "countryCode": "EG",
+    "continent": "Africa",
+    "latitude": 30.0444,
+    "longitude": 31.2357,
+    "description": "Egypt's capital on the banks of the Nile, close to the Giza pyramids and known for its historic quarters and busy markets."
+  }
+]

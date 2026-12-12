@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens.
+ * Brand colors, typography and spacing will be defined here with @theme
+ * once the visual identity is decided. Tailwind's defaults apply until then.
+ * The teal accent and stone neutrals used in components are temporary.
+ */
+@theme {
+}
+
+@layer base {
+  html {
+    /* The prototype is light-only until the design system decides on dark mode. */
+    color-scheme: light;
+    /* Reserve the scrollbar space so the layout does not jump when results get short. */
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    @apply min-h-dvh bg-stone-100 text-stone-900 antialiased;
+  }
+
+  /* One visible focus style for every interactive element (keyboard users only). */
+  :focus-visible {
+    outline: 2px solid var(--color-teal-700);
+    outline-offset: 2px;
+  }
+}
