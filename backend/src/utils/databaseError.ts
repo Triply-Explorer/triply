@@ -2,6 +2,24 @@ const SAFE_TOKEN = /^[A-Za-z0-9_.-]{1,64}$/;
 const MAX_CAUSE_DEPTH = 5;
 
 /**
+ * node-postgres raises pool and socket failures as plain `Error`s without a `code`; they are
+ * recognised by their fixed messages (exact match, so no host or user data can slip through)
+ * and given a log-safe label. Prisma passes them through unchanged.
+ */
+const PG_CONNECTION_ERRORS: ReadonlyMap<string, string> = new Map([
+  ['Connection terminated due to connection timeout', 'PG_CONNECT_TIMEOUT'],
+  ['timeout exceeded when trying to connect', 'PG_POOL_CONNECT_TIMEOUT'],
+  ['Connection terminated unexpectedly', 'PG_CONNECTION_TERMINATED'],
+  ['Connection terminated', 'PG_CONNECTION_TERMINATED'],
+  ['Query read timeout', 'PG_QUERY_TIMEOUT'],
+  ['Client has encountered a connection error and is not queryable', 'PG_CLIENT_UNUSABLE'],
+]);
+
+function pgConnectionErrorLabel(error: unknown): string | undefined {
+  return error instanceof Error ? PG_CONNECTION_ERRORS.get(error.message) : undefined;
+}
+
+/**
  * Builds a log-safe summary of a database error.
  *
  * Driver and Prisma error messages can contain hostnames, usernames or whole
@@ -19,6 +37,11 @@ export function describeDatabaseError(error: unknown): string {
 
     if (depth === 0 && current instanceof Error && SAFE_TOKEN.test(current.name)) {
       name = current.name;
+    }
+
+    const pgLabel = pgConnectionErrorLabel(current);
+    if (pgLabel) {
+      codes.add(pgLabel);
     }
 
     for (const key of ['code', 'kind', 'errorCode'] as const) {
@@ -50,5 +73,9 @@ export function isDatabaseError(error: unknown): boolean {
     return false;
   }
   const code = (error as Error & { code?: unknown }).code;
-  return DATABASE_ERROR_NAMES.test(error.name) || (typeof code === 'string' && NETWORK_ERROR_CODES.has(code));
+  return (
+    DATABASE_ERROR_NAMES.test(error.name) ||
+    (typeof code === 'string' && NETWORK_ERROR_CODES.has(code)) ||
+    pgConnectionErrorLabel(error) !== undefined
+  );
 }

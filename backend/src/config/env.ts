@@ -55,6 +55,19 @@ const envSchema = z.object({
   DIRECT_URL: postgresUrl('DIRECT_URL').optional(),
   // Maximum connections this process opens to the pooler.
   DB_POOL_MAX: z.coerce.number().int().min(1).max(20).default(5),
+  // Budget for opening a new pooled connection (TCP + TLS + pooler auth). Generous because
+  // after an idle period the first request pays the full handshake; failures surface as 503.
+  DB_CONNECTION_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(60_000).default(15_000),
+  // How long an unused connection stays in the pool before it is closed (never 0 = forever).
+  DB_IDLE_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(600_000).default(120_000),
+  // Client-side limit per query; a dead socket fails after this instead of hanging.
+  DB_QUERY_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(10_000),
+  // TCP keepalive on pool sockets so NATs/firewalls keep idle connections open and dead peers are detected.
+  DB_KEEPALIVE: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
+  DB_KEEPALIVE_INITIAL_DELAY_MS: z.coerce.number().int().min(1_000).max(300_000).default(10_000),
   // Optional path to a PEM CA bundle for verifying the database TLS certificate.
   DB_SSL_CA_PATH: z.string().min(1).optional(),
   // Optional contact (URL or e-mail) for the User-Agent of outbound API calls (Wikimedia policy).
