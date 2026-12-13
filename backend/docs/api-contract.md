@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Implemented: health, `GET /destinations`, `GET /destinations/:slug`, `GET /countries`, `GET /destinations/:slug/weather`, `GET /destinations/:slug/guide`, `/random`, `/:slug/images`, `/:slug/places`, `/:slug/time`, `GET /currencies/rates` (see §5.0 for current limits), authentication, profile and favorites (§7). Everything else is a proposal. |
+| **Status** | Implemented: health, `GET /destinations`, `GET /destinations/:slug`, `GET /countries`, `GET /destinations/:slug/weather`, `GET /destinations/:slug/guide`, `/random`, `/:slug/images`, `/:slug/places`, `/:slug/time`, `GET /currencies/rates` (see §5.0 for current limits), authentication, profile and favorites (§7), trips and trip destinations (§7.3). Everything else is a proposal. |
 | **Base path** | `/api/v1` |
 | **Format** | JSON (UTF-8), `camelCase` field names |
 | **Related documents** | [database-architecture.md](database-architecture.md) · [backend-roadmap.md](backend-roadmap.md) |
@@ -612,6 +612,114 @@ interface AuthSession {
 > `AUTH_COOKIE_SAMESITE=none` (the cookie becomes `Secure`, HTTPS required). Deploying both
 > under one site is simpler.
 
+### 7.3 Trips (My Trips, Plan a Trip, Add to Trip)
+
+**Implemented.** Code: `src/{routes,controllers,services,validators,types}/trip*`, migration
+`20261215120000_trips`. Every endpoint requires `Authorization: Bearer <accessToken>` and
+answers `Cache-Control: no-store`. A trip is visible only to its owner: someone else's trip
+answers exactly like a missing one (`404 RESOURCE_NOT_FOUND`). There is no user id in any path
+or body; `id`, `userId`, `createdAt` and `updatedAt` cannot be sent (strict bodies).
+
+| Method & path | Body | Success | Errors |
+|---|---|---|---|
+| `GET /trips?page=&limit=` | — | `200` `Trip[]` ordered by `startDate`, then `id` (oldest first); `[]` when there are none; `meta` = page meta (§4, default `limit` 20, max 100) | `400`, `401` |
+| `POST /trips` | `{ name, startDate, endDate, coverImageUrl?, cityIds? }` | `201` `Trip` | `400`, `401`, `404 DESTINATION_NOT_FOUND` |
+| `GET /trips/:tripId` | — | `200` `Trip` | `400`, `401`, `404 RESOURCE_NOT_FOUND` |
+| `PUT /trips/:tripId` (also `PATCH`) | any of `name`, `startDate`, `endDate`, `coverImageUrl` | `200` `Trip`; destinations unchanged | `400`, `401`, `404 RESOURCE_NOT_FOUND` |
+| `DELETE /trips/:tripId` | — | `204`, empty body | `400`, `401`, `404 RESOURCE_NOT_FOUND` |
+| `POST /trips/:tripId/destinations` | `{ cityId }` | `201` `TripDestination` | `400`, `401`, `404 RESOURCE_NOT_FOUND` (trip), `404 DESTINATION_NOT_FOUND` (city), `409 CONFLICT` (already in the trip) |
+| `DELETE /trips/:tripId/destinations/:destinationId` | — | `204`, empty body | `400`, `401`, `404 RESOURCE_NOT_FOUND` (trip, or a link that is not in this trip) |
+
+**Field rules** (`400 VALIDATION_ERROR` with `details[].field`):
+
+| Field | Rule |
+|---|---|
+| `name` | Trimmed, 1–120 characters, not whitespace-only, no control characters |
+| `startDate`, `endDate` | Real calendar dates `YYYY-MM-DD` (years 1900–2999); `endDate >= startDate`, so a one-day trip is allowed. On `PUT` with one date, it is checked against the stored other date. |
+| `coverImageUrl` | `https://` URL, at most 2048 characters, or `null` (`""` also clears it). Only stored; the server never downloads it. |
+| `cityIds` | Optional list of Destination ids (slugs, §1), at most 50, no duplicates, kept in the given order. If one is unknown, nothing is created (one transaction). |
+| `cityId` | One Destination id (slug). A badly formed id → `400`; a well-formed unknown one → `404 DESTINATION_NOT_FOUND`. |
+| `:tripId`, `:destinationId` | UUIDs; anything else → `400 VALIDATION_ERROR` |
+
+**Behaviour**
+
+- `destinations` are in the order they were added (`addedAt`, then `id`).
+- Adding or removing a destination refreshes the trip's `updatedAt` in the same transaction.
+  Concurrent identical adds: exactly one `201`, the others `409 CONFLICT` (row lock on the
+  trip plus `UNIQUE (trip_id, city_id)`).
+- `:destinationId` is the trip–city link `id` from `destinations[].id`, not the city slug.
+- Deleting a trip deletes only its links; cities, favorites and other trips stay. Removing a
+  favorite does not touch trips. A city that is part of a trip cannot be deleted from the
+  catalog.
+- Dashboard: an *ongoing* trip has `startDate <= today <= endDate`, an *upcoming* one
+  `startDate > today`. The client decides with the user's local date (no `status` field, so the
+  API does not depend on the server's time zone).
+- `imageUrl` is always `null` for now (no stored city photo; listing never calls Unsplash).
+  Use `GET /destinations/:slug/images` on detail pages.
+
+```ts
+interface Trip {
+  id: string;                       // UUID
+  name: string;
+  startDate: string;                // "2027-05-06"
+  endDate: string;                  // "2027-05-11"
+  coverImageUrl: string | null;
+  destinations: TripDestination[];  // order of addition
+  createdAt: string;                // ISO 8601 UTC
+  updatedAt: string;
+}
+
+interface TripDestination {
+  id: string;                       // UUID of the trip–city link (use it to remove the city)
+  cityId: string;                   // Destination id (slug), e.g. "budapest"
+  name: string;
+  country: string;
+  countryCode: string;
+  continent: string;                // "Europe"
+  latitude: number;
+  longitude: number;
+  imageUrl: string | null;          // always null for now
+  addedAt: string;                  // ISO 8601 UTC
+}
+```
+
+Example: create, add Vienna, remove only Vienna.
+
+```http
+POST /api/v1/trips
+{ "name": "Budapeşte gezisi", "startDate": "2027-05-06", "endDate": "2027-05-11",
+  "coverImageUrl": null, "cityIds": ["budapest"] }
+
+201 Created
+{ "success": true, "message": "Trip created",
+  "data": { "id": "3f0e9c7a-…", "name": "Budapeşte gezisi",
+            "startDate": "2027-05-06", "endDate": "2027-05-11", "coverImageUrl": null,
+            "destinations": [ { "id": "8a41…", "cityId": "budapest", "name": "Budapest",
+                                "country": "Hungary", "countryCode": "HU", "continent": "Europe",
+                                "latitude": 47.49, "longitude": 19.04, "imageUrl": null,
+                                "addedAt": "2026-12-13T18:30:00.000Z" } ],
+            "createdAt": "2026-12-13T18:30:00.000Z", "updatedAt": "2026-12-13T18:30:00.000Z" } }
+
+POST /api/v1/trips/3f0e9c7a-…/destinations
+{ "cityId": "vienna" }
+
+201 Created
+{ "success": true, "message": "Destination added to trip",
+  "data": { "id": "c2d7…", "cityId": "vienna", "name": "Vienna", "country": "Austria", … } }
+
+DELETE /api/v1/trips/3f0e9c7a-…/destinations/c2d7…
+204 No Content
+
+POST /api/v1/trips/3f0e9c7a-…/destinations      (Budapest again)
+409 Conflict
+{ "success": false, "message": "This destination is already in the trip", "code": "CONFLICT" }
+```
+
+> Mapping to the 13 December backend task sheet: paths are under `/api/v1`; trip and link ids
+> are UUIDs (project standard) instead of integers; `cityIds`/`cityId` are Destination slugs
+> (the public city id since §1); every response uses the `{ success, data }` envelope (§2);
+> errors use `RESOURCE_NOT_FOUND` / `DESTINATION_NOT_FOUND` / `CONFLICT` (§3).
+
 ---
 
 ## 8. Planned endpoints overview
@@ -657,7 +765,8 @@ Detailed request/response schemas will be added to this document when each phase
 
 | Method & path | Auth / role | Purpose |
 |---|---|---|
-| `GET /trips` | 🔐 | Trips I own or collaborate on |
+| `GET /trips` · `POST /trips` · `GET`/`PUT`/`DELETE /trips/:tripId` · `POST /trips/:tripId/destinations` · `DELETE …/destinations/:destinationId` | 🔐 owner | **Implemented** (owner only, no collaborators yet). §7.3 |
+| `GET /trips` | 🔐 | Trips I own or collaborate on (planned: collaborators) |
 | `POST /trips` | 🔐 | Create trip |
 | `GET /trips/:tripId` | 🔐 member | Trip with cities, days and stops (full itinerary) |
 | `PATCH /trips/:tripId` · `DELETE /trips/:tripId` | 🔐 owner | Edit / delete trip |

@@ -356,6 +356,16 @@ Traditional dishes for destination guides (e.g. *boyoz* in Izmir, *baklava* in T
 - **Cardinality:** `users` 1 — 0..N `trips`; `trips` 1 — 0..N `trip_cities`, `trip_days`,
   `trip_members`, `trip_invitations`, `trip_share_links`, `expenses`.
 
+> **Implemented first step (migration `20261215120000_trips`):** `trips` (owner column
+> `user_id`, `name` 1–120, `start_date`/`end_date` with CHECK `end_date >= start_date`,
+> `cover_image_url` https or NULL, index `(user_id, start_date, id)`) and
+> `trip_destinations` (`trip_id` ON DELETE CASCADE, `city_id` ON DELETE RESTRICT,
+> **UNIQUE (trip_id, city_id)**, ordered by `(created_at, id)`), as agreed in the 13 December
+> backend task sheet for My Trips / Plan a Trip / Add to Trip. Unlike the `trip_cities` design
+> below, a city appears at most once per trip and there is no `position`; days and stops
+> come later and can extend or replace `trip_destinations` with an additive migration.
+> RLS is on and the Supabase Data API roles have no privileges, like the other user tables.
+
 #### `trip_cities`
 
 The ordered city route of a trip, e.g. *Istanbul → Cappadocia → Izmir → Istanbul*.
@@ -1135,6 +1145,13 @@ npm run test:db
 # 4. Remove only this container.
 docker rm -f triply-pgtest-<unique>
 ```
+
+> **Time zone:** the test database must use `TimeZone = UTC`, like Supabase (the Docker image
+> above does). With a local server in another zone (e.g. a Windows install set to
+> `Europe/Istanbul`) the driver reads `timestamptz` values shifted by the UTC offset, and
+> `auth.db.test.ts` fails on its `updatedAt` comparison. Fix:
+> `ALTER DATABASE <test db> SET timezone TO 'UTC';`. The trip endpoints format dates and
+> instants in SQL and are not affected.
 
 **Stage 8 results (PostgreSQL 17.11):**
 - `migrate deploy` applied the migration.
