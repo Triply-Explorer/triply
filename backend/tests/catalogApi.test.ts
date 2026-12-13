@@ -192,6 +192,18 @@ describe('GET /api/v1/destinations', () => {
     expect(logged).not.toContain('Secret');
     consoleError.mockRestore();
   });
+
+  it('answers 503 (not 500) when the pool cannot open a connection in time', async () => {
+    queryRaw.mockRejectedValue(new Error('Connection terminated due to connection timeout'));
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const res = await request(app).get('/api/v1/destinations');
+
+    expect(res.status).toBe(503);
+    expect(res.body.code).toBe('DATABASE_UNAVAILABLE');
+    expect(consoleError.mock.calls.flat().map(String).join(' ')).toContain('PG_CONNECT_TIMEOUT');
+    consoleError.mockRestore();
+  });
 });
 
 describe('GET /api/v1/destinations/:slug', () => {

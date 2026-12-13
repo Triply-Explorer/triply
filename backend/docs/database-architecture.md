@@ -976,6 +976,23 @@ generated migration SQL (`prisma migrate dev --create-only`, edit, then apply).
 - Runtime queries use the **transaction pooler** (`DATABASE_URL`); prepared statements are
   not named by the adapter, so this works (already verified).
 - Migrations use the **session pooler** (`DIRECT_URL`), configured in `prisma.config.ts`.
+- Runtime pool (`src/config/database.ts`, all values overridable via env):
+
+  | Setting | Env | Default | Why |
+  |---|---|---|---|
+  | Max connections | `DB_POOL_MAX` | 5 | The Free-tier pooler limit is shared by every instance |
+  | Connection timeout | `DB_CONNECTION_TIMEOUT_MS` | 15 000 | Covers a full TCP + TLS + pooler-auth handshake, including latency spikes |
+  | Idle timeout | `DB_IDLE_TIMEOUT_MS` | 120 000 | Short pauses reuse a warm connection instead of reconnecting |
+  | Query timeout | `DB_QUERY_TIMEOUT_MS` | 10 000 | A dead socket fails fast instead of hanging |
+  | TCP keepalive | `DB_KEEPALIVE`, `DB_KEEPALIVE_INITIAL_DELAY_MS` | on, 10 000 | Keeps idle sockets alive through NATs and detects dead peers |
+
+  With the former values (connection timeout 5 s, idle timeout 30 s), every pause longer than
+  30 s emptied the pool, so the next request had to open a new connection within 5 s. A latency
+  spike then failed with `pg`'s plain `Connection terminated due to connection timeout` error.
+  That error has no code, so `/health/db` answered 503 but other routes answered 500.
+  `isDatabaseError` now recognises these `pg` messages (exact match) and maps them to
+  `503 DATABASE_UNAVAILABLE`, which the frontend may retry for GET requests. The backend does
+  not retry. TLS verification is unchanged.
 
 ---
 
