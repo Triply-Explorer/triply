@@ -1,0 +1,200 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import {
+  BookmarkIcon,
+  ChevronDownIcon,
+  LogOutIcon,
+  SuitcaseIcon,
+  UserIcon,
+} from '../../components/icons.tsx'
+import type { NavVariant } from '../../components/layout/Navbar.tsx'
+import { initialsOf, useAuth } from './authContext.ts'
+
+interface AccountMenuProps {
+  variant: NavVariant
+  onOpenSection: (section: 'trips' | 'saved') => void
+}
+
+/**
+ * The account control at the right of the navigation bar. Signed out: "Account" with a menu
+ * to sign in or create an account (reference 1). Signed in: the user's initials (reference 3).
+ * A disclosure menu: Escape or a click outside closes it.
+ */
+function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
+  const { status, user, openDialog, signOut } = useAuth()
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const menuId = useId()
+
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && rootRef.current?.contains(event.target) !== true) {
+        setOpen(false)
+      }
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      setOpen(false)
+      buttonRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  const signedIn = status === 'signed-in' && user !== null
+  const dark = variant === 'dark'
+  const label = signedIn
+    ? `Account menu, signed in as ${user.displayName}`
+    : variant === 'floating'
+      ? 'My account'
+      : 'Account'
+
+  let trigger
+  if (signedIn) {
+    trigger = (
+      <>
+        <span
+          aria-hidden="true"
+          className={`flex size-9 items-center justify-center rounded-full text-sm font-extrabold ${
+            dark ? 'bg-white text-navy' : 'bg-brand-soft text-navy'
+          }`}
+        >
+          {initialsOf(user.displayName)}
+        </span>
+        <ChevronDownIcon className="size-4" strokeWidth="2.4" />
+      </>
+    )
+  } else if (dark) {
+    trigger = (
+      <>
+        <span
+          aria-hidden="true"
+          className="flex size-9 items-center justify-center rounded-full border-2 border-white"
+        >
+          <UserIcon className="size-5" />
+        </span>
+        <ChevronDownIcon className="size-4" strokeWidth="2.4" />
+      </>
+    )
+  } else {
+    trigger = (
+      <>
+        <UserIcon className="size-5" />
+        <span className="hidden sm:inline">{label}</span>
+        <ChevronDownIcon className="size-4" strokeWidth="2.4" />
+      </>
+    )
+  }
+
+  const triggerClass = signedIn
+    ? dark
+      ? 'h-11 gap-1.5 pr-2 pl-1 text-white hover:bg-white/10'
+      : 'h-12 gap-1.5 bg-white pr-3 pl-1.5 text-navy shadow-[0_6px_18px_-8px_rgb(7_29_64/0.35)] hover:bg-sky-light'
+    : dark
+      ? 'h-11 gap-1.5 pr-2 pl-1 text-white hover:bg-white/10'
+      : variant === 'floating'
+        ? 'h-11 gap-2 bg-sky-light px-4 text-navy hover:bg-sky'
+        : 'h-11 gap-2 border border-white/80 bg-white/60 px-4 text-navy backdrop-blur-md hover:bg-white/85'
+
+  function choose(action: () => void) {
+    setOpen(false)
+    action()
+  }
+
+  const itemClass =
+    'flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-navy hover:bg-sky-light'
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-label={label}
+        disabled={status === 'checking'}
+        onClick={() => setOpen((value) => !value)}
+        className={`flex items-center rounded-full text-[0.95rem] font-semibold transition-colors disabled:opacity-60 ${triggerClass}`}
+      >
+        {trigger}
+      </button>
+
+      {open && (
+        <div
+          id={menuId}
+          className="enter-fade absolute top-[calc(100%+0.5rem)] right-0 z-50 w-64 rounded-2xl bg-white p-2 text-navy shadow-card ring-1 ring-ink/5"
+        >
+          {signedIn ? (
+            <>
+              <div className="border-b border-ink/10 px-3 pt-2 pb-3">
+                <p className="truncate font-bold">{user.displayName}</p>
+                <p className="truncate text-sm text-ink-muted">{user.email}</p>
+              </div>
+              <ul className="flex flex-col pt-2">
+                <li>
+                  <button
+                    type="button"
+                    className={itemClass}
+                    onClick={() => choose(() => onOpenSection('trips'))}
+                  >
+                    <SuitcaseIcon className="size-5 text-brand" />
+                    My trips
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className={itemClass}
+                    onClick={() => choose(() => onOpenSection('saved'))}
+                  >
+                    <BookmarkIcon className="size-5 text-brand" />
+                    Saved destinations
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className={itemClass}
+                    onClick={() => choose(() => void signOut())}
+                  >
+                    <LogOutIcon className="size-5 text-slate" />
+                    Sign out
+                  </button>
+                </li>
+              </ul>
+            </>
+          ) : (
+            <ul className="flex flex-col gap-1">
+              <li>
+                <button
+                  type="button"
+                  className={itemClass}
+                  onClick={() => choose(() => openDialog('sign-in'))}
+                >
+                  Sign in
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="flex h-11 w-full items-center justify-center rounded-xl bg-accent px-3 text-sm font-bold text-white hover:bg-accent-strong"
+                  onClick={() => choose(() => openDialog('register'))}
+                >
+                  Create account
+                </button>
+              </li>
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default AccountMenu

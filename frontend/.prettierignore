@@ -1,5 +1,5 @@
 dist
 coverage
 package-lock.json
-# Map data: keep minified (formatting doubles the download size)
-src/features/globe/assets/*.geojson
+# Map data: keep minified (formatting multiplies the download size)
+src/features/earth/data/*.json

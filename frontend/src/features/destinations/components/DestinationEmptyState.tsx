@@ -4,16 +4,16 @@ interface DestinationEmptyStateProps {
 
 function DestinationEmptyState({ onReset }: DestinationEmptyStateProps) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-stone-300 px-6 py-12 text-center">
-      <h3 className="text-lg font-semibold text-stone-900">No destinations found</h3>
-      <p className="max-w-sm text-stone-600">
-        Try another city or country name, choose a different country, or reset the filters to see
-        every destination.
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-sky-deep px-4 py-6 text-center">
+      <h3 className="text-base font-semibold text-ink">No destinations found</h3>
+      <p className="max-w-sm text-sm text-ink-muted">
+        Check the spelling, try another city or country name, or reset the filters to return to the
+        featured destinations.
       </p>
       <button
         type="button"
         onClick={onReset}
-        className="h-10 rounded-xl bg-teal-700 px-4 text-sm font-medium text-stone-50 hover:bg-teal-800"
+        className="h-10 rounded-full bg-accent px-5 text-sm font-semibold text-white hover:bg-accent-strong"
       >
         Reset filters
       </button>

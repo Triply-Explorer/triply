@@ -1,29 +1,276 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens.
- * Brand colors, typography and spacing will be defined here with @theme
- * once the visual identity is decided. Tailwind's defaults apply until then.
- * The teal accent and stone neutrals used in components are temporary.
+ * TRIPLY design system. Light blue, pastel and orange identity; the dark space atmosphere is
+ * used only in Explore mode. Font: Plus Jakarta Sans (self-hosted, SIL OFL 1.1).
  */
 @theme {
+  --font-sans:
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+
+  /* Brand orange. #FF740F for icons and accents; buttons with white text use the hover tone
+     and bold, large text (see the report: white on #FF740F alone is below 3:1). */
+  --color-brand: #ff740f;
+  --color-brand-hover: #f46100;
+  --color-brand-strong: #d94f00;
+  /* Orange text on white (small sizes): AA contrast. */
+  --color-brand-text: #c2410c;
+  --color-brand-soft: #fff1e6;
+
+  --color-navy: #071d40;
+  --color-navy-soft: #12305f;
+  --color-sky: #c8eeff;
+  --color-sky-light: #eaf8ff;
+  --color-sky-deep: #8fd0f5;
+  --color-slate: #64748b;
+
+  /* Earlier names, kept so existing components follow the new palette. */
+  --color-ink: #071d40;
+  --color-ink-muted: #52627a;
+  /* Small buttons with white text: AA contrast (5.2:1 and more). */
+  --color-accent: #c2410c;
+  --color-accent-strong: #9a3412;
+
+  --shadow-card: 0 18px 40px -12px rgb(7 29 64 / 0.22), 0 2px 6px rgb(7 29 64 / 0.06);
+  --shadow-pill: 0 10px 30px -8px rgb(7 29 64 / 0.25);
+  --shadow-cta: 0 12px 24px -8px rgb(244 97 0 / 0.55);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html {
-    /* The prototype is light-only until the design system decides on dark mode. */
     color-scheme: light;
-    /* Reserve the scrollbar space so the layout does not jump when results get short. */
-    scrollbar-gutter: stable;
+    /* First paint before the background scene is drawn: the TRIPLY sky (never black). */
+    background-color: var(--color-sky);
+  }
+
+  html,
+  body {
+    /* The page itself never scrolls: the Earth fills the viewport, panels scroll inside. */
+    height: 100%;
+    overflow: hidden;
   }
 
   body {
-    @apply min-h-dvh bg-stone-100 text-stone-900 antialiased;
+    @apply font-sans text-navy antialiased;
+    overscroll-behavior: none;
   }
 
-  /* One visible focus style for every interactive element (keyboard users only). */
+  /* One visible focus style for every interactive element (keyboard users only): navy on
+     the light surfaces, white in the dark Explore mode. */
   :focus-visible {
-    outline: 2px solid var(--color-teal-700);
+    outline: 2px solid var(--color-navy);
     outline-offset: 2px;
+  }
+
+  [data-theme='dark'] :focus-visible {
+    outline-color: #fff;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+}
+
+@layer utilities {
+  /* Frosted white surface of the floating cards and pills. */
+  .glass {
+    background: rgb(255 255 255 / 0.86);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Mode transitions: short fades and slides, switched off for reduced motion. */
+@keyframes triply-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes triply-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes triply-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes triply-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.enter-fade-up {
+  animation: triply-fade-up 0.6s var(--ease-out-soft) both;
+}
+
+.enter-fade {
+  animation: triply-fade-in 0.5s ease-out both;
+}
+
+.enter-left {
+  animation: triply-slide-in-left 0.55s var(--ease-out-soft) both;
+}
+
+.enter-right {
+  animation: triply-slide-in-right 0.55s var(--ease-out-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter-fade-up,
+  .enter-fade,
+  .enter-left,
+  .enter-right {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Destination view on mid-size screens: the search pill moves beside the details card. */
+@media (min-width: 640px) and (max-width: 1279px) {
+  [data-mode='destination'] .search-dock {
+    left: calc(min(36vw, 25rem) + 2rem);
+  }
+
+  [data-mode='destination'] .search-dock > * {
+    min-width: 0;
+  }
+}
+
+/* Without a working 3D Earth the globe controls have nothing to steer. */
+body:has([data-earth-unavailable]) [data-map-controls] {
+  display: none;
+}
+
+/* ---- Place markers (Places tab), on the 3D Earth and on the street map --------------- */
+.place-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  /* The badge centre sits on the coordinates. */
+  margin: -15px 0 0 -15px;
+}
+
+.place-marker-badge {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  background: #ff740f;
+  color: #fff;
+  box-shadow: 0 4px 10px -2px rgb(7 29 64 / 0.45);
+  transition: transform 0.15s ease;
+}
+
+.place-marker-badge svg {
+  width: 16px;
+  height: 16px;
+}
+
+.place-marker:hover .place-marker-badge {
+  transform: scale(1.12);
+}
+
+.place-marker-name {
+  display: none;
+  max-width: 14rem;
+  overflow: hidden;
+  padding: 4px 10px;
+  border: 2px solid #ff740f;
+  border-radius: 9999px;
+  background: #fff;
+  font:
+    700 13px/1.2 'Plus Jakarta Sans Variable',
+    sans-serif;
+  color: #071d40;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px -4px rgb(7 29 64 / 0.35);
+}
+
+.place-marker.is-selected {
+  z-index: 2;
+}
+
+.place-marker.is-selected .place-marker-badge {
+  width: 38px;
+  height: 38px;
+  margin: -4px;
+  background: #f46100;
+  border-width: 3px;
+}
+
+.place-marker.is-selected .place-marker-name {
+  display: block;
+}
+
+.place-marker.is-crowded {
+  visibility: hidden;
+}
+
+/* MapLibre positions its markers itself (transform on the marker element). */
+.maplibregl-marker.place-marker {
+  position: absolute;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place-marker-badge {
+    transition: none;
   }
 }
