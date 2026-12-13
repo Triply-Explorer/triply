@@ -1,0 +1,568 @@
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type ExperienceState, useExperience } from '../app/experience.ts'
+import ErrorBoundary from '../components/ErrorBoundary.tsx'
+import { type NavTarget, Navbar } from '../components/layout/Navbar.tsx'
+import AccountMenu from '../features/auth/AccountMenu.tsx'
+import { BackgroundScene, ForegroundScene } from '../features/background/BackgroundScene.tsx'
+import { DashboardView } from '../features/dashboard/DashboardView.tsx'
+import { isFeaturedSearch, isMockApiEnabled } from '../features/destinations/api.ts'
+import DestinationPanel, {
+  type MapView,
+  type PlacesView,
+} from '../features/destinations/components/DestinationPanel.tsx'
+import DestinationEmptyState from '../features/destinations/components/DestinationEmptyState.tsx'
+import DestinationErrorState from '../features/destinations/components/DestinationErrorState.tsx'
+import DestinationListSkeleton from '../features/destinations/components/DestinationListSkeleton.tsx'
+import DestinationPagination from '../features/destinations/components/DestinationPagination.tsx'
+import DestinationResultsList from '../features/destinations/components/DestinationResultsList.tsx'
+import SearchPanel from '../features/destinations/components/SearchPanel.tsx'
+import { ALL_COUNTRIES } from '../features/destinations/filtering.ts'
+import { useCountries } from '../features/destinations/hooks/useCountries.ts'
+import { useDestinationDetail } from '../features/destinations/hooks/useDestinationDetail.ts'
+import { useDestinations } from '../features/destinations/hooks/useDestinations.ts'
+import { hasCoordinates } from '../features/destinations/distance.ts'
+import { type Place, usePlaces } from '../features/destinations/media.ts'
+import type { Destination, DestinationPage } from '../features/destinations/types.ts'
+import type { RotationState } from '../features/earth/autoRotation.ts'
+import MapControls from '../features/earth/components/MapControls.tsx'
+import type { ExplorationLevel } from '../features/earth/lod.ts'
+import type { EarthPin } from '../features/earth/pinOverlay.ts'
+import type { EarthHandle } from '../features/earth/types.ts'
+import { useFavorites } from '../features/favorites/favoritesContext.ts'
+import { HomeHero } from '../features/home/HomeHero.tsx'
+import { useDebouncedValue } from '../hooks/useDebouncedValue.ts'
+
+// CesiumJS is large: the Earth is downloaded after the page shell, in its own chunk.
+const EarthViewer = lazy(() => import('../features/earth/components/EarthViewer.tsx'))
+// The street map (MapLibre GL JS) is only downloaded when a user opens it.
+const StreetMap = lazy(() => import('../features/streetmap/components/StreetMap.tsx'))
+
+const SEARCH_INPUT_ID = 'destination-search'
+const SEARCH_DEBOUNCE_MS = 300
+const PHONE_QUERY = '(max-width: 639px)'
+const DETAILS_SHEET_SHARE = 0.55
+const NO_PINS: EarthPin[] = []
+const NO_PLACES: Place[] = []
+const OVERVIEW: PlacesView = { tab: 'overview', category: null, placeId: null }
+
+const countFormat = new Intl.NumberFormat('en-US')
+
+/** "  New   York " → "New York": the text that is actually sent to the API. */
+function cleanQuery(text: string): string {
+  return text.trim().replace(/\s+/g, ' ')
+}
+
+function isPhone(): boolean {
+  return window.matchMedia(PHONE_QUERY).matches
+}
+
+/** Share of the screen covered by the destination card (left on larger screens). */
+function destinationCover(): { bottom?: number; left?: number } {
+  if (isPhone()) return { bottom: DETAILS_SHEET_SHARE }
+  const card = Math.min(400, window.innerWidth * 0.36) + 16
+  return { left: card / window.innerWidth }
+}
+
+/** Street map padding (px): the navbar and search bar on top, the details card or sheet. */
+function streetPadding() {
+  if (isPhone()) {
+    return {
+      top: 140,
+      bottom: Math.round(window.innerHeight * DETAILS_SHEET_SHARE),
+      left: 0,
+      right: 0,
+    }
+  }
+  const card = Math.min(400, window.innerWidth * 0.36) + 32
+  return { top: 150, bottom: 40, left: card, right: 70 }
+}
+
+/** Text for the screen-reader status line of the results panel. */
+function describeResults(
+  pageData: DestinationPage | null,
+  featured: boolean,
+  isUpdating: boolean,
+  failed: boolean,
+): string {
+  if (failed) return 'Destinations could not be loaded.'
+  if (pageData === null) return 'Loading destinations…'
+  if (isUpdating) return featured ? 'Loading featured destinations…' : 'Searching destinations…'
+
+  const { page, limit, total } = pageData.meta
+  if (total === 0) return 'No destinations found.'
+  if (featured) return `Showing ${countFormat.format(total)} featured destinations`
+  const first = (page - 1) * limit + 1
+  const last = first + pageData.items.length - 1
+  return `Showing ${countFormat.format(first)}–${countFormat.format(last)} of ${countFormat.format(total)} destinations`
+}
+
+/** A small status line (never a dark screen). */
+function StatusPill({ message }: { message: string }) {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex justify-center">
+      <p
+        role="status"
+        className="rounded-full bg-white/85 px-4 py-1.5 text-sm font-medium text-navy shadow-sm backdrop-blur-sm"
+      >
+        {message}
+      </p>
+    </div>
+  )
+}
+
+/**
+ * TRIPLY: HOME, Explore, the personal dashboard and the destination view on one page around
+ * one 3D Earth. The Earth is created once and only changes its framing between screens; this
+ * component stays the single source of truth for the screen, the search and the selection.
+ */
+function ExperiencePage() {
+  const { state: experience, go } = useExperience()
+  const mode = experience.mode
+
+  const [query, setQuery] = useState('')
+  const [countryCode, setCountryCode] = useState(ALL_COUNTRIES)
+  // A page number belongs to one combination of filters: when they change, it is page 1 again.
+  const [pageState, setPageState] = useState({ filterKey: '', page: 1 })
+  // The destination the user picked (known at once, before its details arrive).
+  const [pickedDestination, setPickedDestination] = useState<Destination | null>(null)
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [level, setLevel] = useState<ExplorationLevel>(1)
+  const [tilesLoading, setTilesLoading] = useState(false)
+  const [rotation, setRotation] = useState<RotationState>('waiting')
+  const [searchFocused, setSearchFocused] = useState(false)
+  // The map under the destination view: the 3D Earth (satellite) or the street map.
+  const [mapView, setMapView] = useState<MapView>('satellite')
+  // Tab, category and selected place of the details panel, for one destination.
+  const [placesState, setPlacesState] = useState<{ cityId: string | null; view: PlacesView }>({
+    cityId: null,
+    view: OVERVIEW,
+  })
+  // Where the last selection came from, so closing the details can return focus there.
+  const selectionSourceRef = useRef<'list' | 'globe' | 'other'>('list')
+  const resultsHeadingRef = useRef<HTMLHeadingElement>(null)
+  const earthRef = useRef<EarthHandle>(null)
+  // The globe is loaded lazily: a destination opened by a link waits until it exists.
+  const [earthReady, setEarthReady] = useState(false)
+  const attachEarth = useCallback((handle: EarthHandle | null) => {
+    earthRef.current = handle
+    setEarthReady(handle !== null)
+  }, [])
+  // The destination the camera last flew to (a link or the back button opens one by slug).
+  const flownCityRef = useRef<string | null>(null)
+  const favorites = useFavorites()
+  const favoriteItems = favorites.items
+  // Saved destinations as pins on the dashboard globe (a stable list: pins are DOM elements).
+  const pins = useMemo<EarthPin[]>(
+    () =>
+      favoriteItems === null
+        ? NO_PINS
+        : favoriteItems.map(({ id, name, latitude, longitude }) => ({
+            id,
+            name,
+            latitude,
+            longitude,
+          })),
+    [favoriteItems],
+  )
+
+  // Search starts 300 ms after the user stops typing; clearing the box applies immediately.
+  const typedText = cleanQuery(query)
+  const debouncedText = useDebouncedValue(typedText, SEARCH_DEBOUNCE_MS)
+  const searchText = typedText === '' ? '' : debouncedText
+  const isTyping = searchText !== typedText
+
+  const filterKey = `${searchText}|${countryCode}`
+  const page = pageState.filterKey === filterKey ? pageState.page : 1
+  const search = { query: searchText, countryCode, page }
+  const featured = isFeaturedSearch(search)
+
+  // Data from the REST API (each hook cancels its outdated requests).
+  const destinations = useDestinations(search)
+  const countries = useCountries()
+  const citySlug = mode === 'destination' ? experience.city : null
+  const details = useDestinationDetail(citySlug)
+  const selectedDestination: Destination | null =
+    citySlug === null
+      ? null
+      : pickedDestination?.id === citySlug
+        ? pickedDestination
+        : (details.data ?? null)
+  const places = usePlaces(citySlug)
+  // A new destination starts on its overview (derived: the old markers disappear at once).
+  const placesView = placesState.cityId === citySlug ? placesState.view : OVERVIEW
+  const placeList = places.data?.places ?? NO_PLACES
+  const selectedPlace = placeList.find((item) => item.id === placesView.placeId) ?? null
+  // Markers: the places listed in the Places tab (category filter), or the selected one.
+  // Places without real coordinates are never drawn.
+  const markerPlaces = useMemo(() => {
+    if (placesView.tab !== 'places') {
+      return selectedPlace !== null && hasCoordinates(selectedPlace) ? [selectedPlace] : NO_PLACES
+    }
+    return placeList.filter(
+      (item) =>
+        hasCoordinates(item) &&
+        (placesView.category === null || item.category === placesView.category),
+    )
+  }, [placeList, placesView.tab, placesView.category, selectedPlace])
+
+  // While a new page or search loads, the previous results stay on screen (dimmed).
+  const pageData = destinations.data ?? destinations.lastData
+  const shownDestinations = pageData?.items ?? []
+  const isUpdating = destinations.isLoading || isTyping
+  const countryOptions = countries.lastData ?? []
+  const countryName = countryOptions.find((option) => option.code === countryCode)?.name
+
+  // The street map belongs to the selected destination: no destination, no street map.
+  const showStreetMap =
+    mapView === 'street' && mode === 'destination' && selectedDestination !== null
+  // While the user reads or searches, the Earth holds still (no idle rotation).
+  const rotationBlocked = mode !== 'explore' || panelOpen || searchFocused
+
+  let heading = 'Search results'
+  if (featured) heading = 'Featured destinations'
+  else if (searchText === '' && countryName !== undefined)
+    heading = `Destinations in ${countryName}`
+
+  // Opened by a link or the back button: fly to the destination once its position is known.
+  useEffect(() => {
+    if (selectedDestination === null) {
+      flownCityRef.current = null
+      return
+    }
+    if (!earthReady || flownCityRef.current === selectedDestination.id) return
+    flownCityRef.current = selectedDestination.id
+    earthRef.current?.flyToCity(selectedDestination, destinationCover())
+  }, [selectedDestination, earthReady])
+
+  // A selected place on the 3D Earth: fly close to it (also after coming back from the
+  // street map, which keeps the selection).
+  const flownPlaceRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (selectedPlace === null || showStreetMap) {
+      flownPlaceRef.current = null
+      return
+    }
+    if (!earthReady || flownPlaceRef.current === selectedPlace.id) return
+    if (!hasCoordinates(selectedPlace)) return
+    flownPlaceRef.current = selectedPlace.id
+    earthRef.current?.flyToPlace(selectedPlace, destinationCover())
+  }, [selectedPlace, showStreetMap, earthReady])
+
+  // ---- Screens --------------------------------------------------------------------------
+
+  function show(next: Partial<ExperienceState> & Pick<ExperienceState, 'mode'>) {
+    setMapView('satellite')
+    go({ city: null, section: experience.section, ...next })
+  }
+
+  function handleNavigate(target: NavTarget) {
+    if (target === 'home') show({ mode: 'home' })
+    else if (target === 'explore') {
+      if (mode === 'explore') earthRef.current?.flyHome()
+      show({ mode: 'explore' })
+    } else show({ mode: 'dashboard', section: target })
+  }
+
+  /** HOME search: Explore opens with the results of that search. */
+  function handleHomeSearch(text: string) {
+    setQuery(text)
+    setCountryCode(ALL_COUNTRIES)
+    setPanelOpen(true)
+    show({ mode: 'explore' })
+  }
+
+  /** "Plan a trip": choosing a destination is the first step, so Explore opens with the search ready. */
+  function handlePlanTrip() {
+    setPanelOpen(true)
+    show({ mode: 'explore' })
+    requestAnimationFrame(() => document.getElementById(SEARCH_INPUT_ID)?.focus())
+  }
+
+  // Escape in Explore (nothing else open) goes back to HOME.
+  useEffect(() => {
+    if (mode !== 'explore') return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || panelOpen) return
+      const target = event.target
+      if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) return
+      if (document.querySelector('[role="menu"]') !== null) return
+      go({ mode: 'home', city: null, section: experience.section })
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [mode, panelOpen, go, experience.section])
+
+  // ---- Every change of search, country or city goes through these handlers ---------------
+
+  /** Country from the filter, a "Countries" search result or a click on the globe. */
+  function selectCountry(code: string, clearQuery: boolean) {
+    setCountryCode(code)
+    if (clearQuery) setQuery('')
+    // Keep the globe and the filter in step: a chosen country is always shown.
+    if (code !== ALL_COUNTRIES) earthRef.current?.flyToCountry(code)
+  }
+
+  function handleCountryResult(code: string) {
+    selectCountry(code, true)
+    setPanelOpen(!isPhone())
+  }
+
+  function handleCountryPickOnGlobe(code: string | null) {
+    if (code === null) return
+    if (countryOptions.some((option) => option.code === code)) {
+      selectCountry(code, true)
+    } else {
+      // A country without TRIPLY destinations: show it, but there is nothing to filter by.
+      earthRef.current?.flyToCountry(code)
+    }
+  }
+
+  function selectDestination(destination: Destination, source: 'list' | 'globe' | 'other') {
+    selectionSourceRef.current = source
+    setPickedDestination(destination)
+    setPanelOpen(false)
+    flownCityRef.current = destination.id
+    earthRef.current?.flyToCity(destination, destinationCover())
+    show({ mode: 'destination', city: destination.id })
+  }
+
+  function handleReset() {
+    setQuery('')
+    setCountryCode(ALL_COUNTRIES)
+    // The Reset button disappears with the empty state: keep focus in a sensible place.
+    document.getElementById(SEARCH_INPUT_ID)?.focus()
+  }
+
+  function handleResetView() {
+    setCountryCode(ALL_COUNTRIES)
+    if (mode === 'destination') show({ mode: 'explore' })
+    else earthRef.current?.flyHome()
+  }
+
+  function handlePageChange(nextPage: number) {
+    setPageState({ filterKey, page: nextPage })
+    // Bring keyboard and screen reader users back to the top of the new page.
+    resultsHeadingRef.current?.focus()
+  }
+
+  function handlePlacesView(view: PlacesView) {
+    setPlacesState({ cityId: citySlug, view })
+  }
+
+  /** A place marker (on either map): select it, in the Places tab. */
+  function handlePlacePick(id: string) {
+    const picked = placeList.find((item) => item.id === id)
+    if (picked === undefined) return
+    const category =
+      placesView.category === null || placesView.category === picked.category
+        ? placesView.category
+        : null
+    handlePlacesView({ tab: 'places', category, placeId: id })
+  }
+
+  function handleCloseDetails() {
+    const closedId = selectedDestination?.id
+    show({ mode: 'explore' })
+    // Return focus to whatever opened the details: the result row, or the Earth.
+    requestAnimationFrame(() => {
+      if (selectionSourceRef.current === 'globe') {
+        earthRef.current?.focus()
+        return
+      }
+      const row = document.getElementById(`destination-${closedId}-button`)
+      const rowIsVisible = row !== null && row.offsetParent !== null
+      ;(rowIsVisible ? row : document.getElementById(SEARCH_INPUT_ID))?.focus()
+    })
+  }
+
+  let results
+  if (destinations.error !== null) {
+    results = <DestinationErrorState error={destinations.error} onRetry={destinations.retry} />
+  } else if (pageData === null || (isUpdating && shownDestinations.length === 0)) {
+    results = <DestinationListSkeleton />
+  } else if (shownDestinations.length === 0) {
+    results = <DestinationEmptyState onReset={handleReset} />
+  } else {
+    results = (
+      <div
+        aria-busy={isUpdating}
+        className={`transition-opacity ${isUpdating ? 'opacity-60' : ''}`}
+      >
+        <DestinationResultsList
+          destinations={shownDestinations}
+          selectedDestinationId={selectedDestination?.id ?? null}
+          onSelectDestination={(destination) => selectDestination(destination, 'list')}
+        />
+      </div>
+    )
+  }
+
+  const exploring = mode === 'explore' || mode === 'destination'
+
+  return (
+    <div
+      className="fixed inset-0 overflow-hidden text-navy"
+      data-mode={mode}
+      data-theme={mode === 'explore' ? 'dark' : 'light'}
+    >
+      <BackgroundScene mode={mode} />
+
+      <ErrorBoundary
+        name="The 3D Earth"
+        fallback={<StatusPill message="The 3D Earth could not be loaded." />}
+      >
+        <Suspense fallback={<StatusPill message="Loading the Earth…" />}>
+          <EarthViewer
+            ref={attachEarth}
+            mode={mode}
+            pins={pins}
+            places={mode === 'destination' ? markerPlaces : NO_PLACES}
+            selectedPlaceId={selectedPlace?.id ?? null}
+            onPlacePick={handlePlacePick}
+            onPinPick={(pin) => {
+              const destination = favoriteItems?.find((item) => item.id === pin.id)
+              if (destination !== undefined) selectDestination(destination, 'other')
+            }}
+            onActivate={() => show({ mode: 'explore' })}
+            countries={countryOptions}
+            selectedCountryCode={countryCode === ALL_COUNTRIES ? null : countryCode}
+            selectedDestination={selectedDestination}
+            onCountryPick={handleCountryPickOnGlobe}
+            onCityPick={(destination) => selectDestination(destination, 'globe')}
+            onLevelChange={setLevel}
+            onTilesLoadingChange={setTilesLoading}
+            onRotationChange={setRotation}
+            rotationBlocked={rotationBlocked}
+            suspended={showStreetMap}
+          />
+        </Suspense>
+      </ErrorBoundary>
+
+      <ForegroundScene mode={mode} />
+
+      {showStreetMap && (
+        <ErrorBoundary
+          name="The street map"
+          fallback={<StatusPill message="The street map could not be loaded." />}
+        >
+          <Suspense fallback={<StatusPill message="Loading the street map…" />}>
+            <StreetMap
+              destination={selectedDestination}
+              places={markerPlaces}
+              selectedPlace={selectedPlace}
+              onPlacePick={handlePlacePick}
+              padding={streetPadding}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      )}
+
+      <Navbar
+        mode={mode}
+        section={experience.section}
+        onNavigate={handleNavigate}
+        renderAccount={(variant) => (
+          <AccountMenu
+            variant={variant}
+            onOpenSection={(section) => show({ mode: 'dashboard', section })}
+          />
+        )}
+      />
+
+      {mode === 'home' && <HomeHero onSearch={handleHomeSearch} onPlanTrip={handlePlanTrip} />}
+
+      {mode === 'dashboard' && (
+        <DashboardView
+          section={experience.section}
+          onOpenDestination={(destination) => selectDestination(destination, 'other')}
+          onPlanTrip={handlePlanTrip}
+          onExplore={() => show({ mode: 'explore' })}
+        />
+      )}
+
+      {/* Hidden (not unmounted) outside Explore: search text, page and focus targets stay. */}
+      <div
+        className="contents"
+        hidden={!exploring}
+        onFocus={() => setSearchFocused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setSearchFocused(false)
+        }}
+      >
+        {exploring && (
+          <SearchPanel
+            query={query}
+            countryCode={countryCode}
+            countryOptions={countryOptions}
+            countriesStatus={
+              countries.error !== null ? 'error' : countries.data !== null ? 'ready' : 'loading'
+            }
+            open={panelOpen}
+            heading={heading}
+            headingRef={resultsHeadingRef}
+            status={describeResults(pageData, featured, isUpdating, destinations.error !== null)}
+            notice={
+              isMockApiEnabled && (
+                <p className="rounded-lg bg-amber-200 px-3 py-2 text-sm text-amber-950">
+                  Offline mode: showing the bundled sample data, not the live catalog.
+                </p>
+              )
+            }
+            onQueryChange={setQuery}
+            onCountryChange={(code) => selectCountry(code, false)}
+            onCountryResult={handleCountryResult}
+            onRetryCountries={countries.retry}
+            onOpenChange={setPanelOpen}
+          >
+            {results}
+            {destinations.error === null && pageData !== null && pageData.meta.totalPages > 1 && (
+              <DestinationPagination
+                page={pageData.meta.page}
+                totalPages={pageData.meta.totalPages}
+                isLoading={isUpdating}
+                onPageChange={handlePageChange}
+              />
+            )}
+          </SearchPanel>
+        )}
+      </div>
+
+      {exploring && !showStreetMap && (
+        <MapControls
+          level={level}
+          tilesLoading={tilesLoading}
+          rotation={rotation}
+          showRotation={mode === 'explore'}
+          onToggleRotation={() => earthRef.current?.toggleRotation()}
+          onZoomIn={() => earthRef.current?.zoomIn()}
+          onZoomOut={() => earthRef.current?.zoomOut()}
+          onResetNorth={() => earthRef.current?.resetNorth()}
+          onResetView={handleResetView}
+        />
+      )}
+
+      {mode === 'destination' && citySlug !== null && (
+        <div
+          data-earth-obstacle=""
+          className="no-scrollbar fixed inset-x-0 bottom-0 z-30 max-h-[55dvh] overflow-y-auto p-2 sm:absolute sm:inset-x-auto sm:top-[5.75rem] sm:bottom-auto sm:left-4 sm:max-h-[calc(100dvh-6.5rem)] sm:w-[min(36vw,25rem)] sm:p-0"
+        >
+          <DestinationPanel
+            destinationId={citySlug}
+            summary={selectedDestination}
+            detail={details.data}
+            error={details.error}
+            onRetry={details.retry}
+            onClose={handleCloseDetails}
+            places={places}
+            view={placesView}
+            onViewChange={handlePlacesView}
+            mapView={showStreetMap ? 'street' : 'satellite'}
+            onToggleMapView={() => setMapView(showStreetMap ? 'satellite' : 'street')}
+          />
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default ExperiencePage

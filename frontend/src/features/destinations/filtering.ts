@@ -47,7 +47,7 @@ export function getCountryOptions(destinations: Destination[]): CountryOption[] 
     countriesByCode.set(destination.countryCode, destination.country)
   }
 
-  return Array.from(countriesByCode, ([code, name]) => ({ code, name })).sort((a, b) =>
-    a.name.localeCompare(b.name, 'en'),
+  return Array.from(countriesByCode, ([code, name]) => ({ code, name, capital: null })).sort(
+    (a, b) => a.name.localeCompare(b.name, 'en'),
   )
 }

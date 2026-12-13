@@ -1,0 +1,182 @@
+/*
+ * The scene behind and in front of the Earth. Positions that depend on the Earth (its
+ * centre, radius and the point of its horizon where the sun rises) come from CSS variables
+ * set by the Earth controller: --globe-x, --globe-y, --globe-r, --limb-x, --limb-y, --limb-on.
+ */
+
+.triply-backdrop,
+.triply-foreground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.triply-backdrop {
+  z-index: 0;
+}
+
+.triply-foreground {
+  z-index: 15;
+}
+
+.triply-backdrop [data-visible],
+.triply-foreground [data-visible] {
+  transition: opacity 0.9s ease;
+}
+
+.triply-backdrop [data-visible='false'],
+.triply-foreground [data-visible='false'] {
+  opacity: 0;
+}
+
+/* ---- Daytime sky ----------------------------------------------------------------------- */
+
+.triply-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70vmax 55vmax at 72% 50%, rgb(234 248 255 / 0.65), rgb(234 248 255 / 0) 60%),
+    linear-gradient(180deg, #62b4ee 0%, #8ccbf3 28%, #b4e2fb 58%, #d4f1ff 82%, #e6f7ff 100%);
+}
+
+.triply-backdrop[data-mode='dashboard'] .triply-sky {
+  background:
+    radial-gradient(
+      60vmax 45vmax at 50% 55%,
+      #f2fbff 0%,
+      rgb(234 248 255 / 0.9) 35%,
+      rgb(234 248 255 / 0) 75%
+    ),
+    linear-gradient(180deg, #cdeefc 0%, #dcf3fe 45%, #e2f5fe 100%);
+}
+
+.triply-sky,
+.triply-sky-clouds,
+.triply-front-clouds,
+.triply-stars {
+  width: 100%;
+  height: 100%;
+}
+
+.triply-sky-clouds,
+.triply-front-clouds,
+.triply-stars {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* The front clouds thin out at the very bottom, so the map credits there stay readable. */
+.triply-front-clouds {
+  -webkit-mask-image: linear-gradient(to top, transparent 0, transparent 30px, #000 90px);
+  mask-image: linear-gradient(to top, transparent 0, transparent 30px, #000 90px);
+}
+
+/* A soft shadow under the dashboard globe ("floating" Earth, reference 3). */
+.triply-globe-halo {
+  position: absolute;
+  left: calc(var(--globe-x, 50vw) - var(--globe-r, 30vh) * 0.8);
+  top: calc(var(--globe-y, 55vh) + var(--globe-r, 30vh) * 0.86);
+  width: calc(var(--globe-r, 30vh) * 1.6);
+  height: calc(var(--globe-r, 30vh) * 0.32);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(60 140 200 / 0.28), rgb(60 140 200 / 0));
+  filter: blur(6px);
+}
+
+/* ---- Space (Explore) ------------------------------------------------------------------- */
+
+.triply-space {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120vmax 70vmax at 50% 110%, #123f86 0%, #0a2858 32%, rgb(7 29 64 / 0) 62%),
+    radial-gradient(60vmax 40vmax at 78% 30%, rgb(46 98 180 / 0.35), rgb(46 98 180 / 0) 70%),
+    linear-gradient(180deg, #020818 0%, #04112b 40%, #071d40 100%);
+}
+
+/* The sun just above the horizon, behind the Earth (the globe covers its lower half). */
+.triply-sun {
+  position: absolute;
+  left: var(--limb-x, 75vw);
+  top: var(--limb-y, 35vh);
+  width: 0;
+  height: 0;
+  opacity: var(--limb-on, 0);
+  transition: opacity 0.6s ease;
+}
+
+.triply-sun::before,
+.triply-sun::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.triply-sun::before {
+  width: 46vmin;
+  height: 46vmin;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 236 200 / 0.75),
+    rgb(255 196 120 / 0.38) 22%,
+    rgb(255 150 70 / 0.14) 48%,
+    rgb(255 150 70 / 0) 100%
+  );
+}
+
+.triply-sun::after {
+  width: 5vmin;
+  height: 5vmin;
+  background: radial-gradient(closest-side, #fff 0%, #fff8e8 45%, rgb(255 230 180 / 0) 100%);
+}
+
+/* In front of the Earth: rays and glare where the sun meets the atmosphere. */
+.triply-sun-glare {
+  position: absolute;
+  left: var(--limb-x, 75vw);
+  top: var(--limb-y, 35vh);
+  width: 0;
+  height: 0;
+  opacity: var(--limb-on, 0);
+}
+
+.triply-sun-glare[data-visible='false'] {
+  opacity: 0;
+}
+
+.triply-sun-glare::before,
+.triply-sun-glare::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+}
+
+/* Thin rays, fading out from the centre. */
+.triply-sun-glare::before {
+  width: 30vmin;
+  height: 30vmin;
+  background: repeating-conic-gradient(
+    from 8deg,
+    rgb(255 220 160 / 0.55) 0deg 1.2deg,
+    rgb(255 220 160 / 0) 1.2deg 13deg
+  );
+  -webkit-mask: radial-gradient(closest-side, #000 4%, rgb(0 0 0 / 0.45) 30%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 4%, rgb(0 0 0 / 0.45) 30%, transparent 100%);
+}
+
+/* The bright point and a short horizontal flare along the horizon. */
+.triply-sun-glare::after {
+  width: 22vmin;
+  height: 3.2vmin;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 0.95),
+    rgb(255 226 170 / 0.55) 30%,
+    rgb(255 170 90 / 0) 100%
+  );
+}
