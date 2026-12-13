@@ -7,11 +7,6 @@ import { PrismaClient } from '../generated/prisma/client.js';
 import { describeDatabaseError } from '../utils/databaseError.js';
 import { env, isProduction } from './env.js';
 
-/** Kept low: Supabase Free pooler limits are shared by every instance and dev reload. */
-const CONNECTION_TIMEOUT_MS = 5_000;
-const IDLE_TIMEOUT_MS = 30_000;
-const QUERY_TIMEOUT_MS = 10_000;
-
 /**
  * SSL query parameters in the URL would override the `ssl` object below
  * (node-postgres merges URL options last), so they are removed and TLS is
@@ -51,10 +46,15 @@ export function buildPoolConfig(connectionString: string, caPath?: string): Pool
 
   return {
     connectionString: url.toString(),
+    // Kept low: Supabase Free pooler limits are shared by every instance and dev reload.
     max: env.DB_POOL_MAX,
-    connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
-    idleTimeoutMillis: IDLE_TIMEOUT_MS,
-    query_timeout: QUERY_TIMEOUT_MS,
+    // An idle period longer than idleTimeoutMillis empties the pool, so the next request opens a
+    // fresh connection; the connection timeout must cover that handshake (DB_* in env.ts).
+    connectionTimeoutMillis: env.DB_CONNECTION_TIMEOUT_MS,
+    idleTimeoutMillis: env.DB_IDLE_TIMEOUT_MS,
+    query_timeout: env.DB_QUERY_TIMEOUT_MS,
+    keepAlive: env.DB_KEEPALIVE,
+    keepAliveInitialDelayMillis: env.DB_KEEPALIVE_INITIAL_DELAY_MS,
     ssl: {
       rejectUnauthorized: true,
       ...(caPath ? { ca: readFileSync(resolveCaPath(caPath), 'utf8') } : {}),

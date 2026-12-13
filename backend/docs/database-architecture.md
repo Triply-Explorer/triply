@@ -356,6 +356,16 @@ Traditional dishes for destination guides (e.g. *boyoz* in Izmir, *baklava* in T
 - **Cardinality:** `users` 1 — 0..N `trips`; `trips` 1 — 0..N `trip_cities`, `trip_days`,
   `trip_members`, `trip_invitations`, `trip_share_links`, `expenses`.
 
+> **Implemented first step (migration `20261215120000_trips`):** `trips` (owner column
+> `user_id`, `name` 1–120, `start_date`/`end_date` with CHECK `end_date >= start_date`,
+> `cover_image_url` https or NULL, index `(user_id, start_date, id)`) and
+> `trip_destinations` (`trip_id` ON DELETE CASCADE, `city_id` ON DELETE RESTRICT,
+> **UNIQUE (trip_id, city_id)**, ordered by `(created_at, id)`), as agreed in the 13 December
+> backend task sheet for My Trips / Plan a Trip / Add to Trip. Unlike the `trip_cities` design
+> below, a city appears at most once per trip and there is no `position`; days and stops
+> come later and can extend or replace `trip_destinations` with an additive migration.
+> RLS is on and the Supabase Data API roles have no privileges, like the other user tables.
+
 #### `trip_cities`
 
 The ordered city route of a trip, e.g. *Istanbul → Cappadocia → Izmir → Istanbul*.
@@ -976,6 +986,23 @@ generated migration SQL (`prisma migrate dev --create-only`, edit, then apply).
 - Runtime queries use the **transaction pooler** (`DATABASE_URL`); prepared statements are
   not named by the adapter, so this works (already verified).
 - Migrations use the **session pooler** (`DIRECT_URL`), configured in `prisma.config.ts`.
+- Runtime pool (`src/config/database.ts`, all values overridable via env):
+
+  | Setting | Env | Default | Why |
+  |---|---|---|---|
+  | Max connections | `DB_POOL_MAX` | 5 | The Free-tier pooler limit is shared by every instance |
+  | Connection timeout | `DB_CONNECTION_TIMEOUT_MS` | 15 000 | Covers a full TCP + TLS + pooler-auth handshake, including latency spikes |
+  | Idle timeout | `DB_IDLE_TIMEOUT_MS` | 120 000 | Short pauses reuse a warm connection instead of reconnecting |
+  | Query timeout | `DB_QUERY_TIMEOUT_MS` | 10 000 | A dead socket fails fast instead of hanging |
+  | TCP keepalive | `DB_KEEPALIVE`, `DB_KEEPALIVE_INITIAL_DELAY_MS` | on, 10 000 | Keeps idle sockets alive through NATs and detects dead peers |
+
+  With the former values (connection timeout 5 s, idle timeout 30 s), every pause longer than
+  30 s emptied the pool, so the next request had to open a new connection within 5 s. A latency
+  spike then failed with `pg`'s plain `Connection terminated due to connection timeout` error.
+  That error has no code, so `/health/db` answered 503 but other routes answered 500.
+  `isDatabaseError` now recognises these `pg` messages (exact match) and maps them to
+  `503 DATABASE_UNAVAILABLE`, which the frontend may retry for GET requests. The backend does
+  not retry. TLS verification is unchanged.
 
 ---
 
@@ -1118,6 +1145,13 @@ npm run test:db
 # 4. Remove only this container.
 docker rm -f triply-pgtest-<unique>
 ```
+
+> **Time zone:** the test database must use `TimeZone = UTC`, like Supabase (the Docker image
+> above does). With a local server in another zone (e.g. a Windows install set to
+> `Europe/Istanbul`) the driver reads `timestamptz` values shifted by the UTC offset, and
+> `auth.db.test.ts` fails on its `updatedAt` comparison. Fix:
+> `ALTER DATABASE <test db> SET timezone TO 'UTC';`. The trip endpoints format dates and
+> instants in SQL and are not affected.
 
 **Stage 8 results (PostgreSQL 17.11):**
 - `migrate deploy` applied the migration.

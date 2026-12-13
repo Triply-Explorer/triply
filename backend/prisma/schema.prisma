@@ -106,6 +106,7 @@ model City {
 
   country     Country    @relation(fields: [countryCode], references: [code], onDelete: Restrict, onUpdate: Cascade)
   favoritedBy Favorite[]
+  inTrips     TripDestination[]
 
   @@index([countryCode])
   @@index([continent])
@@ -143,6 +144,7 @@ model User {
   homeCountry   Country?       @relation("UserHomeCountry", fields: [homeCountryCode], references: [code], onDelete: SetNull, onUpdate: Cascade)
   refreshTokens RefreshToken[]
   favorites     Favorite[]
+  trips         Trip[]
 
   @@map("users")
 }
@@ -188,4 +190,48 @@ model Favorite {
   @@index([userId, createdAt(sort: Desc)])
   @@index([cityId])
   @@map("favorites")
+}
+
+// ---------------------------------------------------------------------------
+// Trip planning: My Trips, Plan a Trip, Add to Trip (api-contract §7.3)
+// ---------------------------------------------------------------------------
+
+/// A user's trip. Only its owner can see or change it (no collaborators yet).
+/// CHECK: name trimmed, 1-120 characters, not blank; end_date >= start_date;
+///        cover_image_url null or https://, length <= 2048
+model Trip {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  name          String
+  /// Calendar dates, no time zone (YYYY-MM-DD in the API). A one-day trip has start = end.
+  startDate     DateTime @map("start_date") @db.Date
+  endDate       DateTime @map("end_date") @db.Date
+  coverImageUrl String?  @map("cover_image_url")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Also refreshed when a destination is added or removed (same transaction).
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destinations TripDestination[]
+
+  @@index([userId, startDate, id])
+  @@map("trips")
+}
+
+/// A city added to a trip. Each city at most once per trip.
+model TripDestination {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId    String   @map("trip_id") @db.Uuid
+  cityId    String   @map("city_id") @db.Uuid
+  /// Order of the trip's cities: (created_at, id).
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  /// RESTRICT: a city that is part of a trip cannot be deleted (the seed never deletes cities).
+  city City @relation(fields: [cityId], references: [id], onDelete: Restrict)
+
+  @@unique([tripId, cityId])
+  @@index([tripId, createdAt, id])
+  @@index([cityId])
+  @@map("trip_destinations")
 }

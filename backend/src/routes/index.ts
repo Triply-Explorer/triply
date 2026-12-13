@@ -5,6 +5,7 @@ import { currencyRouter } from './currency.routes.js';
 import { destinationRouter } from './destination.routes.js';
 import { favoriteRouter } from './favorite.routes.js';
 import { healthRouter } from './health.routes.js';
+import { tripRouter } from './trip.routes.js';
 import { userRouter } from './user.routes.js';
 
 /** All version 1 routes, mounted under /api/v1 in app.ts. */
@@ -18,3 +19,4 @@ v1Router.use('/currencies', currencyRouter);
 v1Router.use('/auth', authRouter);
 v1Router.use('/users', userRouter);
 v1Router.use('/favorites', favoriteRouter);
+v1Router.use('/trips', tripRouter);

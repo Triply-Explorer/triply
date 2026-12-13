@@ -33,9 +33,12 @@ describe('buildPoolConfig', () => {
     const config = buildPoolConfig(POOLER_URL);
 
     expect(config.max).toBe(5);
-    expect(config.connectionTimeoutMillis).toBeGreaterThan(0);
-    expect(config.idleTimeoutMillis).toBeGreaterThan(0);
-    expect(config.query_timeout).toBeGreaterThan(0);
+    // The post-idle reconnect (TCP + TLS + pooler auth) must fit comfortably in the budget.
+    expect(config.connectionTimeoutMillis).toBe(15_000);
+    expect(config.idleTimeoutMillis).toBe(120_000);
+    expect(config.query_timeout).toBe(10_000);
+    expect(config.keepAlive).toBe(true);
+    expect(config.keepAliveInitialDelayMillis).toBe(10_000);
   });
 
   it('loads a custom CA certificate when a path is given', () => {
