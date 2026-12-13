@@ -132,9 +132,9 @@ describe('authentication, profiles and favorites migration (additive)', () => {
         .join('\n')
     : '';
 
-  it('is the newest migration and runs in one transaction', () => {
+  it('comes after the catalog migrations and runs in one transaction', () => {
     expect(dir).toBeDefined();
-    expect(dirs.at(-1)).toBe(dir);
+    expect(dirs.indexOf(dir!)).toBe(dirs.findIndex((entry) => entry.endsWith('_expand_destination_catalog')) + 1);
     // The PL/pgSQL block has its own BEGIN/END; only top-level statements count.
     const topLevel = body.replace(/DO \$\$[\s\S]*?\$\$;/g, '');
     expect(topLevel.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
@@ -179,5 +179,56 @@ describe('authentication, profiles and favorites migration (additive)', () => {
     expect(body).toMatch(/"refresh_tokens_user_id_fkey" FOREIGN KEY \("user_id"\) REFERENCES "users"\("id"\) ON DELETE CASCADE/);
     expect(body).toMatch(/UNIQUE INDEX "users_email_key"/);
     expect(body).toMatch(/UNIQUE INDEX "refresh_tokens_token_hash_key"/);
+  });
+});
+
+describe('trips migration (additive)', () => {
+  const dirs = readdirSync(migrationsDir).filter((entry) => /^\d{14}_/.test(entry)).sort();
+  const dir = dirs.find((entry) => entry.endsWith('_trips'));
+  const body = dir
+    ? readFileSync(`${migrationsDir}${dir}/migration.sql`, 'utf8')
+        .split('\n')
+        .filter((line) => !line.trimStart().startsWith('--'))
+        .join('\n')
+    : '';
+
+  it('is the newest migration and runs in one transaction', () => {
+    expect(dir).toBeDefined();
+    expect(dirs.at(-1)).toBe(dir);
+    const topLevel = body.replace(/DO \$\$[\s\S]*?\$\$;/g, '');
+    expect(topLevel.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
+  });
+
+  it('creates only the two new tables and never changes existing ones', () => {
+    expect([...body.matchAll(/CREATE TABLE "(\w+)"/g)].map((m) => m[1])).toEqual(['trips', 'trip_destinations']);
+    expect(body).not.toMatch(/\b(DROP|TRUNCATE|RENAME|GRANT)\b/i);
+    expect(body).not.toMatch(/\bDELETE\s+FROM\b|\bUPDATE\s+"?\w+"?\s+SET\b|ALTER\s+COLUMN/i);
+    const altered = new Set([...body.matchAll(/ALTER TABLE "(\w+)"/g)].map((m) => m[1]));
+    expect(altered).toEqual(new Set(['trips', 'trip_destinations']));
+  });
+
+  it('keeps the Supabase Data API roles away from the new tables', () => {
+    for (const table of ['trips', 'trip_destinations']) {
+      expect(body).toMatch(new RegExp(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;`));
+    }
+    expect(body).toMatch(/REVOKE ALL ON TABLE "trips", "trip_destinations" FROM %I/);
+    expect(body).not.toMatch(/CREATE POLICY/i);
+  });
+
+  it.each(['trips_name_valid', 'trips_date_range', 'trips_cover_image_url_https'])('defines CHECK constraint %s', (name) => {
+    expect(body).toMatch(new RegExp(`ADD CONSTRAINT "${name}"\\s+CHECK`));
+  });
+
+  it('allows one-day trips and limits names to 120 characters', () => {
+    expect(body).toContain('CHECK ("end_date" >= "start_date")');
+    expect(body).toContain('char_length("name") BETWEEN 1 AND 120');
+  });
+
+  it('cascades from the user and the trip, protects cities, and keeps each city once per trip', () => {
+    expect(body).toMatch(/"trips_user_id_fkey" FOREIGN KEY \("user_id"\) REFERENCES "users"\("id"\) ON DELETE CASCADE/);
+    expect(body).toMatch(/"trip_destinations_trip_id_fkey" FOREIGN KEY \("trip_id"\) REFERENCES "trips"\("id"\) ON DELETE CASCADE/);
+    expect(body).toMatch(/"trip_destinations_city_id_fkey" FOREIGN KEY \("city_id"\) REFERENCES "cities"\("id"\) ON DELETE RESTRICT/);
+    expect(body).toMatch(/UNIQUE INDEX "trip_destinations_trip_id_city_id_key" ON "trip_destinations"\("trip_id", "city_id"\)/);
+    expect(body).toMatch(/INDEX "trips_user_id_start_date_id_idx" ON "trips"\("user_id", "start_date", "id"\)/);
   });
 });
