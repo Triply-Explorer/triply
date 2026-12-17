@@ -2,7 +2,7 @@
 
 **Kimin için:** backend geliştiricisi (Person 2)
 **Hazırlayan:** frontend (Person 1)
-**Durum:** öneri. Bu endpoint'ler henüz yok; frontend şu anda hiçbir trip isteği göndermiyor.
+**Durum:** Backend'de §7.3'teki Trip API var (backend/docs/api-contract.md). Frontend `features/trips/api.ts` içinde bu yanıtı aşağıdaki `TripSummary` biçimine çeviriyor (`name` → `title`, `destinations` → `cities`, `role` = `OWNER`, `memberCount` = 0). Aşağıdaki öneriler (boş tarihler, sıralama, ortaklar) hâlâ açık.
 
 Bu belge yeni bir tasarım değildir. `backend/docs/api-contract.md` §8.4 ile `backend/docs/database-architecture.md` §4.3'te zaten planlanmış olan Trip alanından, **dashboard ve "Plan a trip" akışının ilk sürümü için gereken en küçük parçayı** ve beklenen JSON alanlarını belirtir. Genel kurallar (zarf `{ success, data, meta }`, camelCase, `YYYY-MM-DD` tarihler, boş alanların `null` olarak gelmesi, `404 RESOURCE_NOT_FOUND` gizlilik kuralı) api-contract §1–§3'teki gibidir.
 

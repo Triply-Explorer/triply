@@ -77,6 +77,7 @@ import { MarkerOverlay } from './markerOverlay.ts'
 import { type EarthPin, PinOverlay } from './pinOverlay.ts'
 import { PlaceOverlay } from './placeOverlay.ts'
 import { HomeRoute } from './routeLayer.ts'
+import { type TripRoute, TripRouteLayer } from './tripRouteLayer.ts'
 import { createOpenTerrain, type TerrainHandle, terrainSourceCredits } from './terrain.ts'
 import countriesUrl from './data/countries-50m.json?url'
 import bordersUrl from './data/borders-50m.json?url'
@@ -154,6 +155,11 @@ const BORDER_COLORS: Record<ExplorationLevel, Color> = {
 const HOVER_COLOR = Color.WHITE.withAlpha(0.95)
 const SELECTED_COLOR = Color.fromCssColorString('#ff8a33')
 const SELECTED_FILL = Color.fromCssColorString('#ff740f').withAlpha(0.14)
+/** Scratch map: the countries of the user's passport, painted gold (see setVisitedCountries). */
+const VISITED_FILL = Color.fromCssColorString('#ffc53d').withAlpha(0.42)
+const VISITED_LINE = Color.fromCssColorString('#ffb703')
+/** Spin the globe: one and a quarter turns, slowing down to a stop. */
+const SPIN_TURNS = 1.25
 
 function smoothstep(from: number, to: number, value: number): number {
   const t = CesiumMath.clamp((value - from) / (to - from), 0, 1)
@@ -185,6 +191,10 @@ export class EarthController {
   private countries: CountryIndex | null = null
   private countryOptions: CountryOption[] = []
   private selectedFill: GroundPrimitive | null = null
+  private visitedFill: GroundPrimitive | null = null
+  private readonly visitedLines = new PolylineCollection()
+  private visitedCodes: string[] = []
+  private spinFrame = 0
   private hoveredShape: CountryShape | null = null
   private selectedCountry: string | null = null
   private selectedCity: Destination | null = null
@@ -224,6 +234,7 @@ export class EarthController {
     clouds: ImageryLayer
   }
   private readonly route: HomeRoute
+  private readonly tripRoutes: TripRouteLayer
   private readonly pins: PinOverlay
   private readonly places: PlaceOverlay
   private limbKey = ''
@@ -283,6 +294,7 @@ export class EarthController {
     this.scene.primitives.add(this.borderLines)
     this.scene.primitives.add(this.selectedLines)
     this.scene.primitives.add(this.hoverLines)
+    this.scene.primitives.add(this.visitedLines)
 
     this.catalog = new CityCatalog(() => this.onCatalogChange())
     this.overlay = new MarkerOverlay(labelLayer, this.scene, {
@@ -292,6 +304,7 @@ export class EarthController {
     })
 
     this.route = new HomeRoute(this.scene, labelLayer.parentElement ?? labelLayer, reducedMotion)
+    this.tripRoutes = new TripRouteLayer(this.scene)
     this.pins = new PinOverlay(this.scene, labelLayer.parentElement ?? labelLayer, (pin) =>
       this.callbacks.onPinPick(pin),
     )
@@ -441,6 +454,52 @@ export class EarthController {
     this.pins.setPins(pins)
   }
 
+  /** Scratch map: paints these countries (ISO alpha-2) gold on the dashboard and Explore globes. */
+  setVisitedCountries(codes: string[]): void {
+    this.visitedCodes = codes
+    this.drawVisitedCountries()
+  }
+
+  /** The user's trips as glowing arcs on the dashboard globe; `selectedId` glows brightest. */
+  setTripRoutes(routes: TripRoute[], selectedId: string | null): void {
+    this.tripRoutes.setRoutes(routes, selectedId)
+  }
+
+  /**
+   * "Spin the globe": turns the Earth one and a quarter times around its axis, slowing down
+   * to a stop. Resolves when it stands still (at once with reduced motion), so the page can
+   * then fly to the destination it picked.
+   */
+  spin(seconds = 1.8): Promise<void> {
+    cancelAnimationFrame(this.spinFrame)
+    if (this.reducedMotion() || this.destroyed) return Promise.resolve()
+    this.rotation.stop()
+    const camera = this.widget.camera
+    const total = SPIN_TURNS * 2 * Math.PI
+    const start = performance.now()
+    let turned = 0
+    return new Promise((resolve) => {
+      const step = (now: number) => {
+        if (this.destroyed) {
+          resolve()
+          return
+        }
+        const t = Math.min(1, (now - start) / (seconds * 1000))
+        // Ease-out (cubic): fast at first, then slowing down like a globe on a stand.
+        const target = total * (1 - Math.pow(1 - t, 3))
+        camera.rotate(Cartesian3.UNIT_Z, -(target - turned))
+        turned = target
+        this.scene.requestRender()
+        if (t < 1) this.spinFrame = requestAnimationFrame(step)
+        else {
+          this.updateRotationState()
+          resolve()
+        }
+      }
+      this.spinFrame = requestAnimationFrame(step)
+    })
+  }
+
   /** factor < 1 zooms in, > 1 zooms out, toward/away from the point in the middle of the view. */
   zoomBy(factor: number): void {
     this.noteInteraction()
@@ -551,7 +610,9 @@ export class EarthController {
     this.handler.destroy()
     this.catalog.destroy()
     this.overlay.destroy()
+    cancelAnimationFrame(this.spinFrame)
     this.route.destroy()
+    this.tripRoutes.destroy()
     this.pins.destroy()
     this.places.destroy()
     this.widget.destroy()
@@ -627,6 +688,7 @@ export class EarthController {
     // Explore shows the featured destinations as glowing markers already from afar.
     this.overlay.setFeaturedBoost(mode === 'explore' ? 1.3 : 0)
     this.route.setVisible(mode === 'home')
+    this.tripRoutes.setVisible(mode === 'dashboard')
     this.pins.setEnabled(mode === 'dashboard')
     this.places.setEnabled(mode === 'destination')
     this.updateBorderStyle()
@@ -970,6 +1032,7 @@ export class EarthController {
         new Map(this.countryOptions.map((option) => [option.code, option.name])),
       )
       this.drawSelectedCountry()
+      this.drawVisitedCountries()
       if (this.pendingCountryFlight !== null) {
         const code = this.pendingCountryFlight
         this.pendingCountryFlight = null
@@ -1152,6 +1215,7 @@ export class EarthController {
     this.borderLines.show = showOutlines
     this.selectedLines.show = showOutlines
     if (this.selectedFill !== null) this.selectedFill.show = showOutlines
+    this.updateVisitedVisibility()
     const color = BORDER_COLORS[this.level]
     for (let i = 0; i < this.borderLines.length; i++) {
       const uniforms = this.borderLines.get(i).material.uniforms as { color: Color }
@@ -1210,6 +1274,63 @@ export class EarthController {
       }),
     )
     this.selectedFill.show = this.level < 5 && this.interactive
+  }
+
+  private drawVisitedCountries(): void {
+    this.visitedLines.removeAll()
+    if (this.visitedFill !== null) {
+      this.scene.groundPrimitives.remove(this.visitedFill)
+      this.visitedFill = null
+    }
+    const shapes = this.visitedCodes.flatMap((code) => {
+      const shape = this.countries?.get(code) ?? null
+      return shape === null ? [] : [shape]
+    })
+    if (shapes.length === 0) {
+      this.scene.requestRender()
+      return
+    }
+    for (const shape of shapes) {
+      for (const polygon of shape.polygons) {
+        const outline = polygon[0]
+        if (outline === undefined) continue
+        const ring = [...outline, outline[0] ?? 0, outline[1] ?? 0]
+        this.visitedLines.add({
+          positions: Cartesian3.fromDegreesArray(densify(ring)),
+          width: 1.6,
+          material: Material.fromType('Color', { color: VISITED_LINE }),
+        })
+      }
+    }
+    const instances = shapes.flatMap((shape) =>
+      shape.polygons.map((rings) => {
+        const [outline = [], ...holes] = rings
+        return new GeometryInstance({
+          geometry: new PolygonGeometry({
+            polygonHierarchy: new PolygonHierarchy(
+              Cartesian3.fromDegreesArray(outline),
+              holes.map((hole) => new PolygonHierarchy(Cartesian3.fromDegreesArray(hole))),
+            ),
+          }),
+          attributes: { color: ColorGeometryInstanceAttribute.fromColor(VISITED_FILL) },
+        })
+      }),
+    )
+    this.visitedFill = this.scene.groundPrimitives.add(
+      new GroundPrimitive({
+        geometryInstances: instances,
+        appearance: new PerInstanceColorAppearance({ flat: true, translucent: true }),
+      }),
+    )
+    this.updateVisitedVisibility()
+  }
+
+  /** The scratch map shows on the dashboard globe, and in Explore until the city level. */
+  private updateVisitedVisibility(): void {
+    const show = this.mode === 'dashboard' || (this.mode === 'explore' && this.level < 5)
+    this.visitedLines.show = show
+    if (this.visitedFill !== null) this.visitedFill.show = show
+    this.scene.requestRender()
   }
 
   // ---- Picking --------------------------------------------------------------------------

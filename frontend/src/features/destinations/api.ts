@@ -4,6 +4,7 @@ import { ALL_COUNTRIES } from './filtering.ts'
 import * as mockApi from './mockApi.ts'
 import type {
   CountryOption,
+  Destination,
   DestinationDetail,
   DestinationPage,
   DestinationSearch,
@@ -103,4 +104,35 @@ export async function fetchDestinationDetail(
   const detail = toDestinationDetail(data)
   if (detail === null) throw invalidResponse()
   return detail
+}
+
+/** "Spin the globe" picks among this many of the largest destinations (well-known places). */
+const SPIN_POOL_PAGES = 4
+const SPIN_PAGE_SIZE = 100
+
+/**
+ * "Spin the globe": a random destination among the 400 most populous ones in the catalog, so
+ * the globe lands on places people know (a uniform pick over ~5,900 cities mostly lands on
+ * small towns). In offline mode, a random one of the bundled featured destinations.
+ */
+export async function fetchRandomDestination(signal?: AbortSignal): Promise<Destination> {
+  if (isMockApiEnabled) {
+    const { items } = await mockApi.fetchDestinations({
+      query: '',
+      countryCode: ALL_COUNTRIES,
+      page: 1,
+    })
+    const pick = items[Math.floor(Math.random() * items.length)]
+    if (pick === undefined) throw invalidResponse()
+    return pick
+  }
+  const page = 1 + Math.floor(Math.random() * SPIN_POOL_PAGES)
+  const { data } = await apiGet('/destinations', {
+    signal,
+    params: { sort: '-population', page, limit: SPIN_PAGE_SIZE },
+  })
+  const items = Array.isArray(data) ? data.filter(isDestination) : []
+  const pick = items[Math.floor(Math.random() * items.length)]
+  if (pick === undefined) throw invalidResponse()
+  return pick
 }

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Implemented: health, `GET /destinations`, `GET /destinations/:slug`, `GET /countries`, `GET /destinations/:slug/weather`, `GET /destinations/:slug/guide`, `/random`, `/:slug/images`, `/:slug/places`, `/:slug/time`, `GET /currencies/rates` (see §5.0 for current limits), authentication, profile and favorites (§7), trips and trip destinations (§7.3). Everything else is a proposal. |
+| **Status** | Implemented: health, `GET /destinations`, `GET /destinations/:slug`, `GET /countries`, `GET /destinations/:slug/weather`, `GET /destinations/:slug/guide`, `/random`, `/:slug/images`, `/:slug/places`, `/:slug/time`, `GET /currencies/rates` (see §5.0 for current limits), authentication, profile and favorites (§7), trips and trip destinations (§7.3), local foods (§7.4), digital passport (§7.5). Everything else is a proposal. |
 | **Base path** | `/api/v1` |
 | **Format** | JSON (UTF-8), `camelCase` field names |
 | **Related documents** | [database-architecture.md](database-architecture.md) · [backend-roadmap.md](backend-roadmap.md) |
@@ -720,6 +720,64 @@ POST /api/v1/trips/3f0e9c7a-…/destinations      (Budapest again)
 > (the public city id since §1); every response uses the `{ success, data }` envelope (§2);
 > errors use `RESOURCE_NOT_FOUND` / `DESTINATION_NOT_FOUND` / `CONFLICT` (§3).
 
+### 7.4 Local foods
+
+**Implemented.** `GET /destinations/:slug/foods` (🔓, `Cache-Control: public, max-age=300`).
+Curated dishes from `local_foods` (seeded from `prisma/seed-data/local-foods.json`, 177 dishes
+of 46 countries, 64 of them city specialities; `npm run db:seed -- --apply` applies them after
+the catalog). Database only, no external call.
+
+- Order: the destination's own specialities (`scope: "city"`), then the dishes of its country
+  (`scope: "country"`), each by name.
+- `[]` when nothing is curated for the country yet; `404 DESTINATION_NOT_FOUND` for an unknown
+  slug.
+
+```ts
+interface DestinationFood {
+  id: string;                 // UUID
+  name: string;               // "Boyoz"
+  description: string;        // written by the team
+  scope: 'city' | 'country';
+  sourceUrl: string | null;   // English Wikipedia lookup of the dish
+  imageUrl: string | null;    // null for now
+  imageAttribution: string | null;
+}
+```
+
+### 7.5 Digital passport (stamps and scratch map)
+
+**Implemented.** One stamp per visited country (`country_visits`, primary key
+`(user_id, country_code)`). All endpoints 🔐 Bearer, `Cache-Control: no-store`, always the
+token's user.
+
+| Method & path | Body | Success | Errors |
+|---|---|---|---|
+| `GET /users/me/passport` | — | `200` `Passport` | `401` |
+| `PUT /users/me/passport/:countryCode` | optional `{ firstVisitedOn }` (`YYYY-MM-DD`, not in the future, or `null` to clear) | `201` stamped / `200` already stamped; `data` = `Passport` | `400`, `401`, `404 COUNTRY_NOT_FOUND` |
+| `DELETE /users/me/passport/:countryCode` | — | `204` (also when it was not stamped) | `401`, `404 COUNTRY_NOT_FOUND` |
+
+`:countryCode` is ISO 3166-1 alpha-2, any case. Without `firstVisitedOn` an existing stamp keeps
+its date. Deleting the user deletes the stamps; a stamped country cannot be deleted from the
+catalog. `source` is always `MANUAL` for now (`TRIP` and `tripId` are reserved for stamps made
+from finished trips).
+
+```ts
+interface Passport {
+  stamps: {
+    countryCode: string; country: string; flagEmoji: string | null; continent: string | null;
+    firstVisitedOn: string | null; source: 'MANUAL' | 'TRIP'; tripId: string | null;
+    stampedAt: string;          // ISO 8601 UTC; stamps are oldest first
+  }[];
+  stats: {
+    countries: number;
+    totalCountries: number;     // countries and territories in the catalog (250)
+    percentOfWorld: number;     // one decimal
+    continents: number;
+    continentsVisited: string[];
+  };
+}
+```
+
 ---
 
 ## 8. Planned endpoints overview
@@ -809,8 +867,8 @@ changed the day meanwhile) and the client reloads.
 | `PATCH`/`DELETE /trips/:tripId/expenses/:expenseId` | 🔐 creator or owner | Edit / delete |
 | `GET /trips/:tripId/expenses/summary` | 🔐 member | Totals per currency and category |
 | `GET /favorites` · `PUT /favorites/:slug` · `DELETE /favorites/:slug` | 🔐 | **Implemented** (cities). §7.2. Country favorites: the table is ready, no endpoint yet. |
-| `GET /users/me/passport` | 🔐 | Stamps + statistics (countries, continents, % of world) |
-| `PUT /users/me/passport/:countryCode` · `DELETE …` | 🔐 | Mark / unmark a visited country (idempotent) |
+| `GET /users/me/passport` | 🔐 | **Implemented.** §7.5 |
+| `PUT /users/me/passport/:countryCode` · `DELETE …` | 🔐 | **Implemented.** §7.5 |
 
 ---
 

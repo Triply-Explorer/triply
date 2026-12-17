@@ -318,6 +318,11 @@ Attractions, restaurants and other points of interest. One table serves two purp
 
 #### `local_foods`
 
+> **Implemented (migration `20261216120000_local_foods_passport`)** with two deliberate
+> differences: `city_id` has a plain foreign key to `cities(id)` (the composite key would need a
+> new unique index on `cities`; the seed checks the country instead), and `source_url` (L5 of
+> data-sourcing-strategy) exists already. Seed: `prisma/seed-data/local-foods.json`.
+
 Traditional dishes for destination guides (e.g. *boyoz* in Izmir, *baklava* in Türkiye).
 
 | Column | Type | Null | Default | Constraints |
@@ -540,6 +545,11 @@ Public, read-only access to an itinerary by link.
   constraints are enough (no partial indexes needed).
 
 #### `country_visits`
+
+> **Implemented (migration `20261216120000_local_foods_passport`)** as designed, plus CHECKs
+> `country_visits_trip_matches_source` (only a `TRIP` stamp names a trip) and
+> `country_visits_first_visited_on_range` (not before 1900). "Not in the future" is checked by
+> the API, because a CHECK must not depend on the current date.
 
 The digital passport. **One row = one visited country = one stamp.**
 

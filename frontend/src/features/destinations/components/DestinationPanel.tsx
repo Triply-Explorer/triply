@@ -11,12 +11,15 @@ import {
   LocateIcon,
   MapIcon,
   MuseumIcon,
+  StampIcon,
 } from '../../../components/icons.tsx'
 import type { ApiError } from '../../../lib/api/client.ts'
 import { describeApiError } from '../../../lib/api/errorMessages.ts'
 import type { ApiData } from '../../../lib/api/useApiData.ts'
 import { PhotoCredit } from '../../dashboard/DestinationPhoto.tsx'
 import { useFavorites } from '../../favorites/favoritesContext.ts'
+import { usePassport } from '../../passport/passportContext.ts'
+import { PlanTripForm } from '../../trips/PlanTripForm.tsx'
 import GoogleMapsLinks from '../../streetmap/components/GoogleMapsLinks.tsx'
 import { formatDistance, hasCoordinates, type LatLon, straightLineMeters } from '../distance.ts'
 import {
@@ -27,6 +30,7 @@ import {
   useGuide,
 } from '../media.ts'
 import type { Destination, DestinationDetail } from '../types.ts'
+import { LocalFoods } from './LocalFoods.tsx'
 
 export type PanelTab = 'overview' | 'places'
 
@@ -148,6 +152,10 @@ function DestinationPanel({
   const selectedPlace = placeList.find((item) => item.id === placeId) ?? null
   const saved = favorites.isSaved(destinationId)
   const saving = favorites.pending.has(destinationId)
+  const passport = usePassport()
+  const countryCode = place?.countryCode ?? null
+  const stamped = countryCode !== null && passport.isStamped(countryCode)
+  const stamping = countryCode !== null && passport.pending.has(countryCode)
   // Distances: from the user (when shared) or from the destination's own coordinates, the
   // same point the backend searches places around (Geoapify proximity = city coordinates).
   const origin: LatLon | null =
@@ -215,6 +223,17 @@ function DestinationPanel({
     tabRefs.current[next]?.focus()
   }
 
+  async function handleStamp() {
+    if (countryCode === null || country === '') return
+    setSaveMessage(null)
+    try {
+      if (stamped) await passport.remove(countryCode)
+      else await passport.stamp(countryCode, country)
+    } catch {
+      setSaveMessage('The passport could not be updated. Please try again.')
+    }
+  }
+
   async function handleSave() {
     if (place === null) return
     setSaveMessage(null)
@@ -276,6 +295,8 @@ function DestinationPanel({
         )}
 
         {guide.data !== null && <Credits items={guide.data.attribution} />}
+
+        <LocalFoods destinationId={destinationId} cityName={name} />
       </div>
     )
   }
@@ -480,6 +501,22 @@ function DestinationPanel({
           {name}
           {country !== '' && <span>, {country}</span>}
         </h2>
+        {countryCode !== null && country !== '' && (
+          <button
+            type="button"
+            onClick={() => void handleStamp()}
+            disabled={stamping}
+            aria-pressed={stamped}
+            className={`-mt-2 flex h-9 items-center gap-2 self-start rounded-full px-3.5 text-sm font-bold ring-1 transition-colors ${
+              stamped
+                ? 'bg-[#fff4d6] text-[#8a5a00] ring-[#ffc53d]'
+                : 'bg-white text-navy ring-ink/15 hover:ring-[#ffb703]'
+            }`}
+          >
+            <StampIcon className="size-4" strokeWidth="2.2" />
+            {stamped ? `${country} is in your passport` : `Been to ${country}? Stamp my passport`}
+          </button>
+        )}
         {saveMessage !== null && (
           <p role="alert" className="-mt-2 text-sm text-rose-900">
             {saveMessage}
@@ -547,21 +584,7 @@ function DestinationPanel({
               aria-label="Trip planning"
               className="enter-fade mt-2 flex flex-col gap-2 rounded-2xl bg-brand-soft p-4 text-sm"
             >
-              <p className="font-bold text-navy">Trip planning is coming soon</p>
-              <p className="leading-6 text-ink-muted">
-                Soon you will be able to add dates and stops to a trip. Until then, save {name} to
-                find it again on your dashboard.
-              </p>
-              {!saved && (
-                <button
-                  type="button"
-                  onClick={() => void handleSave()}
-                  className="mt-1 flex h-10 items-center gap-2 self-start rounded-full bg-accent px-4 font-bold text-white hover:bg-accent-strong"
-                >
-                  <HeartIcon className="size-4" strokeWidth="2.4" />
-                  Save {name}
-                </button>
-              )}
+              <PlanTripForm destinationId={destinationId} name={name} />
             </div>
           )}
         </div>

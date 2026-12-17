@@ -17,4 +17,6 @@ export interface EarthHandle {
   toggleRotation: () => void
   /** Moves keyboard focus to the Earth itself (e.g. after closing a panel opened from it). */
   focus: () => void
+  /** "Spin the globe": spins the Earth; resolves when it has stopped. */
+  spin: () => Promise<void>
 }

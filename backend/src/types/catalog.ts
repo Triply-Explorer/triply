@@ -27,6 +27,14 @@ export interface LocalFood {
   imageAttribution: string | null;
 }
 
+/** GET /destinations/:slug/foods (api-contract §7.4): a LocalFood with its scope and reference. */
+export interface DestinationFood extends LocalFood {
+  /** "city": a speciality of this destination; "country": a dish of its whole country. */
+  scope: 'city' | 'country';
+  /** Where to read more (English Wikipedia lookup of the dish), or null. */
+  sourceUrl: string | null;
+}
+
 export interface DestinationDetail extends Destination {
   localName: string | null;
   adminRegion: string | null;
@@ -37,7 +45,7 @@ export interface DestinationDetail extends Destination {
   isFeatured: boolean;
   /** No image table yet: always empty for now. */
   images: CityImage[];
-  /** No local food table yet: always empty for now. */
+  /** Always empty here: the curated dishes come from GET /destinations/:slug/foods. */
   localFoods: LocalFood[];
 }
 

@@ -226,3 +226,32 @@ export const LocateIcon = (p: P) => (
     <circle cx="12" cy="12" r="7" />
   </Icon>
 )
+export const DiceIcon = (p: P) => (
+  <Icon {...p}>
+    <rect x="4" y="4" width="16" height="16" rx="3.5" />
+    <circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="15" r="1.1" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="9" r="1.1" fill="currentColor" stroke="none" />
+    <circle cx="9" cy="15" r="1.1" fill="currentColor" stroke="none" />
+  </Icon>
+)
+export const StampIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M9 4h6v4.5a3 3 0 0 0 1.5 2.6l.5.3A3 3 0 0 1 18.5 14v1h-13v-1A3 3 0 0 1 7 11.4l.5-.3A3 3 0 0 0 9 8.5z" />
+    <path d="M5 18.5h14M7 21h10" />
+  </Icon>
+)
+export const PassportIcon = (p: P) => (
+  <Icon {...p}>
+    <rect x="5" y="3" width="14" height="18" rx="2.5" />
+    <circle cx="12" cy="10" r="3.2" />
+    <path d="M8.8 10h6.4M12 6.8c1 1 1.5 2 1.5 3.2s-.5 2.2-1.5 3.2M12 6.8c-1 1-1.5 2-1.5 3.2s.5 2.2 1.5 3.2M9 17h6" />
+  </Icon>
+)
+export const RouteIcon = (p: P) => (
+  <Icon {...p}>
+    <circle cx="6" cy="18" r="2.2" />
+    <circle cx="18" cy="6" r="2.2" />
+    <path d="M7.5 16.5C10 12 9 9 13 8.5c1.5-.2 2.6-.8 3.4-1.4" strokeDasharray="2.5 2.5" />
+  </Icon>
+)
