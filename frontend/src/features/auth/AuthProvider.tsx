@@ -7,6 +7,7 @@ import {
   refreshSession,
   register as registerAccount,
   type UserProfile,
+  deleteAccount as deleteAccountRequest,
 } from './api.ts'
 import { AuthContext, type AuthDialogMode, type AuthStatus } from './authContext.ts'
 import AuthDialog from './AuthDialog.tsx'
@@ -136,6 +137,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } finally {
         clearSession()
       }
+    },
+    deleteAccount: async (password: string) => {
+      await withToken((token) => deleteAccountRequest(token, password))
+      clearSession()
     },
     withToken,
     openDialog: (mode: AuthDialogMode, reason?: string) => setDialog({ mode, reason }),

@@ -38,6 +38,8 @@ export interface TripSummary {
   startDate: string | null
   endDate: string | null
   role: TripRole
+  /** Display name of the owner (the user themselves for their own trips). */
+  ownerName: string
   cities: TripCity[]
   /** Number of collaborators besides the owner. */
   memberCount: number

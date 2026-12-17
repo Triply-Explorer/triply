@@ -1,0 +1,480 @@
+import { ApiError, apiBlob, apiGet, apiSend, apiUpload } from '../../lib/api/client.ts'
+import { isRecord } from '../../lib/api/guards.ts'
+import type { TripRole } from './types.ts'
+
+/**
+ * The day-by-day itinerary, stop photos, members, invitations, share link and PDF of a trip
+ * (backend/docs/api-contract.md §7.6–§7.9). Answers are checked for the fields the UI reads.
+ */
+
+export interface StopPhoto {
+  id: string
+  contentType: string
+  byteSize: number
+  createdAt: string
+}
+
+export interface TripStop {
+  id: string
+  dayNumber: number
+  position: number
+  name: string
+  note: string | null
+  startTime: string | null
+  address: string | null
+  latitude: number | null
+  longitude: number | null
+  /** The trip city (TripPlanCity.id) this stop is in, or null. */
+  destinationId: string | null
+  photos: StopPhoto[]
+}
+
+export interface TripDay {
+  dayNumber: number
+  date: string
+  stops: TripStop[]
+}
+
+export interface TripPlanCity {
+  /** Trip–city link id (used to reorder and remove). */
+  id: string
+  /** Destination slug. */
+  cityId: string
+  name: string
+  country: string
+  countryCode: string
+  latitude: number
+  longitude: number
+}
+
+/** GET /trips/:tripId */
+export interface TripPlan {
+  id: string
+  name: string
+  startDate: string
+  endDate: string
+  role: TripRole
+  owner: { displayName: string }
+  destinations: TripPlanCity[]
+  days: TripDay[]
+}
+
+/** GET /shared/:token: the same trip, read-only, without ids of people. */
+export type SharedTripPlan = Omit<TripPlan, 'id' | 'role'>
+
+export type MemberRole = 'EDITOR' | 'VIEWER'
+
+export interface TripMember {
+  userId: string
+  displayName: string
+  role: MemberRole
+  email?: string
+}
+
+export interface TripMembers {
+  owner: { userId: string; displayName: string; email?: string }
+  members: TripMember[]
+  invitations: { id: string; email: string; role: MemberRole; createdAt: string }[]
+}
+
+export interface MyInvitation {
+  id: string
+  role: MemberRole
+  invitedBy: { displayName: string }
+  trip: { id: string; name: string; startDate: string; endDate: string; cities: string[] }
+}
+
+export interface StopInput {
+  dayNumber: number
+  name: string
+  note?: string | null
+  startTime?: string | null
+  destinationId?: string | null
+}
+
+function invalid(): ApiError {
+  return new ApiError('invalid-response', 'The server sent the trip plan in an unexpected format')
+}
+
+const isString = (value: unknown): value is string => typeof value === 'string'
+const isNullableString = (value: unknown): value is string | null =>
+  value === null || isString(value)
+const isNullableNumber = (value: unknown): value is number | null =>
+  value === null || typeof value === 'number'
+
+function toPhoto(value: unknown): StopPhoto {
+  if (!isRecord(value) || !isString(value.id) || !isString(value.contentType)) throw invalid()
+  return {
+    id: value.id,
+    contentType: value.contentType,
+    byteSize: typeof value.byteSize === 'number' ? value.byteSize : 0,
+    createdAt: isString(value.createdAt) ? value.createdAt : '',
+  }
+}
+
+function toStop(value: unknown): TripStop {
+  if (
+    !isRecord(value) ||
+    !isString(value.id) ||
+    typeof value.dayNumber !== 'number' ||
+    typeof value.position !== 'number' ||
+    !isString(value.name) ||
+    !isNullableString(value.note) ||
+    !isNullableString(value.startTime) ||
+    !isNullableString(value.address) ||
+    !isNullableNumber(value.latitude) ||
+    !isNullableNumber(value.longitude) ||
+    !isNullableString(value.destinationId) ||
+    !Array.isArray(value.photos)
+  ) {
+    throw invalid()
+  }
+  return {
+    id: value.id,
+    dayNumber: value.dayNumber,
+    position: value.position,
+    name: value.name,
+    note: value.note,
+    startTime: value.startTime,
+    address: value.address,
+    latitude: value.latitude,
+    longitude: value.longitude,
+    destinationId: value.destinationId,
+    photos: value.photos.map(toPhoto),
+  }
+}
+
+function toDay(value: unknown): TripDay {
+  if (
+    !isRecord(value) ||
+    typeof value.dayNumber !== 'number' ||
+    !isString(value.date) ||
+    !Array.isArray(value.stops)
+  ) {
+    throw invalid()
+  }
+  return { dayNumber: value.dayNumber, date: value.date, stops: value.stops.map(toStop) }
+}
+
+function toCity(value: unknown): TripPlanCity {
+  if (
+    !isRecord(value) ||
+    !isString(value.id) ||
+    !isString(value.cityId) ||
+    !isString(value.name) ||
+    !isString(value.country) ||
+    !isString(value.countryCode) ||
+    typeof value.latitude !== 'number' ||
+    typeof value.longitude !== 'number'
+  ) {
+    throw invalid()
+  }
+  return {
+    id: value.id,
+    cityId: value.cityId,
+    name: value.name,
+    country: value.country,
+    countryCode: value.countryCode,
+    latitude: value.latitude,
+    longitude: value.longitude,
+  }
+}
+
+function toShared(value: unknown): SharedTripPlan {
+  if (
+    !isRecord(value) ||
+    !isString(value.name) ||
+    !isString(value.startDate) ||
+    !isString(value.endDate) ||
+    !isRecord(value.owner) ||
+    !isString(value.owner.displayName) ||
+    !Array.isArray(value.destinations) ||
+    !Array.isArray(value.days)
+  ) {
+    throw invalid()
+  }
+  return {
+    name: value.name,
+    startDate: value.startDate,
+    endDate: value.endDate,
+    owner: { displayName: value.owner.displayName },
+    destinations: value.destinations.map(toCity),
+    days: value.days.map(toDay),
+  }
+}
+
+const ROLES: readonly string[] = ['OWNER', 'EDITOR', 'VIEWER']
+
+function toPlan(value: unknown): TripPlan {
+  const shared = toShared(value)
+  if (
+    !isRecord(value) ||
+    !isString(value.id) ||
+    !isString(value.role) ||
+    !ROLES.includes(value.role)
+  ) {
+    throw invalid()
+  }
+  return { ...shared, id: value.id, role: value.role as TripRole }
+}
+
+const tripPath = (tripId: string) => `/trips/${encodeURIComponent(tripId)}`
+
+export async function fetchTripPlan(
+  token: string,
+  tripId: string,
+  signal?: AbortSignal,
+): Promise<TripPlan> {
+  const { data } = await apiGet(tripPath(tripId), { token, signal })
+  return toPlan(data)
+}
+
+export async function updateTripDetails(
+  token: string,
+  tripId: string,
+  changes: { name?: string; startDate?: string; endDate?: string },
+): Promise<void> {
+  await apiSend('PUT', tripPath(tripId), { token, body: changes })
+}
+
+export async function deleteTrip(token: string, tripId: string): Promise<void> {
+  await apiSend('DELETE', tripPath(tripId), { token })
+}
+
+export async function reorderCities(
+  token: string,
+  tripId: string,
+  destinationIds: string[],
+): Promise<void> {
+  await apiSend('PUT', `${tripPath(tripId)}/destinations/order`, {
+    token,
+    body: { destinationIds },
+  })
+}
+
+export async function removeCity(
+  token: string,
+  tripId: string,
+  destinationId: string,
+): Promise<void> {
+  await apiSend('DELETE', `${tripPath(tripId)}/destinations/${encodeURIComponent(destinationId)}`, {
+    token,
+  })
+}
+
+export async function addStop(token: string, tripId: string, stop: StopInput): Promise<void> {
+  await apiSend('POST', `${tripPath(tripId)}/stops`, { token, body: stop })
+}
+
+export async function updateStop(
+  token: string,
+  tripId: string,
+  stopId: string,
+  changes: Partial<StopInput>,
+): Promise<void> {
+  await apiSend('PATCH', `${tripPath(tripId)}/stops/${encodeURIComponent(stopId)}`, {
+    token,
+    body: changes,
+  })
+}
+
+export async function deleteStop(token: string, tripId: string, stopId: string): Promise<void> {
+  await apiSend('DELETE', `${tripPath(tripId)}/stops/${encodeURIComponent(stopId)}`, { token })
+}
+
+export async function reorderDay(
+  token: string,
+  tripId: string,
+  dayNumber: number,
+  stopIds: string[],
+): Promise<void> {
+  await apiSend('PUT', `${tripPath(tripId)}/days/${dayNumber}/order`, { token, body: { stopIds } })
+}
+
+export const photoPath = (tripId: string, stopId: string, photoId: string) =>
+  `${tripPath(tripId)}/stops/${encodeURIComponent(stopId)}/photos/${encodeURIComponent(photoId)}`
+
+export async function uploadStopPhoto(
+  token: string,
+  tripId: string,
+  stopId: string,
+  file: Blob,
+): Promise<void> {
+  await apiUpload(`${tripPath(tripId)}/stops/${encodeURIComponent(stopId)}/photos`, {
+    token,
+    body: file,
+    contentType: file.type,
+  })
+}
+
+export async function deleteStopPhoto(
+  token: string,
+  tripId: string,
+  stopId: string,
+  photoId: string,
+): Promise<void> {
+  await apiSend('DELETE', photoPath(tripId, stopId, photoId), { token })
+}
+
+export function downloadTripPdf(token: string, tripId: string): Promise<Blob> {
+  return apiBlob(`${tripPath(tripId)}/pdf`, { token })
+}
+
+// ---- People ------------------------------------------------------------------------------
+
+function toMembers(value: unknown): TripMembers {
+  if (
+    !isRecord(value) ||
+    !isRecord(value.owner) ||
+    !Array.isArray(value.members) ||
+    !Array.isArray(value.invitations)
+  ) {
+    throw invalid()
+  }
+  return value as unknown as TripMembers
+}
+
+export async function fetchMembers(
+  token: string,
+  tripId: string,
+  signal?: AbortSignal,
+): Promise<TripMembers> {
+  const { data } = await apiGet(`${tripPath(tripId)}/members`, { token, signal })
+  return toMembers(data)
+}
+
+export async function inviteMember(
+  token: string,
+  tripId: string,
+  email: string,
+  role: MemberRole,
+): Promise<void> {
+  await apiSend('POST', `${tripPath(tripId)}/invitations`, { token, body: { email, role } })
+}
+
+export async function revokeInvitation(
+  token: string,
+  tripId: string,
+  invitationId: string,
+): Promise<void> {
+  await apiSend('DELETE', `${tripPath(tripId)}/invitations/${encodeURIComponent(invitationId)}`, {
+    token,
+  })
+}
+
+export async function changeMemberRole(
+  token: string,
+  tripId: string,
+  userId: string,
+  role: MemberRole,
+): Promise<void> {
+  await apiSend('PATCH', `${tripPath(tripId)}/members/${encodeURIComponent(userId)}`, {
+    token,
+    body: { role },
+  })
+}
+
+/** The owner removes a member, or a member removes themselves (leaves the trip). */
+export async function removeMember(token: string, tripId: string, userId: string): Promise<void> {
+  await apiSend('DELETE', `${tripPath(tripId)}/members/${encodeURIComponent(userId)}`, { token })
+}
+
+export async function fetchMyInvitations(
+  token: string,
+  signal?: AbortSignal,
+): Promise<MyInvitation[]> {
+  const { data } = await apiGet('/users/me/invitations', { token, signal })
+  if (!Array.isArray(data)) throw invalid()
+  return data.filter(
+    (item): item is MyInvitation => isRecord(item) && isString(item.id) && isRecord(item.trip),
+  )
+}
+
+export async function answerInvitation(
+  token: string,
+  invitationId: string,
+  accept: boolean,
+): Promise<void> {
+  await apiSend(
+    'POST',
+    `/users/me/invitations/${encodeURIComponent(invitationId)}/${accept ? 'accept' : 'decline'}`,
+    {
+      token,
+    },
+  )
+}
+
+// ---- Share link ----------------------------------------------------------------------------
+
+export interface ShareStatus {
+  active: boolean
+  createdAt: string | null
+}
+
+export async function fetchShareStatus(
+  token: string,
+  tripId: string,
+  signal?: AbortSignal,
+): Promise<ShareStatus> {
+  const { data } = await apiGet(`${tripPath(tripId)}/share-link`, { token, signal })
+  if (!isRecord(data) || typeof data.active !== 'boolean') throw invalid()
+  return { active: data.active, createdAt: isString(data.createdAt) ? data.createdAt : null }
+}
+
+/** Creates a new public link; the token is returned only now. */
+export async function createShareLink(token: string, tripId: string): Promise<string> {
+  const { data } = await apiSend('POST', `${tripPath(tripId)}/share-link`, { token })
+  if (!isRecord(data) || !isString(data.token)) throw invalid()
+  return data.token
+}
+
+export async function revokeShareLink(token: string, tripId: string): Promise<void> {
+  await apiSend('DELETE', `${tripPath(tripId)}/share-link`, { token })
+}
+
+/** The public page of a share token in this app. */
+export function shareUrl(shareToken: string): string {
+  return `${window.location.origin}/shared/${shareToken}`
+}
+
+// ---- Public (no account) -------------------------------------------------------------------
+
+export async function fetchSharedTrip(
+  shareToken: string,
+  signal?: AbortSignal,
+): Promise<SharedTripPlan> {
+  const { data } = await apiGet(`/shared/${encodeURIComponent(shareToken)}`, { signal })
+  return toShared(data)
+}
+
+export const sharedPhotoPath = (shareToken: string, photoId: string) =>
+  `/shared/${encodeURIComponent(shareToken)}/photos/${encodeURIComponent(photoId)}`
+
+export function downloadSharedPdf(shareToken: string): Promise<Blob> {
+  return apiBlob(`/shared/${encodeURIComponent(shareToken)}/pdf`)
+}
+
+/** Saves a downloaded file with the browser's normal download. */
+export function saveBlob(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  document.body.append(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
+/** "Ege Turu: İzmir" → "ege-turu-izmir-itinerary.pdf" (same rule as the backend). */
+export function pdfName(tripName: string): string {
+  const base = tripName
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ı/g, 'i')
+    .replace(/[^A-Za-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+    .toLowerCase()
+  return `${base || 'trip'}-itinerary.pdf`
+}

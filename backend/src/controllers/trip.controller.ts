@@ -10,7 +10,7 @@ import {
   updateTrip,
 } from '../services/trip.service.js';
 import type { ApiDataResponse, PageMeta } from '../types/api.js';
-import type { Trip, TripDestination } from '../types/trip.js';
+import type { Trip, TripDestination, TripDetail } from '../types/trip.js';
 import { pageQuerySchema } from '../validators/catalog.validators.js';
 import {
   addDestinationBodySchema,
@@ -39,7 +39,8 @@ export async function postTrip(req: Request, res: Response<ApiDataResponse<Trip>
   res.status(201).json({ success: true, message: 'Trip created', data: trip });
 }
 
-export async function getTripById(req: Request<TripParams>, res: Response<ApiDataResponse<Trip>>): Promise<void> {
+/** GET /trips/:tripId: the trip with its day-by-day itinerary. */
+export async function getTripById(req: Request<TripParams>, res: Response<ApiDataResponse<TripDetail>>): Promise<void> {
   const tripId = tripIdOf(req);
   res.status(200).json({ success: true, data: await getTrip(authOf(res).userId, tripId) });
 }

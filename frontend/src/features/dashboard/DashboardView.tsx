@@ -25,6 +25,8 @@ import { useFavorites } from '../favorites/favoritesContext.ts'
 import { Stamp } from '../passport/Stamp.tsx'
 import { usePassport } from '../passport/passportContext.ts'
 import { TRIPS_API_AVAILABLE } from '../trips/api.ts'
+import { InvitationsCard } from '../trips/InvitationsCard.tsx'
+import { TripPlanner } from '../trips/TripPlanner.tsx'
 import { useTrips } from '../trips/tripsContext.ts'
 import { type TripSummary, tripStatus } from '../trips/types.ts'
 import { DestinationPhoto, PhotoCredit } from './DestinationPhoto.tsx'
@@ -170,49 +172,68 @@ function TripPass({
   trip,
   selected,
   onSelect,
+  onOpen,
 }: {
   trip: TripSummary
   selected: boolean
   onSelect: () => void
+  onOpen: () => void
 }) {
   const status = tripStatus(trip)
   const first = trip.cities[0]
   const last = trip.cities.length > 1 ? trip.cities[trip.cities.length - 1] : undefined
   return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onSelect}
-      className={`relative flex w-full items-stretch overflow-hidden rounded-2xl text-left ring-1 transition-[box-shadow,background-color] ${
-        selected
-          ? 'bg-white shadow-[0_10px_24px_-12px_rgb(244_97_0/0.6)] ring-brand/60'
-          : 'bg-white/75 ring-ink/10 hover:bg-white'
-      }`}
-    >
-      <span className="flex min-w-0 flex-1 flex-col gap-1 px-3.5 py-3">
-        <span className="flex items-center gap-2 text-[0.7rem] font-black tracking-[0.18em] text-brand-text">
-          {first !== undefined ? cityCode(first.name) : '···'}
-          <RouteIcon className="size-4 text-brand" />
-          {last !== undefined ? cityCode(last.name) : first !== undefined ? '···' : ''}
+    <div className="flex flex-col gap-1.5">
+      <button
+        type="button"
+        aria-pressed={selected}
+        onClick={onSelect}
+        className={`relative flex w-full items-stretch overflow-hidden rounded-2xl text-left ring-1 transition-[box-shadow,background-color] ${
+          selected
+            ? 'bg-white shadow-[0_10px_24px_-12px_rgb(244_97_0/0.6)] ring-brand/60'
+            : 'bg-white/75 ring-ink/10 hover:bg-white'
+        }`}
+      >
+        <span className="flex min-w-0 flex-1 flex-col gap-1 px-3.5 py-3">
+          <span className="flex items-center gap-2 text-[0.7rem] font-black tracking-[0.18em] text-brand-text">
+            {first !== undefined ? cityCode(first.name) : '···'}
+            <RouteIcon className="size-4 text-brand" />
+            {last !== undefined ? cityCode(last.name) : first !== undefined ? '···' : ''}
+          </span>
+          <span className="truncate text-base font-extrabold text-navy">{trip.title}</span>
+          <span className="truncate text-xs text-ink-muted">
+            {trip.cities.length === 0
+              ? 'No destinations yet'
+              : trip.cities.map((city) => city.name).join(' → ')}
+          </span>
+          {trip.role !== 'OWNER' && (
+            <span className="truncate text-[0.7rem] font-bold text-sky-900">
+              Shared by {trip.ownerName} · {trip.role === 'EDITOR' ? 'you can edit' : 'view only'}
+            </span>
+          )}
         </span>
-        <span className="truncate text-base font-extrabold text-navy">{trip.title}</span>
-        <span className="truncate text-xs text-ink-muted">
-          {trip.cities.length === 0
-            ? 'No destinations yet'
-            : trip.cities.map((city) => city.name).join(' → ')}
+        {/* The perforated tear-off of a boarding pass. */}
+        <span aria-hidden="true" className="my-2 border-l-2 border-dashed border-ink/15" />
+        <span className="flex w-[6.2rem] shrink-0 flex-col items-center justify-center gap-1.5 px-2 text-center">
+          <span className="text-xs font-bold text-navy">{dateRange(trip)}</span>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[0.65rem] font-bold ${STATUS_STYLE[status]}`}
+          >
+            {STATUS_LABEL[status]}
+          </span>
         </span>
-      </span>
-      {/* The perforated tear-off of a boarding pass. */}
-      <span aria-hidden="true" className="my-2 border-l-2 border-dashed border-ink/15" />
-      <span className="flex w-[6.2rem] shrink-0 flex-col items-center justify-center gap-1.5 px-2 text-center">
-        <span className="text-xs font-bold text-navy">{dateRange(trip)}</span>
-        <span
-          className={`rounded-full px-2 py-0.5 text-[0.65rem] font-bold ${STATUS_STYLE[status]}`}
+      </button>
+      {selected && (
+        <button
+          type="button"
+          onClick={onOpen}
+          className="flex h-10 items-center justify-center gap-2 rounded-full bg-navy text-sm font-bold text-white hover:bg-navy-soft"
         >
-          {STATUS_LABEL[status]}
-        </span>
-      </span>
-    </button>
+          Open day-by-day plan
+          <ArrowRightIcon className="size-4" strokeWidth="2.6" />
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -220,10 +241,12 @@ function TripsCard({
   onPlanTrip,
   selectedTripId,
   onSelectTrip,
+  onOpenTrip,
 }: {
   onPlanTrip: () => void
   selectedTripId: string | null
   onSelectTrip: (tripId: string) => void
+  onOpenTrip: (tripId: string) => void
 }) {
   const { status } = useAuth()
   const trips = useTrips()
@@ -246,12 +269,13 @@ function TripsCard({
                   trip={trip}
                   selected={trip.id === selectedTripId}
                   onSelect={() => onSelectTrip(trip.id)}
+                  onOpen={() => onOpenTrip(trip.id)}
                 />
               </li>
             ))}
           </ul>
           <p className="text-xs text-ink-muted">
-            Select a trip to light up its route on the globe.
+            Select a trip to light up its route on the globe, then open its day-by-day plan.
           </p>
           <div className="flex items-center justify-between gap-2">
             {list.length > 3 ? (
@@ -766,6 +790,13 @@ export function DashboardView({
   onSelectTrip,
   countries,
 }: DashboardViewProps) {
+  // The trip whose planner (itinerary, people, sharing) is open, if any.
+  const [openTripId, setOpenTripId] = useState<string | null>(null)
+  function openTrip(tripId: string) {
+    onSelectTrip(tripId)
+    setOpenTripId(tripId)
+  }
+
   // Opening "Saved" or "My trips" from the menu moves focus (and the view) to that card.
   useEffect(() => {
     const heading = document.getElementById(`dashboard-${section}-title`)
@@ -777,10 +808,12 @@ export function DashboardView({
     <div className="no-scrollbar pointer-events-none absolute inset-x-0 top-[calc(var(--globe-y,40vh)+var(--globe-r,20vh)+1rem)] bottom-0 z-20 flex flex-col gap-4 overflow-y-auto px-4 pb-8 lg:inset-0 lg:block lg:overflow-visible lg:p-0">
       <h1 className="sr-only">Your travel dashboard</h1>
       <div className="enter-left no-scrollbar flex flex-col gap-4 lg:absolute lg:top-[17vh] lg:bottom-6 lg:left-[2vw] lg:w-[min(27vw,25rem)] lg:overflow-y-auto">
+        <InvitationsCard onOpenTrip={openTrip} />
         <TripsCard
           onPlanTrip={onPlanTrip}
           selectedTripId={selectedTripId}
           onSelectTrip={onSelectTrip}
+          onOpenTrip={openTrip}
         />
         <SavedCard onOpenDestination={onOpenDestination} onExplore={onExplore} />
       </div>
@@ -788,6 +821,9 @@ export function DashboardView({
         <PassportCard countries={countries} />
         <RecommendedCard onOpenDestination={onOpenDestination} />
       </div>
+      {openTripId !== null && (
+        <TripPlanner tripId={openTripId} onClose={() => setOpenTripId(null)} />
+      )}
     </div>
   )
 }

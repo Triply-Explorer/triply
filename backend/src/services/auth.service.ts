@@ -157,3 +157,24 @@ export async function changePassword(userId: string, currentPassword: string, ne
     await revokeAllSessions(tx, userId);
   });
 }
+
+/**
+ * Deletes the account after checking the password (DELETE /users/me). Everything personal goes
+ * with it (ON DELETE CASCADE): sessions, favorites, passport, the user's own trips with their
+ * itineraries, photos, members and share links, and their memberships in other trips. Photos
+ * they added to other people's trips stay, without an uploader. Invitations still waiting for
+ * this e-mail are declined, so a new account with the same e-mail does not inherit them.
+ */
+export async function deleteAccount(userId: string, password: string): Promise<void> {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { passwordHash: true, email: true } });
+  if (user === null) throw new AppError('Session is no longer valid', 401, 'UNAUTHENTICATED');
+  if (!(await verifyPassword(user.passwordHash, password))) {
+    throw new AppError('Invalid request body', 400, 'VALIDATION_ERROR', [{ field: 'password', message: 'Password is incorrect' }]);
+  }
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`
+      UPDATE trip_invitations SET status = 'DECLINED', responded_at = now()
+      WHERE email = ${user.email} AND status = 'PENDING'`;
+    await tx.$executeRaw`DELETE FROM users WHERE id = ${userId}::uuid`;
+  });
+}

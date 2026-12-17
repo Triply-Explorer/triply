@@ -8,6 +8,7 @@ import {
 } from '../../components/icons.tsx'
 import type { NavVariant } from '../../components/layout/Navbar.tsx'
 import { initialsOf, useAuth } from './authContext.ts'
+import DeleteAccountDialog from './DeleteAccountDialog.tsx'
 
 interface AccountMenuProps {
   variant: NavVariant
@@ -22,6 +23,7 @@ interface AccountMenuProps {
 function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
   const { status, user, openDialog, signOut } = useAuth()
   const [open, setOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
@@ -167,6 +169,15 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
                     Sign out
                   </button>
                 </li>
+                <li className="mt-1 border-t border-ink/10 pt-1">
+                  <button
+                    type="button"
+                    className={`${itemClass} text-rose-800 hover:bg-rose-50`}
+                    onClick={() => choose(() => setDeleting(true))}
+                  >
+                    Delete account…
+                  </button>
+                </li>
               </ul>
             </>
           ) : (
@@ -193,6 +204,7 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
           )}
         </div>
       )}
+      {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
     </div>
   )
 }

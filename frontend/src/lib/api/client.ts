@@ -196,3 +196,56 @@ export function toApiError(error: unknown): ApiError {
     ? error
     : new ApiError('invalid-response', 'The response could not be processed')
 }
+
+/**
+ * Uploads a file as the raw request body (POST /trips/:tripId/stops/:stopId/photos). Never
+ * retried. The answer is the usual JSON envelope.
+ */
+export async function apiUpload(
+  path: string,
+  options: { body: Blob; contentType: string; token: string; signal?: AbortSignal },
+): Promise<ApiEnvelope> {
+  const { body, contentType, token, signal } = options
+  return requestOnce(buildUrl(path), signal, {
+    method: 'POST',
+    headers: { 'Content-Type': contentType, Authorization: `Bearer ${token}` },
+    body,
+  })
+}
+
+/**
+ * GET for a binary answer (a photo or a PDF). Errors are reported like apiGet's; the body of a
+ * successful answer is returned as a Blob.
+ */
+export async function apiBlob(
+  path: string,
+  options: { token?: string; signal?: AbortSignal } = {},
+): Promise<Blob> {
+  const { token, signal } = options
+  let response: Response
+  try {
+    response = await fetch(buildUrl(path), {
+      headers: token === undefined ? {} : { Authorization: `Bearer ${token}` },
+      signal,
+    })
+  } catch (error) {
+    if (signal?.aborted) throw error
+    throw new ApiError('network', 'The server could not be reached')
+  }
+  if (!response.ok) {
+    const body = await readJson(response, signal)
+    const code = isRecord(body) && typeof body.code === 'string' ? body.code : null
+    throw new ApiError(
+      'http',
+      `Request failed with status ${response.status}`,
+      response.status,
+      code,
+    )
+  }
+  return response.blob()
+}
+
+/** The full URL of an API path, for elements that load it themselves (<img src>, links). */
+export function apiUrl(path: string): string {
+  return buildUrl(path)
+}
