@@ -276,3 +276,46 @@ export function usePlaces(slug: string | null) {
 export function useGuide(slug: string | null) {
   return useApiData(slug, (signal) => fetchGuide(slug ?? '', signal))
 }
+
+/** A curated traditional dish (GET /destinations/:slug/foods). */
+export interface LocalFood {
+  id: string
+  name: string
+  description: string
+  /** "city": a speciality of this destination; "country": a dish of its whole country. */
+  scope: 'city' | 'country'
+  sourceUrl: string | null
+}
+
+/** GET /destinations/:slug/foods: city specialities first, then the country's dishes. */
+export async function fetchFoods(slug: string, signal: AbortSignal): Promise<LocalFood[]> {
+  const { data } = await apiGet(`/destinations/${encodeURIComponent(slug)}/foods`, { signal })
+  if (!Array.isArray(data)) throw invalid('local foods')
+  return data.flatMap((item): LocalFood[] => {
+    if (
+      !isRecord(item) ||
+      typeof item.id !== 'string' ||
+      typeof item.name !== 'string' ||
+      typeof item.description !== 'string'
+    ) {
+      return []
+    }
+    const sourceUrl =
+      typeof item.sourceUrl === 'string' && item.sourceUrl.startsWith('https://')
+        ? item.sourceUrl
+        : null
+    return [
+      {
+        id: item.id,
+        name: item.name,
+        description: item.description,
+        scope: item.scope === 'city' ? 'city' : 'country',
+        sourceUrl,
+      },
+    ]
+  })
+}
+
+export function useFoods(slug: string | null) {
+  return useApiData(slug, (signal) => fetchFoods(slug ?? '', signal))
+}

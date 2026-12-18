@@ -23,6 +23,7 @@ import type { RotationState } from '../autoRotation.ts'
 import type { EarthMode } from '../composition.ts'
 import type { ExplorationLevel } from '../lod.ts'
 import type { EarthPin } from '../pinOverlay.ts'
+import type { TripRoute } from '../tripRouteLayer.ts'
 import { isRotationPausedByUser, rememberRotationPaused } from '../rotationPreference.ts'
 import type { EarthHandle } from '../types.ts'
 import ClusterMenu from './ClusterMenu.tsx'
@@ -33,6 +34,11 @@ export interface EarthViewerProps {
   mode: EarthMode
   /** Saved destinations, pinned on the dashboard globe. */
   pins: EarthPin[]
+  /** Scratch map: country codes of the user's passport, painted gold. */
+  visitedCountries: string[]
+  /** The user's trips as glowing arcs on the dashboard globe, and the highlighted one. */
+  tripRoutes: TripRoute[]
+  selectedTripId: string | null
   onPinPick: (pin: EarthPin) => void
   /** Place markers of the destination view (Places tab) and the selected one. */
   places: Place[]
@@ -79,6 +85,9 @@ function EarthViewer({
   ref,
   mode,
   pins,
+  visitedCountries,
+  tripRoutes,
+  selectedTripId,
   onPinPick,
   places,
   selectedPlaceId,
@@ -191,6 +200,14 @@ function EarthViewer({
   }, [pins])
 
   useEffect(() => {
+    controllerRef.current?.setVisitedCountries(visitedCountries)
+  }, [visitedCountries])
+
+  useEffect(() => {
+    controllerRef.current?.setTripRoutes(tripRoutes, selectedTripId)
+  }, [tripRoutes, selectedTripId])
+
+  useEffect(() => {
     controllerRef.current?.setPlaces(places, selectedPlaceId)
   }, [places, selectedPlaceId])
 
@@ -239,6 +256,7 @@ function EarthViewer({
         rememberRotationPaused(controller.rotationPaused)
       },
       focus: () => hostRef.current?.focus(),
+      spin: () => controllerRef.current?.spin() ?? Promise.resolve(),
     }),
     [],
   )

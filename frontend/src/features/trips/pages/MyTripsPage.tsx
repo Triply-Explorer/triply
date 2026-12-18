@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CalendarIcon, PlusIcon, SuitcaseIcon } from '../../../components/icons.tsx'
 import { useAuth } from '../../auth/authContext.ts'
+import type { CountryOption } from '../../destinations/types.ts'
+import { PassportCard } from '../../passport/PassportCard.tsx'
 import {
   EmptyState,
   Eyebrow,
@@ -25,7 +27,14 @@ const STATS: { status: TripStatus; label: string }[] = [
 const ORDER: Record<TripStatus, number> = { ongoing: 0, upcoming: 1, completed: 2 }
 
 /** My trips: the user's trips as a visual dashboard (GET /trips, through the trips context). */
-export function MyTripsPage({ onOpenTrip }: { onOpenTrip: (tripId: string) => void }) {
+export function MyTripsPage({
+  onOpenTrip,
+  countries,
+}: {
+  onOpenTrip: (tripId: string) => void
+  /** Countries for the passport's "add a stamp" list. */
+  countries: CountryOption[]
+}) {
   const { status, openDialog } = useAuth()
   const trips = useTrips()
   const [chosenFilter, setFilter] = useState<Filter>('all')
@@ -209,6 +218,11 @@ export function MyTripsPage({ onOpenTrip }: { onOpenTrip: (tripId: string) => vo
         </div>
       </header>
       {body}
+      {status === 'signed-in' && (
+        <div className="mt-12 max-w-xl">
+          <PassportCard countries={countries} />
+        </div>
+      )}
     </PageShell>
   )
 }

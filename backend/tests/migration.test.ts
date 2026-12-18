@@ -192,9 +192,9 @@ describe('trips migration (additive)', () => {
         .join('\n')
     : '';
 
-  it('is the newest migration and runs in one transaction', () => {
+  it('comes right after the auth migration and runs in one transaction', () => {
     expect(dir).toBeDefined();
-    expect(dirs.at(-1)).toBe(dir);
+    expect(dirs.indexOf(dir!)).toBe(dirs.findIndex((entry) => entry.endsWith('_auth_profiles_favorites')) + 1);
     const topLevel = body.replace(/DO \$\$[\s\S]*?\$\$;/g, '');
     expect(topLevel.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
   });
@@ -230,5 +230,58 @@ describe('trips migration (additive)', () => {
     expect(body).toMatch(/"trip_destinations_city_id_fkey" FOREIGN KEY \("city_id"\) REFERENCES "cities"\("id"\) ON DELETE RESTRICT/);
     expect(body).toMatch(/UNIQUE INDEX "trip_destinations_trip_id_city_id_key" ON "trip_destinations"\("trip_id", "city_id"\)/);
     expect(body).toMatch(/INDEX "trips_user_id_start_date_id_idx" ON "trips"\("user_id", "start_date", "id"\)/);
+  });
+});
+
+describe('local foods and passport migration (additive)', () => {
+  const dirs = readdirSync(migrationsDir).filter((entry) => /^\d{14}_/.test(entry)).sort();
+  const dir = dirs.find((entry) => entry.endsWith('_local_foods_passport'));
+  const body = dir
+    ? readFileSync(`${migrationsDir}${dir}/migration.sql`, 'utf8')
+        .split('\n')
+        .filter((line) => !line.trimStart().startsWith('--'))
+        .join('\n')
+    : '';
+
+  it('is the newest migration and runs in one transaction', () => {
+    expect(dir).toBeDefined();
+    expect(dirs.at(-1)).toBe(dir);
+    const topLevel = body.replace(/DO \$\$[\s\S]*?\$\$;/g, '');
+    expect(topLevel.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
+  });
+
+  it('creates only the enum and the two new tables and never changes existing ones', () => {
+    expect([...body.matchAll(/CREATE TABLE "(\w+)"/g)].map((m) => m[1])).toEqual(['local_foods', 'country_visits']);
+    expect([...body.matchAll(/CREATE TYPE "(\w+)"/g)].map((m) => m[1])).toEqual(['visit_source']);
+    expect(body).not.toMatch(/\b(DROP|TRUNCATE|RENAME|GRANT)\b/i);
+    expect(body).not.toMatch(/\bDELETE\s+FROM\b|\bUPDATE\s+"?\w+"?\s+SET\b|ALTER\s+COLUMN/i);
+    const altered = new Set([...body.matchAll(/ALTER TABLE "(\w+)"/g)].map((m) => m[1]));
+    expect(altered).toEqual(new Set(['local_foods', 'country_visits']));
+  });
+
+  it('keeps the Supabase Data API roles away from the new tables', () => {
+    for (const table of ['local_foods', 'country_visits']) {
+      expect(body).toMatch(new RegExp(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;`));
+    }
+    expect(body).toMatch(/REVOKE ALL ON TABLE "local_foods", "country_visits" FROM %I/);
+  });
+
+  it.each([
+    'local_foods_name_not_blank',
+    'local_foods_description_not_blank',
+    'local_foods_source_url_https',
+    'local_foods_image_url_https',
+    'country_visits_trip_matches_source',
+    'country_visits_first_visited_on_range',
+  ])('defines CHECK constraint %s', (name) => {
+    expect(body).toMatch(new RegExp(`ADD CONSTRAINT "${name}"\\s+CHECK`));
+  });
+
+  it('makes one stamp per user and country and one dish name per country', () => {
+    expect(body).toContain('CONSTRAINT "country_visits_pkey" PRIMARY KEY ("user_id","country_code")');
+    expect(body).toMatch(/UNIQUE INDEX "local_foods_country_code_name_key" ON "local_foods"\("country_code", "name"\)/);
+    expect(body).toMatch(/"country_visits_user_id_fkey" FOREIGN KEY \("user_id"\) REFERENCES "users"\("id"\) ON DELETE CASCADE/);
+    expect(body).toMatch(/"country_visits_country_code_fkey" FOREIGN KEY \("country_code"\) REFERENCES "countries"\("code"\) ON DELETE RESTRICT/);
+    expect(body).toMatch(/"country_visits_trip_id_fkey" FOREIGN KEY \("trip_id"\) REFERENCES "trips"\("id"\) ON DELETE SET NULL/);
   });
 });

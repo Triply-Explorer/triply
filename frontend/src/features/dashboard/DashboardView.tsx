@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import type { DashboardSection } from '../../app/experience.ts'
-import type { Destination } from '../destinations/types.ts'
+import type { CountryOption, Destination } from '../destinations/types.ts'
 import { SavedPage } from '../favorites/SavedPage.tsx'
 import { MyTripsPage } from '../trips/pages/MyTripsPage.tsx'
 import { TripDetailsPage } from '../trips/pages/TripDetailsPage.tsx'
@@ -14,6 +14,10 @@ interface DashboardViewProps {
   onCloseTrip: () => void
   onOpenDestination: (destination: Destination) => void
   onExplore: () => void
+  /** Makes a trip's route glow brightest on the globe. */
+  onSelectTrip: (tripId: string) => void
+  /** Countries for the passport's "add a stamp" list. */
+  countries: CountryOption[]
 }
 
 /**
@@ -27,6 +31,8 @@ export function DashboardView({
   onCloseTrip,
   onOpenDestination,
   onExplore,
+  onSelectTrip,
+  countries,
 }: DashboardViewProps) {
   // Opening a page moves keyboard and screen reader focus to its heading.
   useEffect(() => {
@@ -46,5 +52,13 @@ export function DashboardView({
       />
     )
   }
-  return <MyTripsPage onOpenTrip={(id) => withViewTransition(() => onOpenTrip(id))} />
+  return (
+    <MyTripsPage
+      countries={countries}
+      onOpenTrip={(id) => {
+        onSelectTrip(id)
+        withViewTransition(() => onOpenTrip(id))
+      }}
+    />
+  )
 }

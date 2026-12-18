@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import {
   CompassIcon,
+  DiceIcon,
   GlobeIcon,
   MinusIcon,
   PauseIcon,
@@ -21,6 +22,9 @@ interface MapControlsProps {
   onResetNorth: () => void
   onResetView: () => void
   onToggleRotation: () => void
+  /** "Spin the globe" (Explore only). */
+  onSpin?: () => void
+  spinning?: boolean
 }
 
 const ROTATION_HINTS: Record<RotationState, string> = {
@@ -66,6 +70,8 @@ function MapControls({
   onResetNorth,
   onResetView,
   onToggleRotation,
+  onSpin,
+  spinning = false,
 }: MapControlsProps) {
   const levelName = LEVELS[level - 1]?.name ?? ''
   const rotationOn = rotation === 'rotating' || rotation === 'waiting'
@@ -77,6 +83,23 @@ function MapControls({
       className="pointer-events-none absolute right-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 flex flex-col items-center gap-3 sm:right-5 sm:bottom-[calc(2.75rem+env(safe-area-inset-bottom))]"
     >
       <div role="group" aria-label="Globe controls" className="contents">
+        {onSpin !== undefined && (
+          <button
+            type="button"
+            data-earth-obstacle=""
+            onClick={onSpin}
+            disabled={spinning}
+            aria-busy={spinning}
+            aria-label="Spin the globe: go to a random destination"
+            title="Spin the globe"
+            className={`pointer-events-auto ${roundButton} size-12 text-brand disabled:cursor-wait`}
+          >
+            <DiceIcon
+              className={`size-6 ${spinning ? 'motion-safe:animate-spin' : ''}`}
+              strokeWidth="2.1"
+            />
+          </button>
+        )}
         <div
           data-earth-obstacle=""
           className="pointer-events-auto flex flex-col overflow-hidden rounded-full bg-white shadow-[0_8px_22px_-6px_rgb(7_29_64/0.45)]"

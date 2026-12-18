@@ -1,17 +1,20 @@
 import { useState } from 'react'
-import { ArrowRightIcon, SearchIcon } from '../../components/icons.tsx'
+import { ArrowRightIcon, DiceIcon, SearchIcon } from '../../components/icons.tsx'
 
 interface HomeHeroProps {
   /** Starts Explore with this search (empty = browse the featured destinations). */
   onSearch: (query: string) => void
   /** "Plan a trip": opens Explore with the search ready, the first step of planning. */
   onPlanTrip: () => void
+  /** "Spin the globe": the Earth spins and lands on a random destination. */
+  onSpin: () => void
+  spinning: boolean
 }
 
 const MAX_QUERY_LENGTH = 100
 
 /** HOME: the "Where to next?" hero next to the Earth (reference 1). */
-export function HomeHero({ onSearch, onPlanTrip }: HomeHeroProps) {
+export function HomeHero({ onSearch, onPlanTrip, onSpin, spinning }: HomeHeroProps) {
   const [text, setText] = useState('')
 
   return (
@@ -71,6 +74,20 @@ export function HomeHero({ onSearch, onPlanTrip }: HomeHeroProps) {
           className="size-6 transition-transform group-hover:translate-x-1"
           strokeWidth="2.6"
         />
+      </button>
+
+      <button
+        type="button"
+        onClick={onSpin}
+        disabled={spinning}
+        aria-busy={spinning}
+        className="enter-fade-up group pointer-events-auto mt-3 flex h-11 items-center gap-2.5 rounded-full bg-white/90 px-5 text-base font-bold text-navy shadow-pill ring-1 ring-white transition-[background-color,transform] [animation-delay:240ms] hover:-translate-y-0.5 hover:bg-white disabled:cursor-wait disabled:opacity-80 md:mt-[2.2vh] md:h-[clamp(2.75rem,6.2vh,3.4rem)] md:text-[clamp(0.95rem,2.2vh,1.15rem)]"
+      >
+        <DiceIcon
+          className={`size-5 text-brand ${spinning ? 'motion-safe:animate-spin' : 'transition-transform group-hover:rotate-12'}`}
+          strokeWidth="2.2"
+        />
+        {spinning ? 'Spinning…' : 'Spin the globe'}
       </button>
     </section>
   )

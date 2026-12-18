@@ -62,6 +62,8 @@ model Country {
   cities      City[]
   homeOf      User[]     @relation("UserHomeCountry")
   favoritedBy Favorite[]
+  localFoods  LocalFood[]
+  visits      CountryVisit[]
 
   @@index([continent])
   @@map("countries")
@@ -107,6 +109,7 @@ model City {
   country     Country    @relation(fields: [countryCode], references: [code], onDelete: Restrict, onUpdate: Cascade)
   favoritedBy Favorite[]
   inTrips     TripDestination[]
+  localFoods  LocalFood[]
 
   @@index([countryCode])
   @@index([continent])
@@ -145,6 +148,7 @@ model User {
   refreshTokens RefreshToken[]
   favorites     Favorite[]
   trips         Trip[]
+  countryVisits CountryVisit[]
 
   @@map("users")
 }
@@ -211,8 +215,9 @@ model Trip {
   /// Also refreshed when a destination is added or removed (same transaction).
   updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  destinations TripDestination[]
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destinations  TripDestination[]
+  countryVisits CountryVisit[]
 
   @@index([userId, startDate, id])
   @@map("trips")
@@ -234,4 +239,61 @@ model TripDestination {
   @@index([tripId, createdAt, id])
   @@index([cityId])
   @@map("trip_destinations")
+}
+
+// ---------------------------------------------------------------------------
+// Local foods (curated) and the digital passport (api-contract §7.4, §7.5)
+// ---------------------------------------------------------------------------
+
+/// How a passport stamp was made. Only MANUAL is written by the API so far.
+enum VisitSource {
+  MANUAL
+  TRIP
+
+  @@map("visit_source")
+}
+
+/// A traditional dish of a country, optionally a regional speciality of one city.
+/// Curated by the team (prisma/seed-data/local-foods.json), never fetched from an API.
+/// CHECK: name and description not blank; source_url / image_url null or https://
+model LocalFood {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  countryCode      String   @map("country_code") @db.Char(2)
+  /// Set for a city speciality; null for a dish of the whole country.
+  cityId           String?  @map("city_id") @db.Uuid
+  name             String
+  description      String
+  /// Reference for the text (an English Wikipedia search link).
+  sourceUrl        String?  @map("source_url")
+  imageUrl         String?  @map("image_url")
+  imageAttribution String?  @map("image_attribution")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country Country @relation(fields: [countryCode], references: [code], onDelete: Cascade, onUpdate: Cascade)
+  city    City?   @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@unique([countryCode, name])
+  @@index([cityId])
+  @@map("local_foods")
+}
+
+/// The digital passport: one row = one visited country = one stamp.
+/// CHECK: first_visited_on null or not after today
+model CountryVisit {
+  userId         String      @map("user_id") @db.Uuid
+  countryCode    String      @map("country_code") @db.Char(2)
+  /// Date printed on the stamp; null when the visitor does not remember.
+  firstVisitedOn DateTime?   @map("first_visited_on") @db.Date
+  source         VisitSource @default(MANUAL)
+  tripId         String?     @map("trip_id") @db.Uuid
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  country Country @relation(fields: [countryCode], references: [code], onDelete: Restrict, onUpdate: Cascade)
+  trip    Trip?   @relation(fields: [tripId], references: [id], onDelete: SetNull)
+
+  @@id([userId, countryCode])
+  @@index([userId, createdAt])
+  @@map("country_visits")
 }

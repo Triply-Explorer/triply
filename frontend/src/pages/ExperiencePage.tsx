@@ -14,7 +14,11 @@ import { type NavTarget, Navbar } from '../components/layout/Navbar.tsx'
 import AccountMenu from '../features/auth/AccountMenu.tsx'
 import { BackgroundScene, ForegroundScene } from '../features/background/BackgroundScene.tsx'
 import { DashboardView } from '../features/dashboard/DashboardView.tsx'
-import { isFeaturedSearch, isMockApiEnabled } from '../features/destinations/api.ts'
+import {
+  fetchRandomDestination,
+  isFeaturedSearch,
+  isMockApiEnabled,
+} from '../features/destinations/api.ts'
 import DestinationPanel, {
   type MapView,
   type PlacesView,
@@ -36,11 +40,14 @@ import type { RotationState } from '../features/earth/autoRotation.ts'
 import MapControls from '../features/earth/components/MapControls.tsx'
 import type { ExplorationLevel } from '../features/earth/lod.ts'
 import type { EarthPin } from '../features/earth/pinOverlay.ts'
+import type { TripRoute } from '../features/earth/tripRouteLayer.ts'
 import type { EarthHandle } from '../features/earth/types.ts'
 import { useFavorites } from '../features/favorites/favoritesContext.ts'
 import CountryPanel from '../features/countries/CountryPanel.tsx'
 import { HomeHero } from '../features/home/HomeHero.tsx'
+import { usePassport } from '../features/passport/passportContext.ts'
 import { useTrips } from '../features/trips/tripsContext.ts'
+import { tripStatus } from '../features/trips/types.ts'
 import { useDebouncedValue } from '../hooks/useDebouncedValue.ts'
 
 // CesiumJS is large: the Earth is downloaded after the page shell, in its own chunk.
@@ -54,6 +61,8 @@ const PHONE_QUERY = '(max-width: 639px)'
 const DETAILS_SHEET_SHARE = 0.55
 const NO_PINS: EarthPin[] = []
 const NO_PLACES: Place[] = []
+const NO_CODES: string[] = []
+const NO_ROUTES: TripRoute[] = []
 const OVERVIEW: PlacesView = { tab: 'overview', category: null, placeId: null }
 
 const countFormat = new Intl.NumberFormat('en-US')
@@ -182,6 +191,44 @@ function ExperiencePage() {
           })),
     [favoriteItems],
   )
+
+  // Scratch map: the passport's countries, painted gold on the globe.
+  const passport = usePassport()
+  const stamps = passport.passport?.stamps
+  const visitedCountries = useMemo(
+    () => (stamps === undefined ? NO_CODES : stamps.map((stamp) => stamp.countryCode)),
+    [stamps],
+  )
+  // The user's trips as glowing routes on the dashboard globe.
+  const tripItems = trips.items
+  const tripRoutes = useMemo<TripRoute[]>(
+    () =>
+      tripItems === null
+        ? NO_ROUTES
+        : tripItems.map((trip) => ({
+            id: trip.id,
+            title: trip.name,
+            stops: trip.destinations.map(({ name, latitude, longitude }) => ({
+              name,
+              latitude,
+              longitude,
+            })),
+          })),
+    [tripItems],
+  )
+  const [pickedTripId, setPickedTripId] = useState<string | null>(null)
+  // Until the user picks one, the trip on the road now (or the next one) glows brightest.
+  const selectedTripId =
+    tripItems?.some((trip) => trip.id === pickedTripId) === true
+      ? pickedTripId
+      : (tripItems?.find((trip) => {
+          const status = tripStatus(trip)
+          return status === 'ongoing' || status === 'upcoming'
+        })?.id ??
+        tripItems?.[0]?.id ??
+        null)
+  const [spinning, setSpinning] = useState(false)
+  const [spinError, setSpinError] = useState<string | null>(null)
 
   // Search starts 300 ms after the user stops typing; clearing the box applies immediately.
   const typedText = cleanQuery(query)
@@ -351,6 +398,24 @@ function ExperiencePage() {
     show({ mode: 'destination', city: destination.id })
   }
 
+  /** "Spin the globe": the Earth spins while the server picks a destination, then flies there. */
+  async function handleSpin() {
+    if (spinning) return
+    setSpinning(true)
+    setSpinError(null)
+    try {
+      const [destination] = await Promise.all([
+        fetchRandomDestination(),
+        earthRef.current?.spin() ?? Promise.resolve(),
+      ])
+      selectDestination(destination, 'other')
+    } catch {
+      setSpinError('The globe could not pick a destination. Please try again.')
+    } finally {
+      setSpinning(false)
+    }
+  }
+
   function handleReset() {
     setQuery('')
     setCountryCode(ALL_COUNTRIES)
@@ -442,6 +507,9 @@ function ExperiencePage() {
             ref={attachEarth}
             mode={mode}
             pins={pins}
+            visitedCountries={visitedCountries}
+            tripRoutes={tripRoutes}
+            selectedTripId={selectedTripId}
             places={mode === 'destination' ? markerPlaces : NO_PLACES}
             selectedPlaceId={selectedPlace?.id ?? null}
             onPlacePick={handlePlacePick}
@@ -498,7 +566,25 @@ function ExperiencePage() {
         )}
       />
 
-      {mode === 'home' && <HomeHero onSearch={handleHomeSearch} onPlanTrip={handlePlanTrip} />}
+      {mode === 'home' && (
+        <HomeHero
+          onSearch={handleHomeSearch}
+          onPlanTrip={handlePlanTrip}
+          onSpin={() => void handleSpin()}
+          spinning={spinning}
+        />
+      )}
+
+      {spinError !== null && (mode === 'home' || mode === 'explore') && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
+          <p
+            role="alert"
+            className="pointer-events-auto rounded-full bg-white px-4 py-2 text-sm font-semibold text-rose-900 shadow-lg"
+          >
+            {spinError}
+          </p>
+        </div>
+      )}
 
       {mode === 'dashboard' && (
         <DashboardView
@@ -508,6 +594,8 @@ function ExperiencePage() {
           onCloseTrip={() => show({ mode: 'dashboard', section: 'trips' })}
           onOpenDestination={(destination) => selectDestination(destination, 'other')}
           onExplore={() => show({ mode: 'explore' })}
+          onSelectTrip={setPickedTripId}
+          countries={countryOptions}
         />
       )}
 
@@ -569,6 +657,8 @@ function ExperiencePage() {
           onZoomOut={() => earthRef.current?.zoomOut()}
           onResetNorth={() => earthRef.current?.resetNorth()}
           onResetView={handleResetView}
+          onSpin={mode === 'explore' ? () => void handleSpin() : undefined}
+          spinning={spinning}
         />
       )}
 

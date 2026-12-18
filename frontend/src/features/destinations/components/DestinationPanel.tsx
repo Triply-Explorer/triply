@@ -11,13 +11,16 @@ import {
   LocateIcon,
   MapIcon,
   MuseumIcon,
+  StampIcon,
 } from '../../../components/icons.tsx'
 import type { ApiError } from '../../../lib/api/client.ts'
 import { describeApiError } from '../../../lib/api/errorMessages.ts'
 import type { ApiData } from '../../../lib/api/useApiData.ts'
 import { PhotoCredit } from '../../dashboard/DestinationPhoto.tsx'
 import { useFavorites } from '../../favorites/favoritesContext.ts'
+import { usePassport } from '../../passport/passportContext.ts'
 import { AddToTrip } from '../../trips/AddToTrip.tsx'
+import { PlanTripForm } from '../../trips/PlanTripForm.tsx'
 import GoogleMapsLinks from '../../streetmap/components/GoogleMapsLinks.tsx'
 import { formatDistance, hasCoordinates, type LatLon, straightLineMeters } from '../distance.ts'
 import {
@@ -28,6 +31,7 @@ import {
   useGuide,
 } from '../media.ts'
 import type { Destination, DestinationDetail } from '../types.ts'
+import { LocalFoods } from './LocalFoods.tsx'
 
 export type PanelTab = 'overview' | 'places'
 
@@ -153,6 +157,10 @@ function DestinationPanel({
   const selectedPlace = placeList.find((item) => item.id === placeId) ?? null
   const saved = favorites.isSaved(destinationId)
   const saving = favorites.pending.has(destinationId)
+  const passport = usePassport()
+  const countryCode = place?.countryCode ?? null
+  const stamped = countryCode !== null && passport.isStamped(countryCode)
+  const stamping = countryCode !== null && passport.pending.has(countryCode)
   // Distances: from the user (when shared) or from the destination's own coordinates, the
   // same point the backend searches places around (Geoapify proximity = city coordinates).
   const origin: LatLon | null =
@@ -218,6 +226,17 @@ function DestinationPanel({
     const next: Tab = tab === 'overview' ? 'places' : 'overview'
     onViewChange({ ...view, tab: next })
     tabRefs.current[next]?.focus()
+  }
+
+  async function handleStamp() {
+    if (countryCode === null || country === '') return
+    setSaveMessage(null)
+    try {
+      if (stamped) await passport.remove(countryCode)
+      else await passport.stamp(countryCode, country)
+    } catch {
+      setSaveMessage('The passport could not be updated. Please try again.')
+    }
   }
 
   async function handleSave() {
@@ -299,6 +318,8 @@ function DestinationPanel({
         )}
 
         {guide.data !== null && <Credits items={guide.data.attribution} />}
+
+        <LocalFoods destinationId={destinationId} cityName={name} />
       </div>
     )
   }
@@ -508,6 +529,22 @@ function DestinationPanel({
             {name}
             {country !== '' && <span>, {country}</span>}
           </h2>
+          {countryCode !== null && country !== '' && (
+            <button
+              type="button"
+              onClick={() => void handleStamp()}
+              disabled={stamping}
+              aria-pressed={stamped}
+              className={`-mt-2 flex h-9 items-center gap-2 self-start rounded-full px-3.5 text-sm font-bold ring-1 transition-colors ${
+                stamped
+                  ? 'bg-[#fff4d6] text-[#8a5a00] ring-[#ffc53d]'
+                  : 'bg-white text-navy ring-ink/15 hover:ring-[#ffb703]'
+              }`}
+            >
+              <StampIcon className="size-4" strokeWidth="2.2" />
+              {stamped ? `${country} is in your passport` : `Been to ${country}? Stamp my passport`}
+            </button>
+          )}
           {saveMessage !== null && (
             <p role="alert" className="-mt-2 text-sm text-rose-900">
               {saveMessage}
@@ -592,6 +629,7 @@ function DestinationPanel({
               className="enter-fade flex scroll-mb-4 flex-col gap-2 rounded-2xl bg-brand-soft p-4 text-sm"
             >
               <AddToTrip destination={{ id: destinationId, name }} />
+              <PlanTripForm destinationId={destinationId} name={name} compact />
             </div>
           )}
         </div>

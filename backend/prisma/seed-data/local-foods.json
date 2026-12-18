@@ -1,0 +1,1244 @@
+{
+  "generatedBy": "Curated by the Triply team (descriptions written by the team; sourceUrl = English Wikipedia lookup of the dish).",
+  "records": [
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Baklava",
+      "description": "Thin layers of filo pastry filled with chopped pistachios or walnuts and soaked in syrup.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Baklava&go=Go"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Lahmacun",
+      "description": "A thin, crisp flatbread topped with spiced minced meat, eaten rolled up with herbs and lemon.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Lahmacun&go=Go"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Menemen",
+      "description": "Eggs scrambled slowly with tomatoes, green peppers and olive oil, a classic breakfast dish.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Menemen+%28food%29&go=Go"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Mantı",
+      "description": "Tiny meat dumplings served with garlic yoghurt and a butter sauce with red pepper.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Manti+%28food%29&go=Go"
+    },
+    {
+      "countryCode": "TR",
+      "city": "izmir",
+      "name": "Boyoz",
+      "description": "A flaky, oily pastry brought to Izmir by Sephardic Jews, eaten at breakfast with a boiled egg.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Boyoz&go=Go"
+    },
+    {
+      "countryCode": "TR",
+      "city": "izmir",
+      "name": "Kumru",
+      "description": "Izmir's sandwich of sesame bread filled with sucuk, cheese and tomato, pressed until hot.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Kumru+%28sandwich%29&go=Go"
+    },
+    {
+      "countryCode": "TR",
+      "city": "istanbul",
+      "name": "Balık ekmek",
+      "description": "Grilled mackerel in bread with onion and salad, sold from boats and stalls by the Golden Horn.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Bal%C4%B1k+ekmek&go=Go"
+    },
+    {
+      "countryCode": "TR",
+      "city": "istanbul",
+      "name": "Simit",
+      "description": "A ring of bread crusted with sesame seeds, sold on street corners all over the city.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Simit&go=Go"
+    },
+    {
+      "countryCode": "TR",
+      "city": "gaziantep",
+      "name": "Gaziantep baklavası",
+      "description": "Pistachio baklava from Gaziantep, the first Turkish food with a European protected geographical indication.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Antep+baklavas%C4%B1&go=Go"
+    },
+    {
+      "countryCode": "TR",
+      "city": "adana",
+      "name": "Adana kebabı",
+      "description": "A long, hand-minced lamb kebab seasoned with red pepper and grilled on a wide skewer.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Adana+kebab%C4%B1&go=Go"
+    },
+    {
+      "countryCode": "JP",
+      "city": null,
+      "name": "Sushi",
+      "description": "Vinegared rice with raw fish, seafood or vegetables, shaped by hand or rolled in seaweed.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Sushi&go=Go"
+    },
+    {
+      "countryCode": "JP",
+      "city": null,
+      "name": "Ramen",
+      "description": "Wheat noodles in a rich broth, topped with pork, egg, seaweed and spring onions.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Ramen&go=Go"
+    },
+    {
+      "countryCode": "JP",
+      "city": null,
+      "name": "Tempura",
+      "description": "Seafood and vegetables in a very light batter, fried until crisp.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Tempura&go=Go"
+    },
+    {
+      "countryCode": "JP",
+      "city": "kyoto",
+      "name": "Yudōfu",
+      "description": "Tofu simmered gently in a kelp broth, a speciality of the temple restaurants of Kyoto.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Yudofu&go=Go"
+    },
+    {
+      "countryCode": "JP",
+      "city": "kyoto",
+      "name": "Yatsuhashi",
+      "description": "Kyoto's best-known sweet: thin cinnamon-flavoured rice dough, baked crisp or folded soft around bean paste.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Yatsuhashi&go=Go"
+    },
+    {
+      "countryCode": "JP",
+      "city": "osaka",
+      "name": "Takoyaki",
+      "description": "Round batter balls filled with octopus, cooked in a special pan and topped with sauce and bonito flakes.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Takoyaki&go=Go"
+    },
+    {
+      "countryCode": "JP",
+      "city": "osaka",
+      "name": "Okonomiyaki",
+      "description": "A savoury pancake of batter and cabbage with pork or seafood, cooked on a hot plate.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Okonomiyaki&go=Go"
+    },
+    {
+      "countryCode": "JP",
+      "city": "hiroshima",
+      "name": "Hiroshima-style okonomiyaki",
+      "description": "Okonomiyaki built in layers with noodles and a lot of cabbage, unlike the mixed Osaka style.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Okonomiyaki&go=Go"
+    },
+    {
+      "countryCode": "JP",
+      "city": "tokyo",
+      "name": "Monjayaki",
+      "description": "A runny pan-fried batter with chopped fillings, eaten straight from the griddle with small spatulas.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Monjayaki&go=Go"
+    },
+    {
+      "countryCode": "EG",
+      "city": null,
+      "name": "Koshari",
+      "description": "Rice, lentils and macaroni topped with tomato sauce, chickpeas and crispy fried onions.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Koshary&go=Go"
+    },
+    {
+      "countryCode": "EG",
+      "city": null,
+      "name": "Ful medames",
+      "description": "Fava beans stewed slowly and dressed with oil, cumin, garlic and lemon, a daily breakfast.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Ful+medames&go=Go"
+    },
+    {
+      "countryCode": "EG",
+      "city": null,
+      "name": "Molokhia",
+      "description": "A green soup of jute leaves cooked with garlic and coriander, served with rice or bread.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Molokhia&go=Go"
+    },
+    {
+      "countryCode": "GB",
+      "city": null,
+      "name": "Fish and chips",
+      "description": "Battered white fish fried with thick chips, usually with salt, vinegar and mushy peas.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Fish+and+chips&go=Go"
+    },
+    {
+      "countryCode": "GB",
+      "city": null,
+      "name": "Full breakfast",
+      "description": "Eggs, bacon, sausages, beans, tomatoes, mushrooms and toast on one plate.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Full+breakfast&go=Go"
+    },
+    {
+      "countryCode": "GB",
+      "city": null,
+      "name": "Sunday roast",
+      "description": "Roast meat with roast potatoes, vegetables, gravy and Yorkshire pudding.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Sunday+roast&go=Go"
+    },
+    {
+      "countryCode": "GB",
+      "city": "london",
+      "name": "Pie and mash",
+      "description": "A minced beef pie with mashed potatoes and parsley liquor, a working-class London tradition.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Pie+and+mash&go=Go"
+    },
+    {
+      "countryCode": "GB",
+      "city": "london",
+      "name": "Jellied eels",
+      "description": "Chopped eels boiled and set in their own jelly, sold in London's East End since the 18th century.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Jellied+eels&go=Go"
+    },
+    {
+      "countryCode": "US",
+      "city": null,
+      "name": "Hamburger",
+      "description": "A ground beef patty in a bun with cheese, lettuce, tomato and sauces.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Hamburger&go=Go"
+    },
+    {
+      "countryCode": "US",
+      "city": null,
+      "name": "Barbecue",
+      "description": "Meat smoked slowly over wood, with styles that differ from Texas to the Carolinas.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Barbecue+in+the+United+States&go=Go"
+    },
+    {
+      "countryCode": "US",
+      "city": null,
+      "name": "Apple pie",
+      "description": "A double-crust pie filled with spiced apples, often served with ice cream.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Apple+pie&go=Go"
+    },
+    {
+      "countryCode": "US",
+      "city": "new-york",
+      "name": "New York–style pizza",
+      "description": "Large, thin slices with a crisp edge, folded in half and eaten on the go.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=New+York-style+pizza&go=Go"
+    },
+    {
+      "countryCode": "US",
+      "city": "new-york",
+      "name": "Bagel",
+      "description": "A boiled-then-baked bread ring, eaten with cream cheese and smoked salmon.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Bagel&go=Go"
+    },
+    {
+      "countryCode": "US",
+      "city": "chicago",
+      "name": "Deep-dish pizza",
+      "description": "A tall, pie-like pizza with cheese under a thick layer of tomato sauce.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Chicago-style+pizza&go=Go"
+    },
+    {
+      "countryCode": "US",
+      "city": "philadelphia",
+      "name": "Cheesesteak",
+      "description": "Thinly sliced beef and melted cheese in a long roll.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Cheesesteak&go=Go"
+    },
+    {
+      "countryCode": "US",
+      "city": "new-orleans",
+      "name": "Gumbo",
+      "description": "A thick Louisiana stew of meat or seafood, okra and a dark roux, served over rice.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Gumbo&go=Go"
+    },
+    {
+      "countryCode": "US",
+      "city": "new-orleans",
+      "name": "Beignet",
+      "description": "Square doughnuts covered in powdered sugar, served with café au lait.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Beignet&go=Go"
+    },
+    {
+      "countryCode": "BR",
+      "city": null,
+      "name": "Feijoada",
+      "description": "A slow-cooked stew of black beans with pork and beef, served with rice, farofa and orange.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Feijoada&go=Go"
+    },
+    {
+      "countryCode": "BR",
+      "city": null,
+      "name": "Pão de queijo",
+      "description": "Small chewy cheese breads made with cassava flour.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=P%C3%A3o+de+queijo&go=Go"
+    },
+    {
+      "countryCode": "BR",
+      "city": null,
+      "name": "Brigadeiro",
+      "description": "Chocolate truffles made of condensed milk, cocoa and butter, rolled in sprinkles.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Brigadeiro&go=Go"
+    },
+    {
+      "countryCode": "BR",
+      "city": "salvador",
+      "name": "Acarajé",
+      "description": "Fritters of black-eyed peas fried in palm oil and filled with shrimp and spicy paste, a Bahian street food.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Acaraj%C3%A9&go=Go"
+    },
+    {
+      "countryCode": "BR",
+      "city": "rio-de-janeiro",
+      "name": "Biscoito Globo",
+      "description": "Light, airy cassava rings sold on Rio's beaches by roaming vendors.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Biscoito+Globo&go=Go"
+    },
+    {
+      "countryCode": "AU",
+      "city": null,
+      "name": "Meat pie",
+      "description": "A hand-sized pie of minced meat and gravy, a staple at football matches.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Australian+meat+pie&go=Go"
+    },
+    {
+      "countryCode": "AU",
+      "city": null,
+      "name": "Lamington",
+      "description": "Squares of sponge cake dipped in chocolate and rolled in desiccated coconut.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Lamington&go=Go"
+    },
+    {
+      "countryCode": "AU",
+      "city": null,
+      "name": "Vegemite toast",
+      "description": "Toast spread thinly with Vegemite, a salty yeast extract.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Vegemite&go=Go"
+    },
+    {
+      "countryCode": "ZA",
+      "city": null,
+      "name": "Bobotie",
+      "description": "Spiced minced meat baked with an egg topping, a dish of Cape Malay origin.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Bobotie&go=Go"
+    },
+    {
+      "countryCode": "ZA",
+      "city": null,
+      "name": "Biltong",
+      "description": "Dried, cured strips of meat seasoned with coriander and vinegar.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Biltong&go=Go"
+    },
+    {
+      "countryCode": "ZA",
+      "city": null,
+      "name": "Braai",
+      "description": "Meat cooked over a wood or charcoal fire, a social tradition more than a single dish.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Braai&go=Go"
+    },
+    {
+      "countryCode": "ZA",
+      "city": "durban",
+      "name": "Bunny chow",
+      "description": "A hollowed-out loaf of white bread filled with curry, created in Durban.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Bunny+chow&go=Go"
+    },
+    {
+      "countryCode": "ZA",
+      "city": "cape-town",
+      "name": "Gatsby",
+      "description": "A long roll stuffed with chips, meat and sauces, cut into pieces and shared.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Gatsby+%28sandwich%29&go=Go"
+    },
+    {
+      "countryCode": "IT",
+      "city": null,
+      "name": "Lasagne",
+      "description": "Layers of pasta, meat sauce and béchamel baked in the oven.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Lasagne&go=Go"
+    },
+    {
+      "countryCode": "IT",
+      "city": null,
+      "name": "Risotto",
+      "description": "Rice cooked slowly in broth until creamy, finished with butter and cheese.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Risotto&go=Go"
+    },
+    {
+      "countryCode": "IT",
+      "city": null,
+      "name": "Tiramisu",
+      "description": "Coffee-soaked biscuits layered with mascarpone cream and cocoa.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Tiramisu&go=Go"
+    },
+    {
+      "countryCode": "IT",
+      "city": null,
+      "name": "Gelato",
+      "description": "Italian ice cream, denser and less airy than most ice creams.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Gelato&go=Go"
+    },
+    {
+      "countryCode": "IT",
+      "city": "rome",
+      "name": "Carbonara",
+      "description": "Pasta with egg, pecorino cheese, guanciale and black pepper.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Carbonara&go=Go"
+    },
+    {
+      "countryCode": "IT",
+      "city": "rome",
+      "name": "Cacio e pepe",
+      "description": "Pasta tossed with pecorino romano and black pepper into a creamy sauce.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Cacio+e+pepe&go=Go"
+    },
+    {
+      "countryCode": "IT",
+      "city": "naples",
+      "name": "Neapolitan pizza",
+      "description": "A soft, thin pizza with a puffy crust, baked for about a minute in a wood oven.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Neapolitan+pizza&go=Go"
+    },
+    {
+      "countryCode": "IT",
+      "city": "bologna",
+      "name": "Tagliatelle al ragù",
+      "description": "Egg pasta ribbons with a slow-cooked meat sauce, the original 'bolognese'.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Rag%C3%B9+alla+bolognese&go=Go"
+    },
+    {
+      "countryCode": "IT",
+      "city": "milan",
+      "name": "Risotto alla milanese",
+      "description": "Saffron risotto, golden yellow, often served with ossobuco.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Risotto+alla+milanese&go=Go"
+    },
+    {
+      "countryCode": "FR",
+      "city": null,
+      "name": "Croissant",
+      "description": "A buttery, flaky crescent pastry, eaten at breakfast.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Croissant&go=Go"
+    },
+    {
+      "countryCode": "FR",
+      "city": null,
+      "name": "Coq au vin",
+      "description": "Chicken braised in red wine with mushrooms, onions and bacon.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Coq+au+vin&go=Go"
+    },
+    {
+      "countryCode": "FR",
+      "city": null,
+      "name": "Crêpe",
+      "description": "A very thin pancake served sweet or as a savoury galette.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Cr%C3%AApe&go=Go"
+    },
+    {
+      "countryCode": "FR",
+      "city": "paris",
+      "name": "Paris–Brest",
+      "description": "A ring of choux pastry filled with praline cream, made for a bicycle race in 1910.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Paris%E2%80%93Brest&go=Go"
+    },
+    {
+      "countryCode": "FR",
+      "city": "marseille",
+      "name": "Bouillabaisse",
+      "description": "A fish stew from the port of Marseille, served with rouille and bread.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Bouillabaisse&go=Go"
+    },
+    {
+      "countryCode": "FR",
+      "city": "lyon",
+      "name": "Quenelle",
+      "description": "Light dumplings of pike or meat in a creamy sauce, a classic of Lyon's bouchons.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Quenelle&go=Go"
+    },
+    {
+      "countryCode": "FR",
+      "city": "nice",
+      "name": "Socca",
+      "description": "A thin, crispy chickpea pancake baked in a very hot oven.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Socca&go=Go"
+    },
+    {
+      "countryCode": "ES",
+      "city": null,
+      "name": "Paella",
+      "description": "Rice cooked in a wide pan with saffron, from the Valencia region, with rabbit and chicken or seafood.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Paella&go=Go"
+    },
+    {
+      "countryCode": "ES",
+      "city": null,
+      "name": "Tortilla española",
+      "description": "A thick omelette of eggs, potatoes and often onion.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Spanish+omelette&go=Go"
+    },
+    {
+      "countryCode": "ES",
+      "city": null,
+      "name": "Gazpacho",
+      "description": "A cold soup of blended tomatoes, peppers, cucumber, garlic and olive oil from Andalusia.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Gazpacho&go=Go"
+    },
+    {
+      "countryCode": "ES",
+      "city": null,
+      "name": "Churros",
+      "description": "Fried dough sticks dipped in thick hot chocolate.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Churro&go=Go"
+    },
+    {
+      "countryCode": "ES",
+      "city": "madrid",
+      "name": "Cocido madrileño",
+      "description": "A stew of chickpeas, meats and vegetables served in courses.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Cocido+madrile%C3%B1o&go=Go"
+    },
+    {
+      "countryCode": "ES",
+      "city": "barcelona",
+      "name": "Pa amb tomàquet",
+      "description": "Bread rubbed with ripe tomato, olive oil and salt, a Catalan staple.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Pa+amb+tom%C3%A0quet&go=Go"
+    },
+    {
+      "countryCode": "DE",
+      "city": null,
+      "name": "Bratwurst",
+      "description": "Grilled or pan-fried pork sausage, often served with mustard and bread.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Bratwurst&go=Go"
+    },
+    {
+      "countryCode": "DE",
+      "city": null,
+      "name": "Pretzel",
+      "description": "A knotted bread with a dark, glossy crust and coarse salt.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Pretzel&go=Go"
+    },
+    {
+      "countryCode": "DE",
+      "city": null,
+      "name": "Sauerbraten",
+      "description": "A pot roast marinated for days in vinegar and spices.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Sauerbraten&go=Go"
+    },
+    {
+      "countryCode": "DE",
+      "city": "berlin",
+      "name": "Currywurst",
+      "description": "Sliced sausage with curry ketchup, invented in Berlin after the Second World War.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Currywurst&go=Go"
+    },
+    {
+      "countryCode": "DE",
+      "city": "munich",
+      "name": "Weißwurst",
+      "description": "A white veal sausage eaten before noon with sweet mustard and a pretzel.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Weisswurst&go=Go"
+    },
+    {
+      "countryCode": "DE",
+      "city": "hamburg",
+      "name": "Fischbrötchen",
+      "description": "A bread roll with pickled herring or other fish, sold near the harbour.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Fischbr%C3%B6tchen&go=Go"
+    },
+    {
+      "countryCode": "MX",
+      "city": null,
+      "name": "Tacos",
+      "description": "Corn tortillas filled with meat, salsa, onion and coriander.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Taco&go=Go"
+    },
+    {
+      "countryCode": "MX",
+      "city": null,
+      "name": "Tamales",
+      "description": "Corn dough steamed in a leaf wrapper with a savoury or sweet filling.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Tamale&go=Go"
+    },
+    {
+      "countryCode": "MX",
+      "city": null,
+      "name": "Chiles en nogada",
+      "description": "Stuffed poblano peppers in walnut sauce with pomegranate, in the colours of the flag.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Chiles+en+nogada&go=Go"
+    },
+    {
+      "countryCode": "MX",
+      "city": "puebla",
+      "name": "Mole poblano",
+      "description": "A dark sauce of chilli peppers, spices and chocolate served over turkey or chicken.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Mole+poblano&go=Go"
+    },
+    {
+      "countryCode": "MX",
+      "city": "mexico-city",
+      "name": "Tacos al pastor",
+      "description": "Spit-roasted pork with pineapple, influenced by Lebanese shawarma.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Al+pastor&go=Go"
+    },
+    {
+      "countryCode": "IN",
+      "city": null,
+      "name": "Biryani",
+      "description": "Fragrant rice layered with spiced meat or vegetables and cooked together.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Biryani&go=Go"
+    },
+    {
+      "countryCode": "IN",
+      "city": null,
+      "name": "Masala dosa",
+      "description": "A thin fermented rice crêpe filled with spiced potatoes, from South India.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Masala+dosa&go=Go"
+    },
+    {
+      "countryCode": "IN",
+      "city": null,
+      "name": "Butter chicken",
+      "description": "Chicken in a mild, creamy tomato sauce, created in Delhi.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Butter+chicken&go=Go"
+    },
+    {
+      "countryCode": "IN",
+      "city": "hyderabad",
+      "name": "Hyderabadi biryani",
+      "description": "Biryani cooked the 'kacchi' way, with raw marinated meat and rice steamed together.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Hyderabadi+biryani&go=Go"
+    },
+    {
+      "countryCode": "IN",
+      "city": "mumbai",
+      "name": "Vada pav",
+      "description": "A spiced potato fritter in a soft bun with chutneys, Mumbai's favourite snack.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Vada+pav&go=Go"
+    },
+    {
+      "countryCode": "IN",
+      "city": "delhi",
+      "name": "Chole bhature",
+      "description": "Spicy chickpeas with large fried breads.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Chole+bhature&go=Go"
+    },
+    {
+      "countryCode": "IN",
+      "city": "kolkata",
+      "name": "Rasgulla",
+      "description": "Soft cheese balls cooked in light sugar syrup.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Rasgulla&go=Go"
+    },
+    {
+      "countryCode": "IN",
+      "city": "chennai",
+      "name": "Idli",
+      "description": "Steamed cakes of fermented rice and lentil batter, served with sambar and chutney.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Idli&go=Go"
+    },
+    {
+      "countryCode": "CN",
+      "city": null,
+      "name": "Jiaozi",
+      "description": "Dumplings filled with meat and vegetables, eaten especially at the Lunar New Year.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Jiaozi&go=Go"
+    },
+    {
+      "countryCode": "CN",
+      "city": null,
+      "name": "Hot pot",
+      "description": "A simmering pot of broth at the table in which raw ingredients are cooked.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Hot+pot&go=Go"
+    },
+    {
+      "countryCode": "CN",
+      "city": null,
+      "name": "Kung Pao chicken",
+      "description": "Diced chicken stir-fried with peanuts, vegetables and chilli peppers.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Kung+Pao+chicken&go=Go"
+    },
+    {
+      "countryCode": "CN",
+      "city": "beijing",
+      "name": "Peking duck",
+      "description": "Roast duck with thin, crisp skin, served with pancakes, spring onion and sweet bean sauce.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Peking+duck&go=Go"
+    },
+    {
+      "countryCode": "CN",
+      "city": "shanghai",
+      "name": "Xiaolongbao",
+      "description": "Soup dumplings: thin wrappers around pork and hot broth.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Xiaolongbao&go=Go"
+    },
+    {
+      "countryCode": "CN",
+      "city": "chengdu",
+      "name": "Mapo tofu",
+      "description": "Soft tofu in a spicy, numbing sauce of chilli bean paste and Sichuan pepper.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Mapo+tofu&go=Go"
+    },
+    {
+      "countryCode": "CN",
+      "city": "xian",
+      "name": "Roujiamo",
+      "description": "Chopped stewed meat in a flatbread, often called the Chinese hamburger.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Roujiamo&go=Go"
+    },
+    {
+      "countryCode": "CN",
+      "city": "guangzhou",
+      "name": "Dim sum",
+      "description": "Small dishes and dumplings served with tea in the morning.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Dim+sum&go=Go"
+    },
+    {
+      "countryCode": "HK",
+      "city": "hong-kong",
+      "name": "Egg tart",
+      "description": "A flaky or shortcrust tart filled with smooth egg custard.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Egg+tart&go=Go"
+    },
+    {
+      "countryCode": "KR",
+      "city": null,
+      "name": "Kimchi",
+      "description": "Fermented vegetables, most often napa cabbage with chilli, garlic and ginger.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Kimchi&go=Go"
+    },
+    {
+      "countryCode": "KR",
+      "city": null,
+      "name": "Bibimbap",
+      "description": "Rice topped with vegetables, meat, a fried egg and chilli paste, mixed before eating.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Bibimbap&go=Go"
+    },
+    {
+      "countryCode": "KR",
+      "city": null,
+      "name": "Bulgogi",
+      "description": "Thin slices of marinated beef grilled or pan-fried.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Bulgogi&go=Go"
+    },
+    {
+      "countryCode": "TH",
+      "city": null,
+      "name": "Pad thai",
+      "description": "Stir-fried rice noodles with egg, tofu or shrimp, peanuts and tamarind.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Pad+thai&go=Go"
+    },
+    {
+      "countryCode": "TH",
+      "city": null,
+      "name": "Tom yum",
+      "description": "A hot and sour soup with lemongrass, lime leaves, galangal and shrimp.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Tom+yum&go=Go"
+    },
+    {
+      "countryCode": "TH",
+      "city": null,
+      "name": "Mango sticky rice",
+      "description": "Sweet glutinous rice with coconut milk and ripe mango.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Mango+sticky+rice&go=Go"
+    },
+    {
+      "countryCode": "VN",
+      "city": null,
+      "name": "Phở",
+      "description": "A noodle soup with clear beef or chicken broth and fresh herbs.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Pho&go=Go"
+    },
+    {
+      "countryCode": "VN",
+      "city": null,
+      "name": "Bánh mì",
+      "description": "A crisp baguette filled with meat, pickled vegetables, chilli and coriander.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=B%C3%A1nh+m%C3%AC&go=Go"
+    },
+    {
+      "countryCode": "VN",
+      "city": null,
+      "name": "Gỏi cuốn",
+      "description": "Fresh spring rolls of rice paper with shrimp, pork, herbs and noodles.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=G%E1%BB%8Fi+cu%E1%BB%91n&go=Go"
+    },
+    {
+      "countryCode": "VN",
+      "city": "hanoi",
+      "name": "Bún chả",
+      "description": "Grilled pork with rice noodles, herbs and a dipping sauce, a Hanoi lunch favourite.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=B%C3%BAn+ch%E1%BA%A3&go=Go"
+    },
+    {
+      "countryCode": "ID",
+      "city": null,
+      "name": "Nasi goreng",
+      "description": "Fried rice with sweet soy sauce, often topped with a fried egg.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Nasi+goreng&go=Go"
+    },
+    {
+      "countryCode": "ID",
+      "city": null,
+      "name": "Rendang",
+      "description": "Beef slow-cooked in coconut milk and spices until almost dry.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Rendang&go=Go"
+    },
+    {
+      "countryCode": "ID",
+      "city": null,
+      "name": "Satay",
+      "description": "Skewers of grilled meat served with peanut sauce.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Satay&go=Go"
+    },
+    {
+      "countryCode": "MY",
+      "city": null,
+      "name": "Nasi lemak",
+      "description": "Rice cooked in coconut milk with sambal, anchovies, peanuts and egg.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Nasi+lemak&go=Go"
+    },
+    {
+      "countryCode": "MY",
+      "city": null,
+      "name": "Roti canai",
+      "description": "A flaky flatbread served with curry.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Roti+canai&go=Go"
+    },
+    {
+      "countryCode": "MY",
+      "city": "george-town",
+      "name": "Char kway teow",
+      "description": "Flat rice noodles stir-fried over high heat with prawns, egg and bean sprouts.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Char+kway+teow&go=Go"
+    },
+    {
+      "countryCode": "SG",
+      "city": null,
+      "name": "Hainanese chicken rice",
+      "description": "Poached chicken with rice cooked in chicken stock and chilli sauce.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Hainanese+chicken+rice&go=Go"
+    },
+    {
+      "countryCode": "SG",
+      "city": null,
+      "name": "Chilli crab",
+      "description": "Crab stir-fried in a sweet, sour and spicy tomato and chilli sauce.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Chilli+crab&go=Go"
+    },
+    {
+      "countryCode": "PH",
+      "city": null,
+      "name": "Adobo",
+      "description": "Meat braised in vinegar, soy sauce, garlic and bay leaves.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Philippine+adobo&go=Go"
+    },
+    {
+      "countryCode": "PH",
+      "city": null,
+      "name": "Sinigang",
+      "description": "A sour soup flavoured with tamarind, with pork or fish and vegetables.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Sinigang&go=Go"
+    },
+    {
+      "countryCode": "PH",
+      "city": null,
+      "name": "Lechon",
+      "description": "A whole pig roasted over charcoal until the skin is crisp.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Lechon&go=Go"
+    },
+    {
+      "countryCode": "GR",
+      "city": null,
+      "name": "Moussaka",
+      "description": "Layers of aubergine, spiced minced meat and béchamel, baked.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Moussaka&go=Go"
+    },
+    {
+      "countryCode": "GR",
+      "city": null,
+      "name": "Souvlaki",
+      "description": "Small pieces of grilled meat on a skewer, often wrapped in pita.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Souvlaki&go=Go"
+    },
+    {
+      "countryCode": "GR",
+      "city": null,
+      "name": "Spanakopita",
+      "description": "A filo pie filled with spinach and feta cheese.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Spanakopita&go=Go"
+    },
+    {
+      "countryCode": "PT",
+      "city": null,
+      "name": "Bacalhau",
+      "description": "Dried salted cod, cooked in countless ways.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Bacalhau&go=Go"
+    },
+    {
+      "countryCode": "PT",
+      "city": "lisbon",
+      "name": "Pastel de nata",
+      "description": "A custard tart with a flaky crust, first made by monks in Belém.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Pastel+de+nata&go=Go"
+    },
+    {
+      "countryCode": "PT",
+      "city": "porto",
+      "name": "Francesinha",
+      "description": "A sandwich of meats covered in melted cheese and a hot tomato and beer sauce.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Francesinha&go=Go"
+    },
+    {
+      "countryCode": "LB",
+      "city": null,
+      "name": "Tabbouleh",
+      "description": "A salad of parsley, tomato, mint, bulgur, lemon juice and olive oil.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Tabbouleh&go=Go"
+    },
+    {
+      "countryCode": "LB",
+      "city": null,
+      "name": "Kibbeh",
+      "description": "Bulgur and minced meat shaped into balls and fried, or baked in a tray.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Kibbeh&go=Go"
+    },
+    {
+      "countryCode": "IR",
+      "city": null,
+      "name": "Ghormeh sabzi",
+      "description": "A herb stew with kidney beans, dried limes and lamb.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Ghormeh+sabzi&go=Go"
+    },
+    {
+      "countryCode": "IR",
+      "city": null,
+      "name": "Chelow kabab",
+      "description": "Grilled kebab with saffron rice, butter and grilled tomato.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Chelow+kabab&go=Go"
+    },
+    {
+      "countryCode": "IR",
+      "city": null,
+      "name": "Tahdig",
+      "description": "The crispy golden layer of rice from the bottom of the pot.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Tahdig&go=Go"
+    },
+    {
+      "countryCode": "MA",
+      "city": null,
+      "name": "Tagine",
+      "description": "A slow-cooked stew named after the conical clay pot it is made in.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Tajine&go=Go"
+    },
+    {
+      "countryCode": "MA",
+      "city": null,
+      "name": "Couscous",
+      "description": "Steamed semolina grains served with vegetables and meat.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Couscous&go=Go"
+    },
+    {
+      "countryCode": "MA",
+      "city": "marrakesh",
+      "name": "Tanjia",
+      "description": "Beef or lamb cooked for hours in a clay jar in the ashes of a hammam fire.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Tanjia&go=Go"
+    },
+    {
+      "countryCode": "NL",
+      "city": null,
+      "name": "Stroopwafel",
+      "description": "Two thin waffles with a caramel syrup filling.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Stroopwafel&go=Go"
+    },
+    {
+      "countryCode": "NL",
+      "city": null,
+      "name": "Bitterballen",
+      "description": "Crispy fried balls of meat ragout, served with mustard.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Bitterballen&go=Go"
+    },
+    {
+      "countryCode": "NL",
+      "city": null,
+      "name": "Hollandse nieuwe",
+      "description": "Lightly salted young herring, eaten raw with onions.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Soused+herring&go=Go"
+    },
+    {
+      "countryCode": "BE",
+      "city": null,
+      "name": "Moules-frites",
+      "description": "Mussels steamed in white wine or beer, served with fries.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Moules-frites&go=Go"
+    },
+    {
+      "countryCode": "BE",
+      "city": null,
+      "name": "Belgian waffle",
+      "description": "A thick waffle with deep pockets, served with sugar or toppings.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Belgian+waffle&go=Go"
+    },
+    {
+      "countryCode": "BE",
+      "city": "brussels",
+      "name": "Speculoos",
+      "description": "A spiced shortcrust biscuit, traditionally baked for St Nicholas' Day.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Speculaas&go=Go"
+    },
+    {
+      "countryCode": "AT",
+      "city": null,
+      "name": "Apfelstrudel",
+      "description": "Thin pastry rolled around spiced apples and raisins.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Apple+strudel&go=Go"
+    },
+    {
+      "countryCode": "AT",
+      "city": "vienna",
+      "name": "Wiener Schnitzel",
+      "description": "A thin veal cutlet in breadcrumbs, fried golden.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Wiener+schnitzel&go=Go"
+    },
+    {
+      "countryCode": "AT",
+      "city": "vienna",
+      "name": "Sachertorte",
+      "description": "A dense chocolate cake with apricot jam and dark chocolate icing, created in Vienna.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Sachertorte&go=Go"
+    },
+    {
+      "countryCode": "HU",
+      "city": null,
+      "name": "Goulash",
+      "description": "A soup or stew of beef with paprika, onions and potatoes.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Goulash&go=Go"
+    },
+    {
+      "countryCode": "HU",
+      "city": null,
+      "name": "Lángos",
+      "description": "Deep-fried flatbread with garlic, sour cream and grated cheese.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=L%C3%A1ngos&go=Go"
+    },
+    {
+      "countryCode": "HU",
+      "city": "budapest",
+      "name": "Kürtőskalács",
+      "description": "Chimney cake: sweet dough wound on a spit, baked and rolled in sugar.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=K%C3%BCrt%C5%91skal%C3%A1cs&go=Go"
+    },
+    {
+      "countryCode": "CZ",
+      "city": null,
+      "name": "Svíčková",
+      "description": "Marinated beef in a creamy vegetable sauce with bread dumplings and cranberries.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Sv%C3%AD%C4%8Dkov%C3%A1&go=Go"
+    },
+    {
+      "countryCode": "CZ",
+      "city": null,
+      "name": "Vepřo knedlo zelo",
+      "description": "Roast pork with dumplings and sauerkraut.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Vep%C5%99o+knedlo+zelo&go=Go"
+    },
+    {
+      "countryCode": "PL",
+      "city": null,
+      "name": "Pierogi",
+      "description": "Filled dumplings with potato and cheese, meat, cabbage or fruit.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Pierogi&go=Go"
+    },
+    {
+      "countryCode": "PL",
+      "city": null,
+      "name": "Bigos",
+      "description": "A hunter's stew of sauerkraut, fresh cabbage and different meats.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Bigos&go=Go"
+    },
+    {
+      "countryCode": "PL",
+      "city": "krakow",
+      "name": "Obwarzanek krakowski",
+      "description": "A braided bread ring from Kraków, sold from street carts.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Obwarzanek+krakowski&go=Go"
+    },
+    {
+      "countryCode": "UA",
+      "city": null,
+      "name": "Borscht",
+      "description": "A sour soup of beetroot, cabbage and vegetables, served with sour cream.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Borscht&go=Go"
+    },
+    {
+      "countryCode": "UA",
+      "city": null,
+      "name": "Varenyky",
+      "description": "Dumplings filled with potato, cheese, cabbage or cherries.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Varenyky&go=Go"
+    },
+    {
+      "countryCode": "RU",
+      "city": null,
+      "name": "Pelmeni",
+      "description": "Small meat dumplings, boiled and served with sour cream.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Pelmeni&go=Go"
+    },
+    {
+      "countryCode": "RU",
+      "city": null,
+      "name": "Blini",
+      "description": "Thin pancakes served with butter, sour cream or caviar.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Blini&go=Go"
+    },
+    {
+      "countryCode": "SE",
+      "city": null,
+      "name": "Köttbullar",
+      "description": "Swedish meatballs with cream sauce, lingonberries and potatoes.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Swedish+meatballs&go=Go"
+    },
+    {
+      "countryCode": "SE",
+      "city": null,
+      "name": "Kanelbulle",
+      "description": "A cinnamon roll flavoured with cardamom.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Cinnamon+roll&go=Go"
+    },
+    {
+      "countryCode": "CA",
+      "city": null,
+      "name": "Poutine",
+      "description": "Fries with cheese curds and hot gravy, from Quebec.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Poutine&go=Go"
+    },
+    {
+      "countryCode": "CA",
+      "city": null,
+      "name": "Butter tart",
+      "description": "A small pastry with a sweet, runny filling of butter, sugar and eggs.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Butter+tart&go=Go"
+    },
+    {
+      "countryCode": "CA",
+      "city": "montreal",
+      "name": "Montreal-style bagel",
+      "description": "A smaller, denser, sweeter bagel boiled in honey water and baked in a wood oven.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Montreal-style+bagel&go=Go"
+    },
+    {
+      "countryCode": "CA",
+      "city": "toronto",
+      "name": "Peameal bacon sandwich",
+      "description": "Back bacon rolled in cornmeal, fried and served in a bun.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Peameal+bacon&go=Go"
+    },
+    {
+      "countryCode": "AR",
+      "city": null,
+      "name": "Asado",
+      "description": "Beef and other meats grilled slowly over embers.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Asado&go=Go"
+    },
+    {
+      "countryCode": "AR",
+      "city": null,
+      "name": "Empanadas",
+      "description": "Baked or fried pastries with meat, cheese or vegetable fillings.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Empanada&go=Go"
+    },
+    {
+      "countryCode": "AR",
+      "city": null,
+      "name": "Dulce de leche",
+      "description": "Milk and sugar cooked slowly into a thick caramel.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Dulce+de+leche&go=Go"
+    },
+    {
+      "countryCode": "PE",
+      "city": null,
+      "name": "Ceviche",
+      "description": "Raw fish cured in lime juice with chilli, onion and coriander.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Ceviche&go=Go"
+    },
+    {
+      "countryCode": "PE",
+      "city": null,
+      "name": "Lomo saltado",
+      "description": "Beef stir-fried with onions and tomatoes, served with fries and rice.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Lomo+saltado&go=Go"
+    },
+    {
+      "countryCode": "CO",
+      "city": null,
+      "name": "Bandeja paisa",
+      "description": "A large platter of beans, rice, meat, chorizo, egg, avocado and plantain.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Bandeja+paisa&go=Go"
+    },
+    {
+      "countryCode": "CO",
+      "city": null,
+      "name": "Arepa",
+      "description": "A round corn cake, grilled or fried, eaten plain or filled.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Arepa&go=Go"
+    },
+    {
+      "countryCode": "CU",
+      "city": null,
+      "name": "Ropa vieja",
+      "description": "Shredded beef stewed in tomato sauce, served with rice and black beans.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Ropa+vieja&go=Go"
+    },
+    {
+      "countryCode": "UY",
+      "city": "montevideo",
+      "name": "Chivito",
+      "description": "A sandwich of thin steak, ham, cheese, egg and salad.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Chivito+%28sandwich%29&go=Go"
+    },
+    {
+      "countryCode": "NG",
+      "city": null,
+      "name": "Jollof rice",
+      "description": "Rice cooked in a spiced tomato and pepper sauce, a favourite at celebrations.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Jollof+rice&go=Go"
+    },
+    {
+      "countryCode": "NG",
+      "city": null,
+      "name": "Suya",
+      "description": "Spicy grilled meat skewers coated with ground peanuts and spices.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Suya&go=Go"
+    },
+    {
+      "countryCode": "NG",
+      "city": null,
+      "name": "Egusi soup",
+      "description": "A soup thickened with ground melon seeds, with leafy greens and meat or fish.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Egusi&go=Go"
+    },
+    {
+      "countryCode": "ET",
+      "city": null,
+      "name": "Injera",
+      "description": "A spongy sourdough flatbread of teff flour, the base of every meal.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Injera&go=Go"
+    },
+    {
+      "countryCode": "ET",
+      "city": null,
+      "name": "Doro wat",
+      "description": "A spicy chicken stew with berbere and hard-boiled eggs.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Doro+wat&go=Go"
+    },
+    {
+      "countryCode": "KE",
+      "city": null,
+      "name": "Ugali",
+      "description": "A firm maize porridge eaten with stews and greens.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Ugali&go=Go"
+    },
+    {
+      "countryCode": "KE",
+      "city": null,
+      "name": "Nyama choma",
+      "description": "Grilled meat, usually goat or beef, shared with friends.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Nyama+choma&go=Go"
+    }
+  ]
+}

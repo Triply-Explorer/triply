@@ -1,6 +1,7 @@
 import { PlaneCursor } from '../components/brand/PlaneCursor.tsx'
 import { AuthProvider } from '../features/auth/AuthProvider.tsx'
 import { FavoritesProvider } from '../features/favorites/FavoritesProvider.tsx'
+import { PassportProvider } from '../features/passport/PassportProvider.tsx'
 import { TripsProvider } from '../features/trips/TripsProvider.tsx'
 import ExperiencePage from '../pages/ExperiencePage.tsx'
 
@@ -10,10 +11,12 @@ function App() {
     <AuthProvider>
       <FavoritesProvider>
         <TripsProvider>
-          <main>
-            <ExperiencePage />
-          </main>
-          <PlaneCursor />
+          <PassportProvider>
+            <main>
+              <ExperiencePage />
+            </main>
+            <PlaneCursor />
+          </PassportProvider>
         </TripsProvider>
       </FavoritesProvider>
     </AuthProvider>
