@@ -74,3 +74,11 @@ export type CountryListQuery = z.output<typeof countryListQuerySchema>;
 export function isDestinationSlug(value: string): boolean {
   return value.length <= MAX_SLUG_LENGTH && SLUG_PATTERN.test(value);
 }
+
+/** GET /countries/:code */
+export const countryCodeParamsSchema = z.object({
+  code: z
+    .string()
+    .regex(/^[A-Za-z]{2}$/, 'Must be a two-letter ISO country code')
+    .transform((value) => value.toUpperCase()),
+});

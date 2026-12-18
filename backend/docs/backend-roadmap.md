@@ -109,6 +109,10 @@ Goal: Person 1 can replace the 12-city mock dataset.
 
 **After Phase 6 every course requirement is covered.**
 
+> **Status (2026-12-18):** phases 1–6 are implemented (simplified where api-contract §7.6–§7.12
+> says so), plus country guide (§5.5), favorites, passport and route optimization from phase 7.
+> Expenses and phase 8 are not implemented.
+
 ### Phase 7 — TRIPLY enhancements
 
 Independent of each other; order by team interest and remaining time.
