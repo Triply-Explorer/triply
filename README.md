@@ -10,7 +10,7 @@ We built it as the final project of SE 3355 Web Programming.
 ## What you can do
 
 - **Explore** – a 3D Earth (CesiumJS) that turns into a street map when you zoom in. Search
-  for any of the cities in the catalog, or press *Spin the globe* for a random one.
+  for any of the cities in the catalog, or press _Spin the globe_ for a random one.
 - **City pages** – a short Wikipedia guide, photos, places to see and local dishes.
 - **Trips** – pick dates and cities, then plan each day with stops, times, notes and
   photos. The route is drawn on the globe as a glowing arc. The API can also
@@ -46,12 +46,12 @@ Some decisions worth knowing:
 
 More detail:
 
-| Document | Contents |
-|---|---|
-| [backend/docs/api-contract.md](backend/docs/api-contract.md) | every endpoint, request and response |
-| [backend/docs/erd.md](backend/docs/erd.md) | database diagrams |
-| [backend/docs/database-architecture.md](backend/docs/database-architecture.md) | design of the schema |
-| [docs/deployment.md](docs/deployment.md) | putting it online (Vercel + Render + Supabase) |
+| Document                                                                       | Contents                                       |
+| ------------------------------------------------------------------------------ | ---------------------------------------------- |
+| [backend/docs/api-contract.md](backend/docs/api-contract.md)                   | every endpoint, request and response           |
+| [backend/docs/erd.md](backend/docs/erd.md)                                     | database diagrams                              |
+| [backend/docs/database-architecture.md](backend/docs/database-architecture.md) | design of the schema                           |
+| [docs/deployment.md](docs/deployment.md)                                       | putting it online (Vercel + Render + Supabase) |
 
 ## Running it locally
 
@@ -134,10 +134,10 @@ docs/               deployment guide
 
 ## Team
 
-| | |
-|---|---|
-| Ayfernaz Baygın Yaşar | backend foundation: catalog, outside APIs, authentication, favorites, database setup |
-| Aycan Kurt | frontend: React app, 3D globe, explore and destination screens, API integration |
+|                    |                                                                                                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ayfernaz Baygın    | backend foundation: catalog, outside APIs, authentication, favorites, database setup                                                            |
+| Aycan Kurt         | frontend: React app, 3D globe, explore and destination screens, API integration                                                                 |
 | Beril Filibelioğlu | backend: trips, day-by-day planning, sharing, PDF, place search, route suggestion; trip planner screens, local foods, passport and globe extras |
 
 ## Data and credits
