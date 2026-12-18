@@ -1,82 +1,74 @@
 # TRIPLY — Entity-Relationship Diagrams
 
-These diagrams visualize the schema specified in
-[database-architecture.md](database-architecture.md). That document is the source of
-truth for exact types, defaults and constraints; the diagrams focus on structure.
+These diagrams show the database **as it is implemented** (`prisma/schema.prisma` and the
+migrations in `prisma/migrations/`). Exact types, defaults and CHECK constraints are in the
+migrations; [database-architecture.md](database-architecture.md) explains the design and the
+original plan.
 
 ## How to read the diagrams
 
-Diagrams use Mermaid's crow's-foot notation. Each end of a line shows how many rows
-can be on that side.
+Mermaid crow's-foot notation: each end of a line shows how many rows can be on that side.
 
 | Symbol | Meaning |
 |---|---|
 | `\|\|` | exactly one |
-| `\|o` | zero or one (optional reference, nullable foreign key) |
-| `\|{` | one or more |
+| `\|o` | zero or one (nullable foreign key) |
 | `o{` | zero or more |
 
-`PK` = primary key, `FK` = foreign key, `UK` = unique key. Types are abbreviated
-(`float8` = `double precision`, `numeric` = `numeric(15,3)`, `char` = fixed-length code).
+`PK` = primary key, `FK` = foreign key, `UK` = unique key.
 
-**18 tables in 6 domains:**
+**14 tables in 4 groups:**
 
-| Domain | Tables |
+| Group | Tables |
 |---|---|
-| Identity & Access | `users`, `refresh_tokens` |
-| Destination Catalog | `countries`, `cities`, `city_images`, `places`, `local_foods` |
-| Trip Planning | `trips`, `trip_cities`, `trip_days`, `trip_stops`, `stop_photos` |
-| Collaboration & Sharing | `trip_members`, `trip_invitations`, `trip_share_links` |
-| Expenses | `expenses` |
-| Personal Travel Profile | `favorites`, `country_visits` |
+| Identity | `users`, `refresh_tokens` |
+| Catalog | `countries`, `cities`, `local_foods` |
+| Trip planning and sharing | `trips`, `trip_destinations`, `trip_stops`, `trip_stop_photos`, `trip_members`, `trip_invitations`, `trip_share_links` |
+| Personal | `favorites`, `country_visits` |
 
 ---
 
-## 1. High-level overview
+## 1. Overview
 
-Relationships only, no columns. The most important paths are
-**country → city → place** (catalog) and **trip → day → stop → photo** (planning).
+Relationships only. The two main paths are **country → city** (catalog) and
+**trip → stop → photo** (planning). A stop belongs to a day of the trip by its
+`day_number`; there is no separate days table.
 
 ```mermaid
 erDiagram
     users ||--o{ refresh_tokens : "has sessions"
     users ||--o{ trips : "owns"
-    users ||--o{ trip_members : "collaborates as"
+    users ||--o{ trip_members : "is member of"
     users ||--o{ trip_invitations : "sends"
-    users ||--o{ expenses : "records"
-    users ||--o{ stop_photos : "uploads"
+    users |o--o{ trip_stop_photos : "uploads"
     users ||--o{ favorites : "saves"
     users ||--o{ country_visits : "collects stamps"
+    countries |o--o{ users : "is home of"
 
     countries ||--o{ cities : "contains"
     countries ||--o{ local_foods : "is known for"
-    countries ||--o{ country_visits : "is stamped in"
-    countries |o--o{ favorites : "favorited as"
-    cities ||--o{ city_images : "has"
-    cities |o--o{ places : "contains"
     cities |o--o{ local_foods : "is known for"
-    cities |o--o{ favorites : "favorited as"
-    places |o--o{ favorites : "favorited as"
+    countries ||--o{ country_visits : "is stamped in"
+    cities |o--o{ favorites : "saved as"
+    countries |o--o{ favorites : "saved as"
 
-    trips ||--o{ trip_cities : "routes through"
-    cities ||--o{ trip_cities : "is visited in"
-    trips ||--o{ trip_days : "has"
-    trip_days ||--o{ trip_stops : "contains"
-    places |o--o{ trip_stops : "is planned as"
-    trip_stops ||--o{ stop_photos : "has"
-
+    trips ||--o{ trip_destinations : "routes through"
+    cities ||--o{ trip_destinations : "is visited in"
+    trips ||--o{ trip_stops : "has"
+    trip_destinations |o--o{ trip_stops : "is the city of"
+    trip_stops ||--o{ trip_stop_photos : "has"
     trips ||--o{ trip_members : "has"
     trips ||--o{ trip_invitations : "has"
     trips ||--o{ trip_share_links : "is shared by"
-
-    trips ||--o{ expenses : "has"
-    trip_stops |o--o{ expenses : "is linked to"
     trips |o--o{ country_visits : "earns"
 ```
 
 ---
 
-## 2. Identity & Access
+## 2. Identity
+
+Passwords are Argon2id hashes. Refresh tokens are stored as SHA-256 hashes and rotate on
+every use; `family_id` lets the server revoke a whole chain when an old token is reused.
 
 ```mermaid
 erDiagram
@@ -85,10 +77,15 @@ erDiagram
 
     users {
         uuid id PK
-        text email UK "stored lowercase"
-        text password_hash "Argon2id or bcrypt"
+        text email UK "lower case"
+        text password_hash "Argon2id"
         text display_name
-        text avatar_path "storage object path, nullable"
+        text avatar_url "nullable"
+        text bio "nullable"
+        char home_country_code FK "nullable"
+        char preferred_currency "nullable"
+        int token_version "bumped to sign out everywhere"
+        timestamptz password_changed_at "nullable"
         timestamptz created_at
         timestamptz updated_at
     }
@@ -96,369 +93,201 @@ erDiagram
     refresh_tokens {
         uuid id PK
         uuid user_id FK
-        text token_hash UK "SHA-256, never the raw token"
+        uuid family_id
+        text token_hash UK "SHA-256"
         timestamptz expires_at
         timestamptz revoked_at "nullable"
-        uuid replaced_by_id FK "rotation chain, nullable"
+        uuid replaced_by_id FK "nullable"
         timestamptz created_at
     }
 ```
 
 ---
 
-## 3. Destination Catalog
+## 3. Catalog
 
-`cities.slug` is exposed to the frontend as `Destination.id`.
-`countries` and `cities` match the implemented Prisma models (Stage 7). Columns deferred
-from them (`countries.continent`, `currency_code`, `description`; `cities.population`,
-`is_featured`) are added by later migrations (database-architecture §4.2).
-`local_foods (city_id, country_code)` references `cities (id, country_code)`, so a food's
-city must belong to the food's country.
+`cities.slug` is the public id of a destination (`/destinations/istanbul`). A local food
+belongs to a country, and optionally to one of its cities.
 
 ```mermaid
 erDiagram
     countries ||--o{ cities : "contains"
-    cities ||--o{ city_images : "has"
-    cities |o--o{ places : "contains"
-    countries ||--o{ local_foods : "is known for"
-    cities |o--o{ local_foods : "is known for"
+    countries ||--o{ local_foods : "has"
+    cities |o--o{ local_foods : "has"
 
     countries {
-        char code PK "ISO 3166-1 alpha-2, e.g. TR"
+        char code PK "ISO 3166-1 alpha-2"
         char iso3 UK "nullable"
         text name UK
-        text search_name "normalized for search"
-        timestamptz created_at
-        timestamptz updated_at
+        text search_name
+        continent continent "nullable"
+        text capital "nullable"
+        char currency_code "nullable"
+        text currency_name "nullable"
+        text_array languages
     }
 
     cities {
         uuid id PK
-        text slug UK "public id, e.g. izmir"
+        text slug UK "public id"
         char country_code FK
         text name
         text local_name "nullable"
         text admin_region "nullable"
-        text search_name "normalized for search"
-        continent continent "continent of the city"
+        text search_name
+        continent continent
         float8 latitude
         float8 longitude
-        text timezone "IANA, e.g. Europe/Istanbul"
-        text description "nullable"
-        integer geonames_id UK "nullable"
-        text wikidata_id UK "nullable"
-        timestamptz created_at
-        timestamptz updated_at
-    }
-
-    city_images {
-        uuid id PK
-        uuid city_id FK
-        text url
-        text alt_text
-        text attribution "nullable"
-        text license "nullable"
-        text source_url "nullable"
-        smallint position "unique per city"
-        timestamptz created_at
-    }
-
-    places {
-        uuid id PK
-        uuid city_id FK "nullable"
-        text name
-        place_category category
-        text description "nullable"
-        text address "nullable"
-        float8 latitude
-        float8 longitude
-        data_source source "TRIPLY or external provider"
-        text external_id "unique per source, nullable"
-        timestamptz fetched_at "nullable"
-        timestamptz created_at
-        timestamptz updated_at
+        text timezone "IANA"
+        int population "nullable"
+        bool is_capital
+        bool is_featured
     }
 
     local_foods {
         uuid id PK
         char country_code FK
-        uuid city_id FK "nullable, same country"
-        text name "unique per country"
+        uuid city_id FK "nullable"
+        text name "UK with country_code"
         text description
-        text image_url "nullable"
-        text image_attribution "nullable"
-        timestamptz created_at
-        timestamptz updated_at
+        text source_url "https, nullable"
+        text image_url "https, nullable"
     }
 ```
 
 ---
 
-## 4. Trip Planning
+## 4. Trip planning and sharing
 
-Stops belong to **days**, not to cities, so one day can span several cities.
-`trip_stops (day_id, trip_id)` references `trip_days (id, trip_id)`, which makes it
-impossible to put a stop on another trip's day.
+The owner is `trips.user_id`; other people reach a trip only through `trip_members`
+(role `EDITOR` or `VIEWER`). Deleting a trip deletes everything below it (`ON DELETE CASCADE`).
+Removing a city from a trip keeps its stops, with `trip_destination_id` set to null.
 
 ```mermaid
 erDiagram
-    users ||--o{ trips : "owns"
-    trips ||--o{ trip_cities : "routes through"
-    cities ||--o{ trip_cities : "is visited in"
-    trips ||--o{ trip_days : "has"
-    trip_days ||--o{ trip_stops : "contains"
-    places |o--o{ trip_stops : "is planned as"
-    trip_stops ||--o{ stop_photos : "has"
-    users ||--o{ stop_photos : "uploads"
+    trips ||--o{ trip_destinations : "routes through"
+    trips ||--o{ trip_stops : "has"
+    trip_destinations |o--o{ trip_stops : "is the city of"
+    trip_stops ||--o{ trip_stop_photos : "has"
+    trips ||--o{ trip_members : "has"
+    trips ||--o{ trip_invitations : "has"
+    trips ||--o{ trip_share_links : "has"
 
     trips {
         uuid id PK
-        uuid owner_id FK "single owner"
-        text title
-        text description "nullable"
-        date start_date "nullable, paired with end_date"
-        date end_date "nullable"
-        char default_currency "nullable"
+        uuid user_id FK "owner"
+        text name "1-120 chars"
+        date start_date
+        date end_date "on or after start_date"
+        text cover_image_url "https, nullable"
         timestamptz created_at
         timestamptz updated_at
     }
 
-    trip_cities {
+    trip_destinations {
         uuid id PK
         uuid trip_id FK
-        uuid city_id FK "same city may repeat"
-        smallint position "unique per trip"
-        date arrival_date "nullable"
-        date departure_date "nullable"
+        uuid city_id FK "UK with trip_id"
+        int position "order of the route"
         timestamptz created_at
-    }
-
-    trip_days {
-        uuid id PK
-        uuid trip_id FK
-        smallint day_number "unique per trip, date is derived"
-        text title "nullable"
     }
 
     trip_stops {
         uuid id PK
-        uuid trip_id FK "composite FK with day_id"
-        uuid day_id FK
-        smallint position "unique per day"
-        uuid place_id FK "nullable for custom stops"
-        text title
-        float8 latitude "custom stops only"
-        float8 longitude "custom stops only"
-        text address "custom stops only"
-        time start_time "local wall-clock time"
-        integer duration_minutes "nullable"
-        text notes "nullable"
-        uuid created_by FK "nullable"
-        timestamptz created_at
-        timestamptz updated_at
+        uuid trip_id FK
+        uuid trip_destination_id FK "nullable"
+        int day_number "1 = start date"
+        int position "order within the day"
+        text name "1-120 chars"
+        text note "nullable, max 2000"
+        text start_time "HH:MM, nullable"
+        text address "nullable"
+        float8 latitude "nullable"
+        float8 longitude "nullable"
     }
 
-    stop_photos {
+    trip_stop_photos {
         uuid id PK
         uuid stop_id FK
-        uuid uploaded_by FK
-        text storage_path UK "private bucket path"
-        text content_type
-        integer size_bytes
-        text caption "nullable"
-        timestamptz created_at
+        uuid trip_id FK
+        uuid uploaded_by FK "nullable"
+        text content_type "jpeg, png or webp"
+        int byte_size "max 3 MB"
+        bytea data
     }
-
-    users {
-        uuid id PK
-    }
-
-    cities {
-        uuid id PK
-    }
-
-    places {
-        uuid id PK
-    }
-```
-
----
-
-## 5. Collaboration & Sharing
-
-The owner is `trips.owner_id`; `trip_members` lists only editors and viewers.
-
-```mermaid
-erDiagram
-    trips ||--o{ trip_members : "has"
-    users ||--o{ trip_members : "is member"
-    trips ||--o{ trip_invitations : "has"
-    users ||--o{ trip_invitations : "sends"
-    users |o--o{ trip_invitations : "accepts"
-    trips ||--o{ trip_share_links : "is shared by"
-    users |o--o{ trip_share_links : "creates"
 
     trip_members {
-        uuid trip_id PK, FK
-        uuid user_id PK, FK
-        trip_member_role role "EDITOR or VIEWER"
-        timestamptz joined_at
+        uuid trip_id PK
+        uuid user_id PK
+        trip_role role "EDITOR or VIEWER"
+        timestamptz created_at
     }
 
     trip_invitations {
         uuid id PK
         uuid trip_id FK
-        text email "one PENDING per trip and email"
-        trip_member_role role
-        text token_hash UK
-        invitation_status status
+        text email "lower case"
+        trip_role role
         uuid invited_by FK
-        uuid accepted_by FK "nullable"
-        timestamptz expires_at
-        timestamptz responded_at "nullable"
-        timestamptz created_at
+        invitation_status status "PENDING, ACCEPTED, DECLINED, REVOKED"
+        timestamptz responded_at "null while PENDING"
     }
 
     trip_share_links {
         uuid id PK
         uuid trip_id FK
-        text token_hash UK
-        uuid created_by FK "nullable"
-        timestamptz expires_at "nullable"
-        timestamptz revoked_at "nullable"
+        text token_hash UK "SHA-256"
         timestamptz created_at
-    }
-
-    trips {
-        uuid id PK
-        uuid owner_id FK
-    }
-
-    users {
-        uuid id PK
+        timestamptz revoked_at "null while active"
     }
 ```
 
----
+Rules enforced by the database, not only by the API:
 
-## 6. Expenses
-
-`expenses (stop_id, trip_id)` references `trip_stops (id, trip_id)`: an expense can only
-be linked to a stop of the **same** trip. Amounts are exact decimals, never floats.
-
-```mermaid
-erDiagram
-    trips ||--o{ expenses : "has"
-    trip_stops |o--o{ expenses : "is linked to"
-    users ||--o{ expenses : "records"
-
-    expenses {
-        uuid id PK
-        uuid trip_id FK
-        uuid stop_id FK "nullable, same trip only"
-        uuid created_by FK
-        expense_category category
-        text description
-        numeric amount "numeric 15,3 and greater than 0"
-        char currency "ISO 4217"
-        date spent_on "nullable"
-        boolean is_private "visible to creator only"
-        timestamptz created_at
-        timestamptz updated_at
-    }
-
-    trips {
-        uuid id PK
-    }
-
-    trip_stops {
-        uuid id PK
-        uuid trip_id FK
-    }
-
-    users {
-        uuid id PK
-    }
-```
+- one city at most once per trip: `UNIQUE (trip_id, city_id)`
+- one pending invitation per e-mail and trip: partial unique index `WHERE status = 'PENDING'`
+- one active share link per trip: partial unique index `WHERE revoked_at IS NULL`
+- photo size equals the stored bytes: `CHECK (byte_size = octet_length(data))`
 
 ---
 
-## 7. Personal Travel Profile
-
-A favorite points to **exactly one** of country, city or place (CHECK constraint).
-`country_visits` has a composite primary key, so each user has at most one stamp per country.
+## 5. Personal
 
 ```mermaid
 erDiagram
     users ||--o{ favorites : "saves"
-    countries |o--o{ favorites : "favorited as"
-    cities |o--o{ favorites : "favorited as"
-    places |o--o{ favorites : "favorited as"
-    users ||--o{ country_visits : "collects"
+    cities |o--o{ favorites : "saved as"
+    countries |o--o{ favorites : "saved as"
+    users ||--o{ country_visits : "has"
     countries ||--o{ country_visits : "is stamped in"
     trips |o--o{ country_visits : "earns"
 
     favorites {
         uuid id PK
         uuid user_id FK
-        char country_code FK "nullable, exactly one target"
-        uuid city_id FK "nullable"
-        uuid place_id FK "nullable"
+        uuid city_id FK "nullable, UK with user_id"
+        char country_code FK "nullable, UK with user_id"
         timestamptz created_at
     }
 
     country_visits {
-        uuid user_id PK, FK
-        char country_code PK, FK
-        date first_visited_on "nullable, printed on stamp"
+        uuid user_id PK
+        char country_code PK
+        date first_visited_on "nullable, not in the future"
         visit_source source "MANUAL or TRIP"
         uuid trip_id FK "nullable"
         timestamptz created_at
-    }
-
-    users {
-        uuid id PK
-    }
-
-    countries {
-        char code PK
-    }
-
-    cities {
-        uuid id PK
-    }
-
-    places {
-        uuid id PK
-    }
-
-    trips {
-        uuid id PK
     }
 ```
 
 ---
 
-## 8. Cardinality summary
+## 6. What happens on delete
 
-| Parent | Child | Cardinality | On parent delete |
-|---|---|---|---|
-| `users` | `refresh_tokens` | 1 : 0..N | CASCADE |
-| `users` | `trips` (owner) | 1 : 0..N | CASCADE |
-| `users` ↔ `trips` | via `trip_members` | M : N | CASCADE (both sides) |
-| `countries` | `cities` | 1 : 0..N | RESTRICT |
-| `cities` | `places` | 0..1 : 0..N | RESTRICT |
-| `cities` | `city_images` | 1 : 0..N | CASCADE |
-| `countries` | `local_foods` | 1 : 0..N | CASCADE |
-| `trips` | `trip_cities` | 1 : 0..N | CASCADE |
-| `cities` | `trip_cities` | 1 : 0..N | RESTRICT |
-| `trips` | `trip_days` | 1 : 0..N | CASCADE |
-| `trip_days` | `trip_stops` | 1 : 0..N | CASCADE |
-| `places` | `trip_stops` | 0..1 : 0..N | RESTRICT |
-| `trip_stops` | `stop_photos` | 1 : 0..N | CASCADE |
-| `trips` | `expenses` | 1 : 0..N | CASCADE |
-| `trip_stops` | `expenses` | 0..1 : 0..N | SET NULL (`stop_id` only) |
-| `trips` | `trip_invitations` | 1 : 0..N | CASCADE |
-| `trips` | `trip_share_links` | 1 : 0..N | CASCADE |
-| `users` | `favorites` | 1 : 0..N | CASCADE |
-| `users` ↔ `countries` | via `country_visits` | M : N | CASCADE / RESTRICT |
+| Deleted row | Effect |
+|---|---|
+| user | their sessions, favorites, stamps, own trips (with everything in them) and memberships are deleted; photos they added to other trips stay without an uploader |
+| trip | cities, stops, photos, members, invitations and share links are deleted; stamps keep the country but lose the trip link |
+| trip city | its stops stay, without a city |
+| stop | its photos are deleted |
+| city or country | refused while a trip or a stamp uses it (`ON DELETE RESTRICT`) |

@@ -1,0 +1,38 @@
+# Render blueprint for the Triply API (see docs/deployment.md).
+# Secrets are not stored here: Render asks for every `sync: false` value when the
+# blueprint is created.
+services:
+  - type: web
+    name: triply-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    # --include=dev: NODE_ENV=production would otherwise skip TypeScript and the Prisma CLI.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DB_SSL_CA_PATH
+        value: certs/supabase-ca-2021.crt
+      # Vercel forwards /api to this service, so the browser sees one site and the
+      # refresh cookie can stay SameSite=Lax. Two proxies: Vercel, then Render.
+      - key: TRUST_PROXY
+        value: "2"
+      - key: CLIENT_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: GEOAPIFY_API_KEY
+        sync: false
+      - key: UNSPLASH_ACCESS_KEY
+        sync: false
+      - key: EXTERNAL_API_CONTACT
+        sync: false
