@@ -93,6 +93,25 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  /* Thin, rounded scrollbar for scrolling cards (destination panel). */
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(7 29 64 / 0.22) transparent;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: rgb(7 29 64 / 0.22);
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 /* Mode transitions: short fades and slides, switched off for reduced motion. */
@@ -273,4 +292,69 @@ body:has([data-earth-unavailable]) [data-map-controls] {
   .place-marker-badge {
     transition: none;
   }
+}
+
+/* Logo: the Earth turns once every 40 s; the plane is animated in Logo.tsx. Still for reduced motion. */
+@keyframes logo-earth-turn {
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo-earth-strip {
+    animation: logo-earth-turn 40s linear infinite;
+  }
+}
+
+/* The mouse cursor is the TRIPLY plane (PlaneCursor.tsx); only with a mouse or trackpad. */
+html.plane-cursor,
+html.plane-cursor * {
+  cursor: none !important;
+}
+
+.plane-cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.plane-cursor-layer:not(:popover-open) {
+  display: block;
+}
+
+.plane-cursor-trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.plane-cursor-plane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  /* The nose (the pointer's tip) is the point it turns around. */
+  transform-origin: 15px 1.875px;
+  filter: drop-shadow(0 2px 3px rgb(7 29 64 / 0.35));
+  will-change: transform;
+}
+
+.plane-cursor-plane svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }

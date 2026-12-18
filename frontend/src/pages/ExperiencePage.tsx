@@ -1,4 +1,13 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { type ExperienceState, useExperience } from '../app/experience.ts'
 import ErrorBoundary from '../components/ErrorBoundary.tsx'
 import { type NavTarget, Navbar } from '../components/layout/Navbar.tsx'
@@ -29,7 +38,9 @@ import type { ExplorationLevel } from '../features/earth/lod.ts'
 import type { EarthPin } from '../features/earth/pinOverlay.ts'
 import type { EarthHandle } from '../features/earth/types.ts'
 import { useFavorites } from '../features/favorites/favoritesContext.ts'
+import CountryPanel from '../features/countries/CountryPanel.tsx'
 import { HomeHero } from '../features/home/HomeHero.tsx'
+import { useTrips } from '../features/trips/tripsContext.ts'
 import { useDebouncedValue } from '../hooks/useDebouncedValue.ts'
 
 // CesiumJS is large: the Earth is downloaded after the page shell, in its own chunk.
@@ -132,6 +143,8 @@ function ExperiencePage() {
   const [searchFocused, setSearchFocused] = useState(false)
   // The map under the destination view: the 3D Earth (satellite) or the street map.
   const [mapView, setMapView] = useState<MapView>('satellite')
+  // The country card opened by a click on the globe (Explore only).
+  const [countryCard, setCountryCard] = useState<{ code: string; name: string } | null>(null)
   // Tab, category and selected place of the details panel, for one destination.
   const [placesState, setPlacesState] = useState<{ cityId: string | null; view: PlacesView }>({
     cityId: null,
@@ -150,6 +163,11 @@ function ExperiencePage() {
   // The destination the camera last flew to (a link or the back button opens one by slug).
   const flownCityRef = useRef<string | null>(null)
   const favorites = useFavorites()
+  const trips = useTrips()
+  // After a trip is created or saved, the trips provider opens Dashboard > My trips.
+  const openMyTrips = useEffectEvent(() => show({ mode: 'dashboard', section: 'trips' }))
+  const { registerNavigator } = trips
+  useEffect(() => registerNavigator(() => openMyTrips()), [registerNavigator])
   const favoriteItems = favorites.items
   // Saved destinations as pins on the dashboard globe (a stable list: pins are DOM elements).
   const pins = useMemo<EarthPin[]>(
@@ -215,8 +233,9 @@ function ExperiencePage() {
   // The street map belongs to the selected destination: no destination, no street map.
   const showStreetMap =
     mapView === 'street' && mode === 'destination' && selectedDestination !== null
-  // While the user reads or searches, the Earth holds still (no idle rotation).
-  const rotationBlocked = mode !== 'explore' || panelOpen || searchFocused
+  // In Explore the Earth keeps turning; it holds still only while the user types a search
+  // or reads a country card. An open results panel or a country filter does not stop it.
+  const rotationBlocked = mode !== 'explore' || searchFocused || countryCard !== null
 
   let heading = 'Search results'
   if (featured) heading = 'Featured destinations'
@@ -252,7 +271,8 @@ function ExperiencePage() {
 
   function show(next: Partial<ExperienceState> & Pick<ExperienceState, 'mode'>) {
     setMapView('satellite')
-    go({ city: null, section: experience.section, ...next })
+    if (next.mode !== 'explore') setCountryCard(null)
+    go({ city: null, section: experience.section, trip: null, ...next })
   }
 
   function handleNavigate(target: NavTarget) {
@@ -286,7 +306,7 @@ function ExperiencePage() {
       const target = event.target
       if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) return
       if (document.querySelector('[role="menu"]') !== null) return
-      go({ mode: 'home', city: null, section: experience.section })
+      go({ mode: 'home', city: null, section: experience.section, trip: null })
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -296,6 +316,7 @@ function ExperiencePage() {
 
   /** Country from the filter, a "Countries" search result or a click on the globe. */
   function selectCountry(code: string, clearQuery: boolean) {
+    if (countryCard !== null && countryCard.code !== code) setCountryCard(null)
     setCountryCode(code)
     if (clearQuery) setQuery('')
     // Keep the globe and the filter in step: a chosen country is always shown.
@@ -307,7 +328,8 @@ function ExperiencePage() {
     setPanelOpen(!isPhone())
   }
 
-  function handleCountryPickOnGlobe(code: string | null) {
+  /** A click on a country: its card opens at once (replacing a city card) and the camera flies there. */
+  function handleCountryPickOnGlobe(code: string | null, name: string) {
     if (code === null) return
     if (countryOptions.some((option) => option.code === code)) {
       selectCountry(code, true)
@@ -315,6 +337,9 @@ function ExperiencePage() {
       // A country without TRIPLY destinations: show it, but there is nothing to filter by.
       earthRef.current?.flyToCountry(code)
     }
+    setCountryCard({ code, name })
+    setPanelOpen(false)
+    if (mode !== 'explore') show({ mode: 'explore' })
   }
 
   function selectDestination(destination: Destination, source: 'list' | 'globe' | 'other') {
@@ -334,6 +359,7 @@ function ExperiencePage() {
   }
 
   function handleResetView() {
+    setCountryCard(null)
     setCountryCode(ALL_COUNTRIES)
     if (mode === 'destination') show({ mode: 'explore' })
     else earthRef.current?.flyHome()
@@ -425,7 +451,9 @@ function ExperiencePage() {
             }}
             onActivate={() => show({ mode: 'explore' })}
             countries={countryOptions}
-            selectedCountryCode={countryCode === ALL_COUNTRIES ? null : countryCode}
+            selectedCountryCode={
+              countryCard?.code ?? (countryCode === ALL_COUNTRIES ? null : countryCode)
+            }
             selectedDestination={selectedDestination}
             onCountryPick={handleCountryPickOnGlobe}
             onCityPick={(destination) => selectDestination(destination, 'globe')}
@@ -461,6 +489,7 @@ function ExperiencePage() {
         mode={mode}
         section={experience.section}
         onNavigate={handleNavigate}
+        midnight={mode === 'dashboard' && experience.trip !== null}
         renderAccount={(variant) => (
           <AccountMenu
             variant={variant}
@@ -474,8 +503,10 @@ function ExperiencePage() {
       {mode === 'dashboard' && (
         <DashboardView
           section={experience.section}
+          tripId={experience.trip}
+          onOpenTrip={(tripId) => show({ mode: 'dashboard', section: 'trips', trip: tripId })}
+          onCloseTrip={() => show({ mode: 'dashboard', section: 'trips' })}
           onOpenDestination={(destination) => selectDestination(destination, 'other')}
-          onPlanTrip={handlePlanTrip}
           onExplore={() => show({ mode: 'explore' })}
         />
       )}
@@ -541,10 +572,24 @@ function ExperiencePage() {
         />
       )}
 
+      {mode === 'explore' && countryCard !== null && (
+        <div
+          data-earth-obstacle=""
+          className="fixed inset-x-0 bottom-0 z-30 flex max-h-[60dvh] flex-col p-2 sm:absolute sm:inset-x-auto sm:top-[5.75rem] sm:bottom-auto sm:left-4 sm:max-h-[calc(100dvh-6.75rem)] sm:w-[min(36vw,25rem)] sm:min-w-[21rem] sm:p-0"
+        >
+          <CountryPanel
+            code={countryCard.code}
+            name={countryCard.name}
+            onClose={() => setCountryCard(null)}
+            onOpenCity={(destination) => selectDestination(destination, 'other')}
+          />
+        </div>
+      )}
+
       {mode === 'destination' && citySlug !== null && (
         <div
           data-earth-obstacle=""
-          className="no-scrollbar fixed inset-x-0 bottom-0 z-30 max-h-[55dvh] overflow-y-auto p-2 sm:absolute sm:inset-x-auto sm:top-[5.75rem] sm:bottom-auto sm:left-4 sm:max-h-[calc(100dvh-6.5rem)] sm:w-[min(36vw,25rem)] sm:p-0"
+          className="fixed inset-x-0 bottom-0 z-30 flex max-h-[60dvh] flex-col p-2 sm:absolute sm:inset-x-auto sm:top-[5.75rem] sm:bottom-auto sm:left-4 sm:max-h-[calc(100dvh-6.75rem)] sm:w-[min(36vw,25rem)] sm:min-w-[21rem] sm:p-0"
         >
           <DestinationPanel
             destinationId={citySlug}

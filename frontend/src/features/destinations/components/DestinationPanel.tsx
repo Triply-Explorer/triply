@@ -17,6 +17,7 @@ import { describeApiError } from '../../../lib/api/errorMessages.ts'
 import type { ApiData } from '../../../lib/api/useApiData.ts'
 import { PhotoCredit } from '../../dashboard/DestinationPhoto.tsx'
 import { useFavorites } from '../../favorites/favoritesContext.ts'
+import { AddToTrip } from '../../trips/AddToTrip.tsx'
 import GoogleMapsLinks from '../../streetmap/components/GoogleMapsLinks.tsx'
 import { formatDistance, hasCoordinates, type LatLon, straightLineMeters } from '../distance.ts'
 import {
@@ -127,6 +128,10 @@ function DestinationPanel({
   const listRef = useRef<HTMLUListElement>(null)
   const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ overview: null, places: null })
   const [planOpen, setPlanOpen] = useState(false)
+  // Read more / Show less of the description; closed again for another destination.
+  const [expandedFor, setExpandedFor] = useState<string | null>(null)
+  const expanded = expandedFor === destinationId
+  const planRef = useRef<HTMLDivElement>(null)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [distanceNoteOpen, setDistanceNoteOpen] = useState(false)
   // The user's position, only after they ask for it; kept in memory, never sent anywhere.
@@ -255,7 +260,25 @@ function DestinationPanel({
             <div className="h-3 w-3/4 rounded bg-ink/10" />
           </div>
         ) : (
-          <p className="line-clamp-4 text-[0.95rem] leading-6 text-navy/85">{text}</p>
+          <div className="flex flex-col items-start gap-1">
+            <p
+              id={`${ids}-description`}
+              className={`text-[0.95rem] leading-6 text-navy/85 ${expanded ? '' : 'line-clamp-4'}`}
+            >
+              {text}
+            </p>
+            {text.length > 220 && (
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-controls={`${ids}-description`}
+                onClick={() => setExpandedFor(expanded ? null : destinationId)}
+                className="rounded-full py-1 text-sm font-bold text-brand-text hover:underline"
+              >
+                {expanded ? 'Show less' : 'Read more'}
+              </button>
+            )}
+          </div>
         )}
 
         {categories.length > 0 && (
@@ -425,178 +448,175 @@ function DestinationPanel({
           else onClose()
         }
       }}
-      className="enter-left flex flex-col gap-4 rounded-[1.75rem] bg-white p-3 pb-4 text-navy shadow-[0_24px_60px_-18px_rgb(7_29_64/0.55)] sm:p-3.5"
+      className="enter-left flex max-h-full min-h-0 flex-col overflow-hidden rounded-[1.75rem] bg-white text-navy shadow-[0_24px_60px_-18px_rgb(7_29_64/0.55)]"
     >
+      {/* One scroll area for the whole panel; the wheel never reaches the globe behind it. */}
       <div
-        className="relative aspect-[2.4/1] overflow-hidden rounded-[1.25rem] sm:aspect-[16/9]"
-        style={{ background: photo?.color ?? 'linear-gradient(135deg,#8fd0f5,#ffd2ad)' }}
+        onWheel={(event) => event.stopPropagation()}
+        className="thin-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain scroll-smooth px-3 pb-4 sm:px-3.5"
       >
-        {photo !== null && (
-          <img
-            src={photo.url}
-            alt={photo.altText === '' ? `${name}` : photo.altText}
-            className="absolute inset-0 size-full object-cover"
-            style={photo.position === null ? undefined : { objectPosition: photo.position }}
-          />
-        )}
-        {photos.isLoading && (
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-white/30 motion-safe:animate-pulse"
-          />
-        )}
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-3 left-3 flex size-10 items-center justify-center rounded-full bg-white/90 text-navy shadow-md hover:bg-white"
-        >
-          <CloseIcon className="size-5" />
-          <span className="sr-only">Close details</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => void handleSave()}
-          disabled={saving || place === null}
-          aria-pressed={saved}
-          className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full bg-white text-navy shadow-md transition-colors hover:text-brand"
-        >
-          <HeartIcon
-            filled={saved}
-            className={`size-5 ${saved ? 'text-brand' : ''}`}
-            strokeWidth="2.2"
-          />
-          <span className="sr-only">{saved ? `Remove ${name} from saved` : `Save ${name}`}</span>
-        </button>
-      </div>
-      {photo !== null && <PhotoCredit photo={photo} className="-mt-2.5 px-2 text-ink-muted" />}
-
-      <div className="flex flex-col gap-4 px-2">
-        <h2
-          id="destination-details-heading"
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-[1.65rem] leading-tight font-extrabold tracking-tight"
-        >
-          {name}
-          {country !== '' && <span>, {country}</span>}
-        </h2>
-        {saveMessage !== null && (
-          <p role="alert" className="-mt-2 text-sm text-rose-900">
-            {saveMessage}
-          </p>
-        )}
-
         <div
-          role="tablist"
-          aria-label={`About ${name}`}
-          className="flex gap-1 border-b border-ink/10"
+          className="relative mt-3 aspect-[2.4/1] shrink-0 overflow-hidden rounded-[1.25rem] sm:mt-3.5 sm:aspect-[16/9]"
+          style={{ background: photo?.color ?? 'linear-gradient(135deg,#8fd0f5,#ffd2ad)' }}
         >
-          {(['overview', 'places'] as const).map((item) => (
-            <button
-              key={item}
-              ref={(element) => {
-                tabRefs.current[item] = element
-              }}
-              type="button"
-              role="tab"
-              id={`${ids}-${item}-tab`}
-              aria-selected={tab === item}
-              aria-controls={`${ids}-${item}-panel`}
-              tabIndex={tab === item ? 0 : -1}
-              onClick={() => onViewChange({ ...view, tab: item })}
-              onKeyDown={handleTabKey}
-              className={`relative -mb-px h-10 rounded-t-xl px-5 text-[0.95rem] font-semibold transition-colors ${
-                tab === item ? 'bg-sky-light text-[#1d5fa8]' : 'text-navy hover:bg-sky-light/60'
-              }`}
-            >
-              {item === 'overview' ? 'Overview' : 'Places'}
-              {tab === item && (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-[#1d5fa8]"
-                />
-              )}
-            </button>
-          ))}
-        </div>
-
-        <div
-          role="tabpanel"
-          id={`${ids}-${tab}-panel`}
-          aria-labelledby={`${ids}-${tab}-tab`}
-          className="max-h-[30vh] overflow-y-auto overscroll-contain sm:max-h-[min(34vh,20rem)]"
-        >
-          {tab === 'overview' ? overview : placesContent}
-        </div>
-
-        <div className="relative">
+          {photo !== null && (
+            <img
+              src={photo.url}
+              alt={photo.altText === '' ? `${name}` : photo.altText}
+              className="absolute inset-0 size-full object-cover"
+              style={photo.position === null ? undefined : { objectPosition: photo.position }}
+            />
+          )}
+          {photos.isLoading && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-white/30 motion-safe:animate-pulse"
+            />
+          )}
           <button
             type="button"
-            aria-expanded={planOpen}
-            aria-controls={`${ids}-plan`}
-            onClick={() => setPlanOpen((value) => !value)}
-            className="flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-brand-hover text-xl font-bold text-white shadow-cta transition-colors hover:bg-brand-strong"
+            onClick={onClose}
+            className="absolute top-3 left-3 flex size-10 items-center justify-center rounded-full bg-white/90 text-navy shadow-md hover:bg-white"
           >
-            Plan a trip
-            <ArrowRightIcon className="size-6" strokeWidth="2.6" />
+            <CloseIcon className="size-5" />
+            <span className="sr-only">Close details</span>
           </button>
+          <button
+            type="button"
+            onClick={() => void handleSave()}
+            disabled={saving || place === null}
+            aria-pressed={saved}
+            className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full bg-white text-navy shadow-md transition-colors hover:text-brand"
+          >
+            <HeartIcon
+              filled={saved}
+              className={`size-5 ${saved ? 'text-brand' : ''}`}
+              strokeWidth="2.2"
+            />
+            <span className="sr-only">{saved ? `Remove ${name} from saved` : `Save ${name}`}</span>
+          </button>
+        </div>
+        {photo !== null && <PhotoCredit photo={photo} className="-mt-2.5 px-2 text-ink-muted" />}
+
+        <div className="flex flex-col gap-4 px-2">
+          <h2
+            id="destination-details-heading"
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-[1.65rem] leading-tight font-extrabold tracking-tight"
+          >
+            {name}
+            {country !== '' && <span>, {country}</span>}
+          </h2>
+          {saveMessage !== null && (
+            <p role="alert" className="-mt-2 text-sm text-rose-900">
+              {saveMessage}
+            </p>
+          )}
+
+          <div
+            role="tablist"
+            aria-label={`About ${name}`}
+            className="sticky top-0 z-10 -mx-2 flex gap-1 border-b border-ink/10 bg-white px-2 pt-2"
+          >
+            {(['overview', 'places'] as const).map((item) => (
+              <button
+                key={item}
+                ref={(element) => {
+                  tabRefs.current[item] = element
+                }}
+                type="button"
+                role="tab"
+                id={`${ids}-${item}-tab`}
+                aria-selected={tab === item}
+                aria-controls={`${ids}-${item}-panel`}
+                tabIndex={tab === item ? 0 : -1}
+                onClick={() => onViewChange({ ...view, tab: item })}
+                onKeyDown={handleTabKey}
+                className={`relative -mb-px h-10 rounded-t-xl px-5 text-[0.95rem] font-semibold transition-colors ${
+                  tab === item ? 'bg-sky-light text-[#1d5fa8]' : 'text-navy hover:bg-sky-light/60'
+                }`}
+              >
+                {item === 'overview' ? 'Overview' : 'Places'}
+                {tab === item && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-[#1d5fa8]"
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+
+          <div role="tabpanel" id={`${ids}-${tab}-panel`} aria-labelledby={`${ids}-${tab}-tab`}>
+            {tab === 'overview' ? overview : placesContent}
+          </div>
+
+          {detail !== null && error === null && (
+            <dl className="grid grid-cols-3 gap-2 text-center">
+              {detail.population !== null && (
+                <div className="rounded-xl bg-white/70 px-2 py-2 ring-1 ring-ink/5">
+                  <dt className="text-[0.7rem] font-semibold tracking-wide text-ink-muted uppercase">
+                    People
+                  </dt>
+                  <dd className="text-sm font-bold text-navy">
+                    {populationFormat.format(detail.population)}
+                  </dd>
+                </div>
+              )}
+              <div className="rounded-xl bg-white/70 px-2 py-2 ring-1 ring-ink/5">
+                <dt className="text-[0.7rem] font-semibold tracking-wide text-ink-muted uppercase">
+                  Region
+                </dt>
+                <dd className="truncate text-sm font-bold text-navy">{detail.continent}</dd>
+              </div>
+              {detail.timezone !== null && (
+                <div className="rounded-xl bg-white/70 px-2 py-2 ring-1 ring-ink/5">
+                  <dt className="text-[0.7rem] font-semibold tracking-wide text-ink-muted uppercase">
+                    Time zone
+                  </dt>
+                  <dd className="truncate text-sm font-bold text-navy" title={detail.timezone}>
+                    {detail.timezone.split('/').pop()?.replace(/_/g, ' ')}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+
           {planOpen && (
             <div
+              ref={planRef}
               id={`${ids}-plan`}
               role="region"
               aria-label="Trip planning"
-              className="enter-fade mt-2 flex flex-col gap-2 rounded-2xl bg-brand-soft p-4 text-sm"
+              className="enter-fade flex scroll-mb-4 flex-col gap-2 rounded-2xl bg-brand-soft p-4 text-sm"
             >
-              <p className="font-bold text-navy">Trip planning is coming soon</p>
-              <p className="leading-6 text-ink-muted">
-                Soon you will be able to add dates and stops to a trip. Until then, save {name} to
-                find it again on your dashboard.
-              </p>
-              {!saved && (
-                <button
-                  type="button"
-                  onClick={() => void handleSave()}
-                  className="mt-1 flex h-10 items-center gap-2 self-start rounded-full bg-accent px-4 font-bold text-white hover:bg-accent-strong"
-                >
-                  <HeartIcon className="size-4" strokeWidth="2.4" />
-                  Save {name}
-                </button>
-              )}
+              <AddToTrip destination={{ id: destinationId, name }} />
             </div>
           )}
         </div>
+      </div>
 
-        {detail !== null && error === null && (
-          <dl className="grid grid-cols-3 gap-2 text-center">
-            {detail.population !== null && (
-              <div className="rounded-xl bg-white/70 px-2 py-2 ring-1 ring-ink/5">
-                <dt className="text-[0.7rem] font-semibold tracking-wide text-ink-muted uppercase">
-                  People
-                </dt>
-                <dd className="text-sm font-bold text-navy">
-                  {populationFormat.format(detail.population)}
-                </dd>
-              </div>
-            )}
-            <div className="rounded-xl bg-white/70 px-2 py-2 ring-1 ring-ink/5">
-              <dt className="text-[0.7rem] font-semibold tracking-wide text-ink-muted uppercase">
-                Region
-              </dt>
-              <dd className="truncate text-sm font-bold text-navy">{detail.continent}</dd>
-            </div>
-            {detail.timezone !== null && (
-              <div className="rounded-xl bg-white/70 px-2 py-2 ring-1 ring-ink/5">
-                <dt className="text-[0.7rem] font-semibold tracking-wide text-ink-muted uppercase">
-                  Time zone
-                </dt>
-                <dd className="truncate text-sm font-bold text-navy" title={detail.timezone}>
-                  {detail.timezone.split('/').pop()?.replace(/_/g, ' ')}
-                </dd>
-              </div>
-            )}
-          </dl>
-        )}
-
+      {/* Always reachable: plan a trip, street map and directions. */}
+      <div className="flex shrink-0 flex-col gap-2 border-t border-ink/10 bg-white p-3 sm:px-5 sm:pb-4">
+        <button
+          type="button"
+          aria-expanded={planOpen}
+          aria-controls={`${ids}-plan`}
+          onClick={() => {
+            const next = !planOpen
+            setPlanOpen(next)
+            if (next) {
+              requestAnimationFrame(() =>
+                planRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }),
+              )
+            }
+          }}
+          className="flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-brand-hover text-lg font-bold text-white shadow-cta transition-colors hover:bg-brand-strong"
+        >
+          Plan a trip
+          <ArrowRightIcon className="size-5" strokeWidth="2.6" />
+        </button>
         {place !== null && (
           <div className="grid grid-cols-2 gap-2">
             <button

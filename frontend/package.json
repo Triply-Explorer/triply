@@ -16,6 +16,7 @@
     "@fontsource-variable/plus-jakarta-sans": "5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "cesium": "1.148.1",
+    "flag-icons": "^7.8.0",
     "maplibre-gl": "6.22.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

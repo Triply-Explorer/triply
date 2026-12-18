@@ -14,9 +14,13 @@ export interface ExperienceState {
   city: string | null
   /** Which navigation item opened the dashboard. */
   section: DashboardSection
+  /** My trips: the trip whose details page is open (its id), otherwise null. */
+  trip: string | null
 }
 
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,99}$/
+/** Trip ids are UUIDs. */
+const TRIP_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export function parseExperience(search: string): ExperienceState {
   const params = new URLSearchParams(search)
@@ -24,11 +28,15 @@ export function parseExperience(search: string): ExperienceState {
   const city = params.get('city')
   const section: DashboardSection = params.get('section') === 'saved' ? 'saved' : 'trips'
   if (view === 'destination' && city !== null && SLUG_PATTERN.test(city)) {
-    return { mode: 'destination', city, section }
+    return { mode: 'destination', city, section, trip: null }
   }
-  if (view === 'explore') return { mode: 'explore', city: null, section }
-  if (view === 'dashboard') return { mode: 'dashboard', city: null, section }
-  return { mode: 'home', city: null, section }
+  if (view === 'explore') return { mode: 'explore', city: null, section, trip: null }
+  if (view === 'dashboard') {
+    const trip = params.get('trip')
+    const tripId = section === 'trips' && trip !== null && TRIP_ID_PATTERN.test(trip) ? trip : null
+    return { mode: 'dashboard', city: null, section, trip: tripId }
+  }
+  return { mode: 'home', city: null, section, trip: null }
 }
 
 export function experienceSearch(state: ExperienceState): string {
@@ -36,12 +44,14 @@ export function experienceSearch(state: ExperienceState): string {
   if (state.mode !== 'home') params.set('view', state.mode)
   if (state.mode === 'destination' && state.city !== null) params.set('city', state.city)
   if (state.mode === 'dashboard' && state.section === 'saved') params.set('section', 'saved')
+  if (state.mode === 'dashboard' && state.section === 'trips' && state.trip !== null)
+    params.set('trip', state.trip)
   const text = params.toString()
   return text === '' ? window.location.pathname : `?${text}`
 }
 
 function sameState(a: ExperienceState, b: ExperienceState): boolean {
-  return a.mode === b.mode && a.city === b.city && a.section === b.section
+  return a.mode === b.mode && a.city === b.city && a.section === b.section && a.trip === b.trip
 }
 
 /**
