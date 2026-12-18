@@ -2,7 +2,7 @@
 
 **Kimin için:** backend geliştiricisi (Person 2)
 **Hazırlayan:** frontend (Person 1)
-**Durum:** Backend'de §7.3'teki Trip API var (backend/docs/api-contract.md). Frontend `features/trips/api.ts` içinde bu yanıtı aşağıdaki `TripSummary` biçimine çeviriyor (`name` → `title`, `destinations` → `cities`, `role` = `OWNER`, `memberCount` = 0). Aşağıdaki öneriler (boş tarihler, sıralama, ortaklar) hâlâ açık.
+**Durum:** Backend'de §7.3 ve §7.6–§7.10 var (backend/docs/api-contract.md): gün gün plan (duraklar, notlar, sıralama), durak fotoğrafları, üyeler ve davetler, paylaşım linki, PDF ve hesap silme. Frontend `features/trips/api.ts` listeyi `TripSummary` biçimine çeviriyor (`name` → `title`, `destinations` → `cities`, `role` ve `ownerName` API'den, `memberCount` = 0). Planlayıcı `features/trips/TripPlanner.tsx`, herkese açık sayfa `pages/SharedTripPage.tsx` (`/shared/<token>`). Aşağıdaki öneriler (boş tarihler) hâlâ açık.
 
 Bu belge yeni bir tasarım değildir. `backend/docs/api-contract.md` §8.4 ile `backend/docs/database-architecture.md` §4.3'te zaten planlanmış olan Trip alanından, **dashboard ve "Plan a trip" akışının ilk sürümü için gereken en küçük parçayı** ve beklenen JSON alanlarını belirtir. Genel kurallar (zarf `{ success, data, meta }`, camelCase, `YYYY-MM-DD` tarihler, boş alanların `null` olarak gelmesi, `404 RESOURCE_NOT_FOUND` gizlilik kuralı) api-contract §1–§3'teki gibidir.
 

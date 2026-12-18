@@ -149,6 +149,9 @@ model User {
   favorites     Favorite[]
   trips         Trip[]
   countryVisits CountryVisit[]
+  tripMemberships TripMember[]
+  sentInvitations TripInvitation[]
+  uploadedPhotos  TripStopPhoto[]
 
   @@map("users")
 }
@@ -218,6 +221,11 @@ model Trip {
   user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   destinations  TripDestination[]
   countryVisits CountryVisit[]
+  stops         TripStop[]
+  photos        TripStopPhoto[]
+  members       TripMember[]
+  invitations   TripInvitation[]
+  shareLinks    TripShareLink[]
 
   @@index([userId, startDate, id])
   @@map("trips")
@@ -228,15 +236,18 @@ model TripDestination {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tripId    String   @map("trip_id") @db.Uuid
   cityId    String   @map("city_id") @db.Uuid
-  /// Order of the trip's cities: (created_at, id).
+  /// Order of the trip's cities (0-based; ties broken by created_at, id). CHECK: >= 0
+  position  Int      @default(0)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  trip  Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
   /// RESTRICT: a city that is part of a trip cannot be deleted (the seed never deletes cities).
-  city City @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  city  City       @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  stops TripStop[]
 
   @@unique([tripId, cityId])
   @@index([tripId, createdAt, id])
+  @@index([tripId, position])
   @@index([cityId])
   @@map("trip_destinations")
 }
@@ -296,4 +307,133 @@ model CountryVisit {
   @@id([userId, countryCode])
   @@index([userId, createdAt])
   @@map("country_visits")
+}
+
+/// A role a member of someone else's trip can have. The owner is trips.user_id.
+enum TripRole {
+  EDITOR
+  VIEWER
+
+  @@map("trip_role")
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  REVOKED
+
+  @@map("invitation_status")
+}
+
+/// One stop of the day-by-day itinerary (api-contract §7.6).
+model TripStop {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId            String    @map("trip_id") @db.Uuid
+  /// Optional city of the trip this stop is in; SET NULL when the city leaves the trip.
+  /// The API checks that it belongs to the same trip.
+  tripDestinationId String?   @map("trip_destination_id") @db.Uuid
+  /// CHECK: 1-366 (1 = start date). The API keeps it within the trip's days.
+  dayNumber         Int       @map("day_number")
+  /// Order within the day (0-based). CHECK: >= 0
+  position          Int       @default(0)
+  /// CHECK: 1-120 characters, trimmed, not blank
+  name              String
+  /// CHECK: null or 1-2000 characters
+  note              String?
+  /// Local time HH:MM (24-hour). CHECK: format
+  startTime         String?   @map("start_time")
+  /// CHECK: null or 1-300 characters
+  address           String?
+  /// CHECK: both or none, within range
+  latitude          Float?
+  longitude         Float?
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  trip            Trip             @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripDestination TripDestination? @relation(fields: [tripDestinationId], references: [id], onDelete: SetNull)
+  photos          TripStopPhoto[]
+
+  @@index([tripId, dayNumber, position])
+  @@index([tripDestinationId])
+  @@map("trip_stops")
+}
+
+/// A photo of a stop, stored in the database (api-contract §7.7).
+model TripStopPhoto {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  stopId      String   @map("stop_id") @db.Uuid
+  /// Same trip as the stop; kept for authorization without a join.
+  tripId      String   @map("trip_id") @db.Uuid
+  uploadedBy  String?  @map("uploaded_by") @db.Uuid
+  /// CHECK: image/jpeg, image/png or image/webp (checked against the file signature by the API)
+  contentType String   @map("content_type")
+  /// CHECK: 1 byte - 3 MB, equal to octet_length(data)
+  byteSize    Int      @map("byte_size")
+  data        Bytes
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  stop     TripStop @relation(fields: [stopId], references: [id], onDelete: Cascade)
+  trip     Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  uploader User?    @relation(fields: [uploadedBy], references: [id], onDelete: SetNull)
+
+  @@index([stopId, createdAt])
+  @@index([tripId])
+  @@index([uploadedBy])
+  @@map("trip_stop_photos")
+}
+
+/// Another user who can see (VIEWER) or also edit (EDITOR) a trip (api-contract §7.8).
+model TripMember {
+  tripId    String   @map("trip_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  role      TripRole
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([tripId, userId])
+  @@index([userId])
+  @@map("trip_members")
+}
+
+/// An invitation by e-mail; the invited user sees it after signing in with that e-mail.
+/// Partial unique index: one PENDING invitation per (trip_id, email).
+model TripInvitation {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId      String           @map("trip_id") @db.Uuid
+  /// Trimmed, lower case. CHECK: same rule as users.email
+  email       String
+  role        TripRole
+  invitedBy   String           @map("invited_by") @db.Uuid
+  status      InvitationStatus @default(PENDING)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// CHECK: null exactly when status = PENDING
+  respondedAt DateTime?        @map("responded_at") @db.Timestamptz(6)
+
+  trip    Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  inviter User @relation(fields: [invitedBy], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@index([email, status])
+  @@index([invitedBy])
+  @@map("trip_invitations")
+}
+
+/// A read-only public link to a trip. Only the SHA-256 of the token is stored.
+/// Partial unique index: one active (revoked_at IS NULL) link per trip.
+model TripShareLink {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId    String    @map("trip_id") @db.Uuid
+  /// CHECK: 64 lower-case hex characters
+  tokenHash String    @unique @map("token_hash")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@map("trip_share_links")
 }

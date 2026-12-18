@@ -86,3 +86,8 @@ export function describeAuthError(error: unknown, mode: 'sign-in' | 'register'):
   if (error.status === 403) return 'This request was blocked. Reload the page and try again.'
   return 'The service is not available right now. Please try again in a moment.'
 }
+
+/** DELETE /users/me: deletes the account; the current password confirms it. */
+export async function deleteAccount(token: string, password: string): Promise<void> {
+  await apiSend('DELETE', '/users/me', { token, body: { password } })
+}

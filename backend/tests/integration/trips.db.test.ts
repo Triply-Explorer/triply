@@ -302,7 +302,9 @@ describe('trips against PostgreSQL', () => {
 
     it("leaves Alice's trip unchanged", async () => {
       const res = await request(app).get(`/api/v1/trips/${tripId}`).set(authed(alice));
-      expect(res.body.data).toEqual(snapshot);
+      const { days, ...trip } = res.body.data;
+      expect(trip).toEqual(snapshot);
+      expect(days.map((day: { date: string }) => day.date)).toEqual(['2028-01-01', '2028-01-02', '2028-01-03']);
     });
   });
 

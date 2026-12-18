@@ -3,8 +3,8 @@ import { isRecord } from '../../lib/api/guards.ts'
 import type { TripCity, TripSummary } from './types.ts'
 
 /**
- * The backend offers the trip API (backend/docs/api-contract.md §7.3): owner-only trips with an
- * ordered list of destinations. Its JSON is turned into the TripSummary shape the UI already
+ * The backend offers the trip API (backend/docs/api-contract.md §7.3): the user's own and shared
+ * trips (with their role) and an ordered list of destinations. Its JSON is turned into the TripSummary shape the UI already
  * uses (`name` → `title`, `destinations` → `cities`), so the rest of the app does not change.
  */
 export const TRIPS_API_AVAILABLE = true
@@ -60,13 +60,19 @@ export function toTripSummary(value: unknown): TripSummary {
   ) {
     throw invalid()
   }
+  const role = value.role === 'EDITOR' || value.role === 'VIEWER' ? value.role : 'OWNER'
+  const ownerName =
+    isRecord(value.owner) && typeof value.owner.displayName === 'string'
+      ? value.owner.displayName
+      : ''
   return {
     id: value.id,
     title: value.name,
     description: null,
     startDate: value.startDate,
     endDate: value.endDate,
-    role: 'OWNER',
+    role,
+    ownerName,
     cities: value.destinations.map(toTripCity),
     memberCount: 0,
     createdAt: value.createdAt,
@@ -74,7 +80,7 @@ export function toTripSummary(value: unknown): TripSummary {
   }
 }
 
-/** GET /trips: the signed-in user's trips, by start date (oldest first). */
+/** GET /trips: the signed-in user's own and shared trips, by start date (oldest first). */
 export async function fetchTrips(token: string, signal?: AbortSignal): Promise<TripSummary[]> {
   const { data } = await apiGet('/trips', {
     token,

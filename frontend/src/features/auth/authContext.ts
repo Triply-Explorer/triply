@@ -10,6 +10,8 @@ export interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<void>
   register: (email: string, password: string, displayName: string) => Promise<void>
   signOut: () => Promise<void>
+  /** Deletes the account (password check on the server) and signs out. */
+  deleteAccount: (password: string) => Promise<void>
   /**
    * Runs a request with the current access token. A 401 answer refreshes the session once
    * and repeats the request; if that fails too, the user is signed out.

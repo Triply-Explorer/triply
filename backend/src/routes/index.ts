@@ -5,6 +5,7 @@ import { currencyRouter } from './currency.routes.js';
 import { destinationRouter } from './destination.routes.js';
 import { favoriteRouter } from './favorite.routes.js';
 import { healthRouter } from './health.routes.js';
+import { sharedRouter } from './shared.routes.js';
 import { tripRouter } from './trip.routes.js';
 import { userRouter } from './user.routes.js';
 
@@ -15,6 +16,8 @@ v1Router.use('/health', healthRouter);
 v1Router.use('/destinations', destinationRouter);
 v1Router.use('/countries', countryRouter);
 v1Router.use('/currencies', currencyRouter);
+// Read-only trips behind a share link: the token is the key, no account (§7.9).
+v1Router.use('/shared', sharedRouter);
 // Personal resources: Bearer access token required (requireAuth). Everything above is public.
 v1Router.use('/auth', authRouter);
 v1Router.use('/users', userRouter);

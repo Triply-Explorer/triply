@@ -564,6 +564,24 @@ The digital passport. **One row = one visited country = one stamp.**
 
 - **PK** `(user_id, country_code)` makes duplicate stamps impossible.
 
+### 4.7 Itinerary, collaboration and sharing (implemented)
+
+> Migration `20261218120000_itinerary_collaboration`. A simpler version of §4.3/§4.4, chosen for
+> the course scope. All new tables: RLS on, `anon`/`authenticated` revoked.
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `trip_destinations` (+ column) | `position int NOT NULL DEFAULT 0` CHECK ≥ 0 | Filled from `(created_at, id)` for existing rows; index `(trip_id, position)` |
+| `trip_stops` | `trip_id` FK CASCADE · `trip_destination_id` FK → `trip_destinations` SET NULL · `day_number` 1–366 · `position` ≥ 0 · `name` 1–120 trimmed · `note` ≤ 2000 · `start_time` `HH:MM` · `address` ≤ 300 · `latitude`/`longitude` both or none | No `trip_days` table: the API derives days from the trip dates. The API checks that the city link belongs to the same trip. |
+| `trip_stop_photos` | `stop_id` FK CASCADE · `trip_id` FK CASCADE · `uploaded_by` FK → users SET NULL · `content_type` ∈ jpeg/png/webp · `byte_size` 1–3 MB = `octet_length(data)` · `data bytea` | Stored in PostgreSQL instead of Supabase Storage (no bucket or service key); 6 per stop (API) |
+| `trip_members` | PK `(trip_id, user_id)` · `role trip_role` (`EDITOR`, `VIEWER`) | The owner stays `trips.user_id` and is never a member row |
+| `trip_invitations` | `email` lower/trimmed · `role` · `invited_by` FK CASCADE · `status invitation_status` (`PENDING`, `ACCEPTED`, `DECLINED`, `REVOKED`) · `responded_at` NULL ⇔ PENDING | Partial unique `(trip_id, email) WHERE status = 'PENDING'` |
+| `trip_share_links` | `token_hash` = SHA-256 hex, unique · `revoked_at` | Partial unique `(trip_id) WHERE revoked_at IS NULL`: one active link per trip |
+
+Permission matrix and endpoints: [api-contract.md §7.8](api-contract.md). Every write locks the
+trip row (`SELECT … FOR UPDATE`) first, so positions and the "one pending invitation" rule are
+never raced.
+
 ---
 
 ## 5. Key design decisions

@@ -243,9 +243,9 @@ describe('local foods and passport migration (additive)', () => {
         .join('\n')
     : '';
 
-  it('is the newest migration and runs in one transaction', () => {
+  it('comes right after the trips migration and runs in one transaction', () => {
     expect(dir).toBeDefined();
-    expect(dirs.at(-1)).toBe(dir);
+    expect(dirs[dirs.indexOf(dir!) - 1]).toMatch(/_trips$/);
     const topLevel = body.replace(/DO \$\$[\s\S]*?\$\$;/g, '');
     expect(topLevel.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
   });
@@ -283,5 +283,75 @@ describe('local foods and passport migration (additive)', () => {
     expect(body).toMatch(/"country_visits_user_id_fkey" FOREIGN KEY \("user_id"\) REFERENCES "users"\("id"\) ON DELETE CASCADE/);
     expect(body).toMatch(/"country_visits_country_code_fkey" FOREIGN KEY \("country_code"\) REFERENCES "countries"\("code"\) ON DELETE RESTRICT/);
     expect(body).toMatch(/"country_visits_trip_id_fkey" FOREIGN KEY \("trip_id"\) REFERENCES "trips"\("id"\) ON DELETE SET NULL/);
+  });
+});
+
+describe('itinerary and collaboration migration (additive)', () => {
+  const dirs = readdirSync(migrationsDir).filter((entry) => /^\d{14}_/.test(entry)).sort();
+  const dir = dirs.find((entry) => entry.endsWith('_itinerary_collaboration'));
+  const body = dir
+    ? readFileSync(`${migrationsDir}${dir}/migration.sql`, 'utf8')
+        .split('\n')
+        .filter((line) => !line.trimStart().startsWith('--'))
+        .join('\n')
+    : '';
+  const NEW_TABLES = ['trip_stops', 'trip_stop_photos', 'trip_members', 'trip_invitations', 'trip_share_links'];
+
+  it('is the newest migration and runs in one transaction', () => {
+    expect(dir).toBeDefined();
+    expect(dirs.at(-1)).toBe(dir);
+    const topLevel = body.replace(/DO \$\$[\s\S]*?\$\$;/g, '');
+    expect(topLevel.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
+  });
+
+  it('creates two enums and five tables and only adds one column to an existing table', () => {
+    expect([...body.matchAll(/CREATE TABLE "(\w+)"/g)].map((m) => m[1])).toEqual(NEW_TABLES);
+    expect([...body.matchAll(/CREATE TYPE "(\w+)"/g)].map((m) => m[1])).toEqual(['trip_role', 'invitation_status']);
+    expect(body).not.toMatch(/\b(DROP|TRUNCATE|RENAME|GRANT)\b/i);
+    expect(body).not.toMatch(/\bDELETE\s+FROM\b|ALTER\s+COLUMN/i);
+    expect(body).toContain('ALTER TABLE "trip_destinations" ADD COLUMN "position" INTEGER NOT NULL DEFAULT 0;');
+    // The only UPDATE fills the new column from the existing order.
+    expect([...body.matchAll(/\bUPDATE\s+"(\w+)"/g)].map((m) => m[1])).toEqual(['trip_destinations']);
+    expect(body).toMatch(/row_number\(\) OVER \(PARTITION BY "trip_id" ORDER BY "created_at", "id"\)/);
+    const altered = new Set([...body.matchAll(/ALTER TABLE "(\w+)"/g)].map((m) => m[1]));
+    expect(altered).toEqual(new Set(['trip_destinations', ...NEW_TABLES]));
+  });
+
+  it('keeps the Supabase Data API roles away from the new tables', () => {
+    for (const table of NEW_TABLES) {
+      expect(body).toMatch(new RegExp(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;`));
+    }
+    expect(body).toMatch(/REVOKE ALL ON TABLE "trip_stops", "trip_stop_photos", "trip_members", '\s*\|\| '"trip_invitations", "trip_share_links" FROM %I/);
+  });
+
+  it.each([
+    'trip_destinations_position_range',
+    'trip_stops_day_number_range',
+    'trip_stops_position_range',
+    'trip_stops_name_valid',
+    'trip_stops_note_length',
+    'trip_stops_start_time_format',
+    'trip_stops_address_length',
+    'trip_stops_coordinates_valid',
+    'trip_stop_photos_content_type_valid',
+    'trip_stop_photos_byte_size_valid',
+    'trip_invitations_email_valid',
+    'trip_invitations_responded_matches_status',
+    'trip_share_links_token_hash_format',
+  ])('defines CHECK constraint %s', (name) => {
+    expect(body).toMatch(new RegExp(`ADD CONSTRAINT "${name}"\\s+CHECK`));
+  });
+
+  it('cascades with the trip, keeps one pending invitation per e-mail and one active link per trip', () => {
+    for (const table of NEW_TABLES) {
+      expect(body).toMatch(new RegExp(`"${table}_trip_id_fkey" FOREIGN KEY \\("trip_id"\\) REFERENCES "trips"\\("id"\\) ON DELETE CASCADE`));
+    }
+    expect(body).toMatch(/"trip_stops_trip_destination_id_fkey" FOREIGN KEY \("trip_destination_id"\) REFERENCES "trip_destinations"\("id"\) ON DELETE SET NULL/);
+    expect(body).toMatch(/"trip_stop_photos_uploaded_by_fkey" FOREIGN KEY \("uploaded_by"\) REFERENCES "users"\("id"\) ON DELETE SET NULL/);
+    expect(body).toMatch(/"trip_members_user_id_fkey" FOREIGN KEY \("user_id"\) REFERENCES "users"\("id"\) ON DELETE CASCADE/);
+    expect(body).toContain('CONSTRAINT "trip_members_pkey" PRIMARY KEY ("trip_id","user_id")');
+    expect(body).toMatch(/UNIQUE INDEX "trip_invitations_one_pending_per_email"\s+ON "trip_invitations"\("trip_id", "email"\) WHERE "status" = 'PENDING'/);
+    expect(body).toMatch(/UNIQUE INDEX "trip_share_links_one_active_per_trip"\s+ON "trip_share_links"\("trip_id"\) WHERE "revoked_at" IS NULL/);
+    expect(body).toMatch(/UNIQUE INDEX "trip_share_links_token_hash_key" ON "trip_share_links"\("token_hash"\)/);
   });
 });

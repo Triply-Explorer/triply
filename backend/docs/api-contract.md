@@ -778,6 +778,116 @@ interface Passport {
 }
 ```
 
+### 7.6 Day-by-day itinerary (stops and notes)
+
+**Implemented** (migration `20261218120000_itinerary_collaboration`). A day is a number, not a
+row: day 1 is `startDate`. `GET /trips/:tripId` returns `TripDetail` = `Trip` + `days[]`, one
+entry per date (at most 366) with its stops in order. Every endpoint is 🔐 Bearer,
+`Cache-Control: no-store`. Roles: §7.8. Changes lock the trip row, so concurrent edits of one
+trip run one after another.
+
+| Method & path | Role | Body | Success | Errors |
+|---|---|---|---|---|
+| `GET /trips/:tripId` | viewer | — | `200` `TripDetail` | `400`, `404` |
+| `POST /trips/:tripId/stops` | editor | `CreateStop` | `201` `TripStop` (appended to its day) | `400`, `403`, `404`, `409` (30 stops per day) |
+| `PATCH /trips/:tripId/stops/:stopId` | editor | any `CreateStop` field; `null` clears | `200` `TripStop` | `400`, `403`, `404`, `409` |
+| `DELETE /trips/:tripId/stops/:stopId` | editor | — | `204` (photos go too; the day closes the gap) | `403`, `404` |
+| `PUT /trips/:tripId/days/:dayNumber/order` | editor | `{ stopIds: string[] }` | `200` `TripDay` | `400`, `403`, `404` |
+| `PUT /trips/:tripId/destinations/order` | editor | `{ destinationIds: string[] }` | `200` `Trip` | `400`, `403`, `404` |
+
+```ts
+interface CreateStop {
+  dayNumber: number;              // 1..number of days of the trip
+  name: string;                   // 1-120, trimmed
+  note?: string | null;           // ≤ 2000, line breaks allowed; '' → null
+  startTime?: string | null;      // 'HH:MM' 24-hour
+  address?: string | null;        // ≤ 300
+  latitude?: number | null;       // together with longitude, or neither
+  longitude?: number | null;
+  destinationId?: string | null;  // a TripDestination.id of THIS trip (400 otherwise)
+}
+interface TripStop extends Required<CreateStop> {
+  id: string; position: number;   // 0-based within the day
+  photos: StopPhoto[]; createdAt: string; updatedAt: string;
+}
+interface TripDay { dayNumber: number; date: string; stops: TripStop[] }
+interface TripDetail extends Trip { days: TripDay[] }
+```
+
+- A new `dayNumber` in `PATCH` moves the stop to the end of that day.
+- Reorder lists must contain **every** current id exactly once, otherwise `400` (a stale
+  client reloads). New cities are appended at the end of `destinations`.
+- `PUT /trips/:tripId` keeps day numbers, so stops move with the start date. Making the trip
+  shorter than its last day with stops answers `409 CONFLICT`.
+- Removing a city keeps its stops, with `destinationId: null`.
+- `Trip` (list and detail) now also carries `role` (`OWNER`\|`EDITOR`\|`VIEWER`) and
+  `owner: { displayName }`.
+
+### 7.7 Stop photos
+
+| Method & path | Role | Body | Success | Errors |
+|---|---|---|---|---|
+| `POST /trips/:tripId/stops/:stopId/photos` | editor | the raw image, `Content-Type: image/jpeg`\|`image/png`\|`image/webp` | `201` `StopPhoto` | `403`, `404`, `409` (6 per stop), `413` (> 3 MB), `415` |
+| `GET /trips/:tripId/stops/:stopId/photos/:photoId` | viewer | — | `200` image bytes | `404` |
+| `DELETE /trips/:tripId/stops/:stopId/photos/:photoId` | editor | — | `204` | `403`, `404` |
+
+`interface StopPhoto { id: string; contentType: string; byteSize: number; createdAt: string }`.
+The type is decided by the file signature, not the header: anything that is not really a
+JPEG, PNG or WebP answers `415`. The bytes are stored in PostgreSQL (`bytea`). The image
+endpoint needs the Bearer header, so the frontend loads it with `fetch` and shows a blob URL.
+
+### 7.8 Members and invitations
+
+The owner is `trips.user_id`. Others reach a trip only as members:
+
+| Action | Viewer | Editor | Owner |
+|---|---|---|---|
+| See trip, itinerary, photos, members; download PDF; leave | ✓ | ✓ | ✓ |
+| Change name/dates, cities, stops, photos | | ✓ | ✓ |
+| Delete trip; invite, remove, change roles; share link | | | ✓ |
+
+No access → `404 RESOURCE_NOT_FOUND` (as if the trip did not exist); access without the role →
+`403 FORBIDDEN`.
+
+| Method & path | Role | Body | Success |
+|---|---|---|---|
+| `GET /trips/:tripId/members` | viewer | — | `200` `TripMembers` (e-mails and pending invitations only for the owner) |
+| `POST /trips/:tripId/invitations` | owner | `{ email, role: 'EDITOR'\|'VIEWER' }` | `201` `{ id, email, role, createdAt }`; `409` already owner/member/pending, or 20 people |
+| `DELETE /trips/:tripId/invitations/:invitationId` | owner | — | `204` |
+| `PATCH /trips/:tripId/members/:userId` | owner | `{ role }` | `204` |
+| `DELETE /trips/:tripId/members/:userId` | owner, or the member themselves (leave) | — | `204` |
+| `GET /users/me/invitations` | 🔐 | — | `200` `MyInvitation[]` (pending, to my e-mail) |
+| `POST /users/me/invitations/:invitationId/accept` · `/decline` | 🔐 | — | `200` `{ tripId }`; `404` if not mine or not pending |
+
+No e-mail is sent: the invited person sees the invitation after signing in (or registering)
+with that address. `GET /trips` lists own **and** shared trips.
+
+### 7.9 Share link and PDF
+
+| Method & path | Auth / role | Success |
+|---|---|---|
+| `GET /trips/:tripId/share-link` | owner | `200` `{ active, createdAt }` |
+| `POST /trips/:tripId/share-link` | owner | `201` `{ token, createdAt }` — shown **once**; an earlier link stops working |
+| `DELETE /trips/:tripId/share-link` | owner | `204` (idempotent) |
+| `GET /shared/:token` | 🔓 | `200` `SharedTrip`: name, dates, cover, `owner.displayName`, `destinations`, `days` — no user ids, e-mails or roles |
+| `GET /shared/:token/photos/:photoId` | 🔓 | image bytes |
+| `GET /shared/:token/pdf` | 🔓 | `application/pdf` |
+| `GET /trips/:tripId/pdf` | viewer | `application/pdf`, `Content-Disposition: attachment; filename="<name>-itinerary.pdf"` |
+
+The public page is `/shared/<token>` in the frontend. Only the SHA-256 of the token is stored. A
+malformed, unknown or turned-off token answers `404`. `/shared` responses are `no-store` and
+rate limited per IP. The PDF (A4, PDFKit, embedded DejaVu Sans subset for Turkish and other
+Latin letters) lists the route, every day with its stops, times, notes and up to two JPEG/PNG
+photos per stop.
+
+### 7.10 Account deletion
+
+`DELETE /users/me` 🔐 with `{ password }` → `204` and the refresh cookie cleared; wrong password
+→ `400 VALIDATION_ERROR` (`password`). Rate limited like password changes. Deletes sessions,
+favorites, passport, the user's own trips (with everything in them) and their memberships;
+photos they added to other people's trips stay without an uploader; pending invitations to
+their e-mail are declined.
+
 ---
 
 ## 8. Planned endpoints overview
@@ -817,9 +927,14 @@ Detailed request/response schemas will be added to this document when each phase
 | `POST /auth/register` · `/login` · `/refresh` · `/logout` | 🔓 (cookie, CSRF-checked) | **Implemented.** §7.2 |
 | `POST /auth/logout-all` | 🔐 | **Implemented.** §7.2 |
 | `GET /users/me` · `PATCH /users/me` · `PATCH /users/me/password` | 🔐 | **Implemented.** §7.2 |
-| `DELETE /users/me` | 🔐 | Account deletion (planned) |
+| `DELETE /users/me` | 🔐 | **Implemented.** §7.10 |
 
 ### 8.4 Trips and itinerary
+
+> **Implemented with a simpler shape** — see §7.3 and §7.6–§7.9 for the real paths. Days are
+> numbers (no `days` table), photos are a raw upload, the PDF is `/trips/:tripId/pdf`, reorder
+> mismatches answer `400`. Route optimization is not implemented. The table below is the
+> original plan, kept for reference.
 
 | Method & path | Auth / role | Purpose |
 |---|---|---|
@@ -844,6 +959,9 @@ not contain exactly the current children, the API returns `409 CONFLICT` (someon
 changed the day meanwhile) and the client reloads.
 
 ### 8.5 Collaboration and sharing
+
+> **Implemented with a simpler shape** — §7.8 and §7.9. Invitations are answered in the app
+> (`/users/me/invitations/:id/accept`), not with an e-mailed token; one share link per trip.
 
 | Method & path | Auth / role | Purpose |
 |---|---|---|
