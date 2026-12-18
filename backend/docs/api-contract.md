@@ -390,6 +390,19 @@ Geoapify `place_id` (not a UUID). Cached 24 h (max 500 entries), 8 s timeout (de
 **Errors:** `404 DESTINATION_NOT_FOUND`, `400 VALIDATION_ERROR`, `502 UPSTREAM_ERROR`,
 `503 SERVICE_NOT_CONFIGURED` (no `GEOAPIFY_API_KEY`).
 
+### 5.5 `GET /api/v1/countries/:code`
+
+**Implemented.** 🔓 Country guide from the database only (public catalog cache headers).
+`code` is a two-letter ISO code, any case (`400` otherwise); unknown → `404 COUNTRY_NOT_FOUND`.
+`data` is a `Country` (§5.3) plus:
+
+```ts
+topDestinations: { id: string; name: string; population: number | null; isCapital: boolean;
+                   isFeatured: boolean; latitude: number; longitude: number }[]   // ≤ 12, largest first
+localFoods: { id: string; name: string; description: string;
+              city: { id: string; name: string } | null; sourceUrl: string | null }[] // country dishes first
+```
+
 ---
 
 ## 6. DTO reference
@@ -888,6 +901,32 @@ favorites, passport, the user's own trips (with everything in them) and their me
 photos they added to other people's trips stay without an uploader; pending invitations to
 their e-mail are declined.
 
+
+### 7.11 Place search
+
+`GET /places/search?q=<2-100 chars>&near=<destination id>&limit=<1-10, default 5>` 🔐, rate
+limited. Geoapify Geocoding Autocomplete; with `near` results around that city come first;
+cached 24 h. `data: { id, name, address, latitude, longitude, type, countryCode }[]`,
+`meta: { count, attribution }` (show the OpenStreetMap attribution). `name`, `address`,
+`latitude` and `longitude` can be sent unchanged to `POST /trips/:tripId/stops`. Errors: `400`,
+`404 DESTINATION_NOT_FOUND` (unknown `near`), `503 SERVICE_NOT_CONFIGURED` (no
+`GEOAPIFY_API_KEY`), `502 UPSTREAM_ERROR`.
+
+### 7.12 Route optimization suggestion
+
+`GET /trips/:tripId/route-suggestion` 🔐 viewer. Keeps the first city as the start and orders
+the others for the shortest total great-circle distance (open path): every order is tried up
+to 9 cities (`method: 'exact'`), above that nearest neighbour + 2-opt (`'heuristic'`). Never
+suggests a longer route than the current one. Read-only: apply it with
+`PUT /trips/:tripId/destinations/order` and `suggested.order`.
+
+```ts
+interface RoutePlan { order: string[] /* TripDestination.id */; distanceKm: number;
+                      legs: { from: string; to: string; distanceKm: number }[] }
+interface RouteSuggestion { current: RoutePlan; suggested: RoutePlan; savingKm: number;
+                            alreadyBest: boolean; method: 'exact' | 'heuristic' }
+```
+
 ---
 
 ## 8. Planned endpoints overview
@@ -933,7 +972,7 @@ Detailed request/response schemas will be added to this document when each phase
 
 > **Implemented with a simpler shape** — see §7.3 and §7.6–§7.9 for the real paths. Days are
 > numbers (no `days` table), photos are a raw upload, the PDF is `/trips/:tripId/pdf`, reorder
-> mismatches answer `400`. Route optimization is not implemented. The table below is the
+> mismatches answer `400`. Place search is §7.11, route optimization §7.12. The table below is the
 > original plan, kept for reference.
 
 | Method & path | Auth / role | Purpose |

@@ -11,6 +11,7 @@ import {
 } from '../controllers/collaboration.controller.js';
 import {
   getStopPhotoFile,
+  getTripRouteSuggestion,
   getTripPdf,
   patchStop,
   postStop,
@@ -50,6 +51,7 @@ tripRouter.get('/:tripId/pdf', getTripPdf);
 // Cities of the trip (§7.3)
 tripRouter.post('/:tripId/destinations', postTripDestination);
 tripRouter.put('/:tripId/destinations/order', putDestinationOrder);
+tripRouter.get('/:tripId/route-suggestion', getTripRouteSuggestion);
 tripRouter.delete('/:tripId/destinations/:destinationId', removeTripDestinationById);
 
 // Day-by-day itinerary (§7.6) and stop photos (§7.7)

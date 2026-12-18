@@ -3,6 +3,7 @@ import { authOf } from '../middleware/requireAuth.js';
 import { createStop, deleteStop, reorderDay, updateStop } from '../services/itinerary.service.js';
 import { addStopPhoto, deleteStopPhoto, getStopPhoto, readUpload, type PhotoFile } from '../services/photo.service.js';
 import { tripPdf, type PdfFile } from '../services/pdfExport.service.js';
+import { getRouteSuggestion, type RouteSuggestion } from '../services/routeSuggestion.service.js';
 import { reorderTripDestinations } from '../services/trip.service.js';
 import type { ApiDataResponse } from '../types/api.js';
 import type { StopPhoto, Trip, TripDay, TripStop } from '../types/trip.js';
@@ -95,4 +96,10 @@ export async function removeStopPhoto(req: Request, res: Response): Promise<void
 export async function getTripPdf(req: Request, res: Response): Promise<void> {
   const { tripId } = parseOrThrow(tripParamsSchema, req.params, PATH_ERROR);
   sendPdf(res, await tripPdf(authOf(res).userId, tripId));
+}
+
+/** GET /trips/:tripId/route-suggestion */
+export async function getTripRouteSuggestion(req: Request, res: Response<ApiDataResponse<RouteSuggestion>>): Promise<void> {
+  const { tripId } = parseOrThrow(tripParamsSchema, req.params, PATH_ERROR);
+  res.status(200).json({ success: true, data: await getRouteSuggestion(authOf(res).userId, tripId) });
 }

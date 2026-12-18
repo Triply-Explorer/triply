@@ -126,3 +126,72 @@ export async function searchPlaces(request: PlacesRequest, apiKey: string, optio
   }
   return places.sort((a, b) => a.distance - b.distance).slice(0, request.limit);
 }
+
+// ---- Place search (Geocoding Autocomplete) ---------------------------------------------------
+
+const AUTOCOMPLETE_URL = 'https://api.geoapify.com/v1/geocode/autocomplete';
+
+const autocompleteSchema = z.object({
+  results: z.array(
+    z.object({
+      place_id: z.string().min(1),
+      name: z.string().optional(),
+      formatted: z.string().optional(),
+      address_line1: z.string().optional(),
+      address_line2: z.string().optional(),
+      lat: z.number().min(-90).max(90),
+      lon: z.number().min(-180).max(180),
+      result_type: z.string().optional(),
+      country_code: z.string().optional(),
+    }),
+  ),
+});
+
+export interface GeoapifySearchResult {
+  id: string;
+  name: string;
+  address: string | null;
+  latitude: number;
+  longitude: number;
+  /** Geoapify result type: amenity, street, city, … */
+  type: string | null;
+  countryCode: string | null;
+}
+
+export interface PlaceSearchRequest {
+  text: string;
+  limit: number;
+  /** Results near this point come first. */
+  near?: { latitude: number; longitude: number } | undefined;
+}
+
+export function buildAutocompleteUrl(request: PlaceSearchRequest, apiKey: string): URL {
+  const params = new URLSearchParams({ text: request.text, format: 'json', limit: String(request.limit), lang: 'en', apiKey });
+  if (request.near !== undefined) params.set('bias', `proximity:${request.near.longitude},${request.near.latitude}`);
+  const url = new URL(AUTOCOMPLETE_URL);
+  url.search = params.toString();
+  return url;
+}
+
+/** Places, addresses and cities matching a free text, best first. */
+export async function autocompletePlaces(request: PlaceSearchRequest, apiKey: string, options: HttpJsonOptions = {}): Promise<GeoapifySearchResult[]> {
+  const body = await getJson(PROVIDER, buildAutocompleteUrl(request, apiKey), { timeoutMs: GEOAPIFY_TIMEOUT_MS, ...options });
+  const parsed = autocompleteSchema.safeParse(body);
+  if (!parsed.success) throw new ExternalServiceError(PROVIDER, 'BAD_RESPONSE');
+  return parsed.data.results.flatMap((r): GeoapifySearchResult[] => {
+    const name = r.name?.trim() || r.address_line1?.trim();
+    if (!name) return [];
+    const address = r.formatted?.trim() || r.address_line2?.trim() || null;
+    return [
+      {
+        id: r.place_id,
+        name,
+        address: address === name ? (r.address_line2?.trim() ?? null) : address,
+        latitude: r.lat,
+        longitude: r.lon,
+        type: r.result_type ?? null,
+        countryCode: r.country_code ? r.country_code.toUpperCase() : null,
+      },
+    ];
+  });
+}
