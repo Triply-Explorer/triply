@@ -10,7 +10,7 @@ import './games.css'
  */
 export function GamesPage() {
   return (
-    <MidnightShell label="Pit Stop" className="sky">
+    <MidnightShell label="Pit Stop">
       <MidnightContainer className="pt-24 pb-16 sm:pt-28">
         <header className="mb-5 flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
           <div className="flex flex-col gap-2">

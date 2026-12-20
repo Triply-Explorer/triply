@@ -195,7 +195,7 @@ export function RoadTrip() {
   return (
     <div className={`rt-game flex flex-col gap-4 ${calm ? 'rt-calm' : ''}`}>
       <div
-        className="sky-night relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#070b16] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.06)]"
+        className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#070b16] shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9),inset_0_1px_0_rgb(255_255_255/0.06)]"
         onPointerDown={(event) => pointer(event, true)}
         onPointerMove={(event) => {
           if (event.buttons !== 0 || event.pointerType === 'touch') pointer(event, true)
