@@ -561,7 +561,10 @@ function ExperiencePage() {
         mode={mode}
         section={experience.section}
         onNavigate={handleNavigate}
-        midnight={mode === 'dashboard' && experience.section !== 'saved'}
+        // A trip's own page stays dark (cinematic); My Trips, My World and Pit Stop are light.
+        midnight={
+          mode === 'dashboard' && experience.section === 'trips' && experience.trip !== null
+        }
         renderAccount={(variant) => (
           <AccountMenu
             variant={variant}

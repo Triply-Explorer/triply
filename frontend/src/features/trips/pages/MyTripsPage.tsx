@@ -332,7 +332,7 @@ export function MyTripsPage({
   }
 
   return (
-    <MidnightShell label="My Trips" className="ja-paper">
+    <MidnightShell label="My Trips" className="ja-paper sky">
       <div className="ja-page relative mx-auto flex w-full max-w-[84rem] flex-col gap-12 px-4 pt-28 pb-28 sm:gap-16 sm:px-8 sm:pt-32 lg:px-12">
         <JournalHeader
           counts={status === 'signed-in' && items !== null ? counts : null}

@@ -449,7 +449,7 @@ export function MyWorldPage({
   }
 
   return (
-    <MidnightShell label="My World">
+    <MidnightShell label="My World" className="sky">
       {entrance.active && (
         <DescentToEarth go={entrance.playing} lite={entrance.lite} onSkip={entrance.skip} />
       )}

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { AIRPLANE_PATHS, AIRPLANE_VIEWBOX } from '../../../components/brand/airplane.ts'
 import { delay, useCountUp, useInView } from './midnightMotion.ts'
 import './midnight.css'
+import '../../../styles/sky.css'
 
 /**
  * Building blocks of the Midnight Journey look (trip details page). Styles live in
