@@ -7,6 +7,7 @@ import {
   SceneTransforms,
   type Scene,
 } from 'cesium'
+import { airplaneSvg } from '../../components/brand/airplane.ts'
 
 /**
  * The HOME flight route (reference 1): a dashed orange arc that rises off the Earth on both
@@ -68,12 +69,8 @@ function hiddenByEarth(camera: Cartesian3, point: Cartesian3): boolean {
   return near > 0 && near < length
 }
 
-const PLANE_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(90 32 32)">
-<path d="M32 4c2.6 0 4 2.4 4 5.6V24l22 12.6v5.2L36 35v12.4l7 5v4.2l-11-3.2-11 3.2v-4.2l7-5V35L6 41.8v-5.2L28 24V9.6C28 6.4 29.4 4 32 4z" fill="#fff"/>
-<path d="M28 50.6 21 55.4v1.2l11-3.2 11 3.2v-1.2l-7-4.8z" fill="#ff740f"/>
-<path d="M14 33.5l-3 1.7v4.4l3-1zM50 33.5l3 1.7v4.4l-3-1z" fill="#f46100"/>
-<path d="M32 4c2.6 0 4 2.4 4 5.6V24l-4 1-4-1V9.6C28 6.4 29.4 4 32 4z" fill="#e8eef6"/>
-</g></svg>`
+/** The brand plane, nose turned to +x so it can follow the route's direction. */
+const PLANE_SVG = airplaneSvg(90)
 
 export class HomeRoute {
   private readonly scene: Scene

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BRAND_NAME, PaperPlaneMark } from '../components/brand/Logo.tsx'
+import { AirplaneMark, BRAND_NAME } from '../components/brand/Logo.tsx'
 import { ArrowRightIcon, CalendarIcon } from '../components/icons.tsx'
 import { type ApiError, toApiError } from '../lib/api/client.ts'
 import { ItineraryView } from '../features/trips/ItineraryView.tsx'
@@ -68,7 +68,7 @@ export default function SharedTripPage({ token }: { token: string }) {
     <div className="fixed inset-0 overflow-y-auto bg-gradient-to-b from-sky to-sky-light">
       <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6 sm:py-10">
         <a href="/" className="flex items-center gap-2 self-start rounded-xl py-1 pr-2">
-          <PaperPlaneMark className="size-8" />
+          <AirplaneMark className="size-8" />
           <span className="text-[1.55rem] leading-none font-extrabold text-navy">{BRAND_NAME}</span>
         </a>
 

@@ -1,5 +1,5 @@
 {
-  "generatedBy": "Curated by the Triply team (descriptions written by the team; sourceUrl = English Wikipedia lookup of the dish).",
+  "generatedBy": "Curated by the Triply team. Descriptions are written by the team. sourceUrl: an English Wikipedia lookup of the dish for the first 177 records; the Turkish Patent and Trademark Office geographical indication registry entry (ci.turkpatent.gov.tr) for the registered products after them. imageUrl: Wikimedia Commons files under free licences, credited in imageAttribution.",
   "records": [
     {
       "countryCode": "TR",
@@ -1239,6 +1239,4304 @@
       "name": "Nyama choma",
       "description": "Grilled meat, usually goat or beef, shared with friends.",
       "sourceUrl": "https://en.wikipedia.org/wiki/Special:Search?search=Nyama+choma&go=Go"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Adana Şalgamı",
+      "description": "A tangy, purple-red fermented drink of black carrot and turnip, made on a sourdough and bulgur base; served cold, often with a kebab, plain or with chilli.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38147",
+      "places": [
+        {
+          "city": "adana",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Adana İçli Köfte",
+      "description": "Football-shaped bulgur shells stuffed with spiced minced lamb, onion and parsley, then boiled in lemony water rather than fried.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1216",
+      "places": [
+        {
+          "city": "adana",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Adana Taş Kadayıfı",
+      "description": "Rounds of porous baked dough folded over walnuts, fried and soaked in syrup; made fresh every day and served at weddings and holidays.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1218",
+      "places": [
+        {
+          "city": "adana",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Adana Bici Bici",
+      "description": "A summer cooler of starch jelly cut into cubes, piled on finely shaved ice, sprinkled with icing sugar and splashed with rose syrup.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1215",
+      "places": [
+        {
+          "city": "adana",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Adıyaman Etsiz Çiğ Köfte",
+      "description": "A meatless çiğ köfte of fine bulgur kneaded for a long time with isot chilli, pepper and tomato paste, walnuts, pomegranate molasses and herbs.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38154",
+      "places": [
+        {
+          "city": "adiyaman",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Adıyaman Kavurmalı Hıtap",
+      "description": "A large round flatbread folded into a half moon over diced meat, onion, fresh garlic, parsley, peppers and chilli flakes, baked on a griddle.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/13182",
+      "places": [
+        {
+          "city": "adiyaman",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kahta Bulgur Pilavı",
+      "description": "Coarse bulgur cooked in chicken broth with shredded chicken, garlic and black pepper, the pilaf served at weddings and holidays across the province.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1663",
+      "places": [
+        {
+          "city": "adiyaman",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Adıyaman Tene Helvası",
+      "description": "A dark sweet of grape molasses and starch cooked until it breaks into small grains, offered at gatherings, condolence visits and festivals.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/13163",
+      "places": [
+        {
+          "city": "adiyaman",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Afyon Kaymağı",
+      "description": "Thick clotted cream from water buffalo milk, its flavour attributed to the local grazing and to poppy-seed pulp in the animals' feed.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37936",
+      "places": [
+        {
+          "city": "afyonkarahisar",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Afyon Sucuğu",
+      "description": "A dry, spiced beef sausage that must contain at least fifteen per cent water buffalo meat.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37934",
+      "places": [
+        {
+          "city": "afyonkarahisar",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Afyon Lokumu",
+      "description": "Turkish delight made in Afyon since the early twentieth century; a traditional treat at engagements and celebrations, known far beyond the town.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38311",
+      "places": [
+        {
+          "city": "afyonkarahisar",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Afyon Dana Tandır",
+      "description": "Boneless veal shank slow-cooked with marrow bones, onion and bay leaf, served on Afyon's own flat pide with roasted tomatoes and peppers.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/8923",
+      "places": [
+        {
+          "city": "afyonkarahisar",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Afyon Kaymaklı Ekmek Kadayıfı",
+      "description": "Stale bread soaked and baked in syrup, then topped with buffalo clotted cream: a dessert that grew out of the local communal feast tradition.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38346",
+      "places": [
+        {
+          "city": "afyonkarahisar",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ağrı Yaprak Döneri",
+      "description": "Thin leaves of young beef layered with tail fat on a vertical spit, roasted beside a wood fire and sliced off in fine shavings.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/6422",
+      "places": [
+        {
+          "city": "agri",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ağrı Haşıl Yemeği",
+      "description": "A plain winter-and-spring dish of bulgur or cracked wheat cooked with butter and, in season, wild asphodel shoots picked in April and May.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/5446",
+      "places": [
+        {
+          "city": "agri",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Doğubayazıt Abdigör Köftesi",
+      "description": "Doğubayazıt's best-known meat dish, a large meatball linked by local tradition to the builders of İshak Paşa Palace and prized as easy on the stomach.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38333",
+      "places": [
+        {
+          "city": "agri",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ağrı Tulum Peyniri",
+      "description": "A crumbly sheep's-milk cheese with a little cow's milk, pressed into skin bags or tubs and aged for at least four months.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/5468",
+      "places": [
+        {
+          "city": "agri",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Aksaray Tulum Kebabı",
+      "description": "A shepherd's dish revived by local restaurants: large pieces of mutton rubbed with spices and slow-cooked in a pit, once sealed inside the animal's skin.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38440",
+      "places": [
+        {
+          "city": "aksaray",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Aksaray Köpük Helva",
+      "description": "A glossy white, half-liquid halva whipped from sugar syrup and the foaming root water of soapwort; eaten with a spoon or with bread.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2343",
+      "places": [
+        {
+          "city": "aksaray",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Aksaray Şeker Böreği",
+      "description": "Oval, holed pastries pressed on a sieve and soaked in syrup, made with tail fat, butter, yoghurt and walnuts; also called kalburabastı.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4670",
+      "places": [
+        {
+          "city": "aksaray",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Gelveri Ekmeği",
+      "description": "A round, soft sourdough loaf from Güzelyurt (old Gelveri) in Cappadocia, still baked the traditional way.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3625",
+      "places": [
+        {
+          "city": "aksaray",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Amasya Misket Elması",
+      "description": "A small, fragrant, crisp red apple grown around Amasya, where a Roman-era mosaic of an apple tree was found.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38182",
+      "places": [
+        {
+          "city": "amasya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Amasya Keşkeği",
+      "description": "Pounded wheat and mutton with chickpeas, marrow and tail fat, slow-cooked for at least twelve hours in an earthenware pot in a wood-fired oven.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/5187",
+      "places": [
+        {
+          "city": "amasya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Amasya Etli Çiçek Bamyası Yemeği",
+      "description": "Small okra pods, fresh or dried, stewed with lamb, tomato, onion and butter and sharpened with lemon juice; a staple of Amasya home cooking.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3627",
+      "places": [
+        {
+          "city": "amasya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Amasya Çöreği",
+      "description": "Half-moon buns of a walnut and butter dough leavened with chickpea water, glazed with sugar and egg yolk halfway through baking.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3490",
+      "places": [
+        {
+          "city": "amasya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ankara Tava",
+      "description": "Lamb forearm and rib meat from the province's sheep-raising districts, cooked and served over rice pilaf.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38138",
+      "places": [
+        {
+          "city": "ankara",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ankara Döneri",
+      "description": "Döner made from the meat of lambs raised in Ankara's sheep-raising districts, sliced from a slowly turning vertical spit.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38140",
+      "places": [
+        {
+          "city": "ankara",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Beypazarı Dolması",
+      "description": "Vine leaves of a thin, vein-free local grape variety rolled tightly around rice and minced lamb with herbs, cooked with tomato paste and lemon.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/789",
+      "places": [
+        {
+          "city": "ankara",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Beypazarı Kurusu",
+      "description": "Small, rusk-like diamond biscuits baked slowly in stone ovens from flour, milk and butter, with no additives; eaten with tea.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38015",
+      "places": [
+        {
+          "city": "ankara",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Me%C5%9Fhur_Beypazar%C4%B1_Kurusu.jpg",
+      "imageAttribution": "KayaZaKi · CC BY 2.5 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ankara Simidi",
+      "description": "A thinner, smaller simit than elsewhere, dipped heavily in grape molasses, which gives it its dark colour; usually eaten warm.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38133",
+      "places": [
+        {
+          "city": "ankara",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Antalya Piyazı",
+      "description": "White beans with a tahini, lemon and garlic dressing: a piyaz made the Antalya way for nearly a century.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38277",
+      "places": [
+        {
+          "city": "antalya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Antalya Serpme Böreği",
+      "description": "A flaky pastry whose dough is stretched paper thin, scattered with butter and folded, served at weddings and religious gatherings; once called fıtır börek.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1863",
+      "places": [
+        {
+          "city": "antalya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Antalya Kabak Tatlısı",
+      "description": "Pumpkin slices candied in sugar, then browned in the oven and served with tahini and crushed walnuts.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/943",
+      "places": [
+        {
+          "city": "antalya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Finike Portakalı",
+      "description": "Oranges grown in the coastal orchards of Finike and its neighbouring villages.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37969",
+      "places": [
+        {
+          "city": "antalya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Alanya Muzu",
+      "description": "Short, sweet dwarf Cavendish bananas grown in the warm microclimate of Alanya.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/5963",
+      "places": [
+        {
+          "city": "alanya",
+          "coversRegion": false
+        },
+        {
+          "city": "antalya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ardahan Kaz Eti",
+      "description": "Whole geese salted with rock salt and dried in the cold open air during winter; a dish for guests and winter feasts.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38675",
+      "places": [
+        {
+          "city": "ardahan",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Hanak Tel Peyniri",
+      "description": "A stringy, pulled cheese made in Hanak from summer milk of local cattle, stretched into fine threads.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1902",
+      "places": [
+        {
+          "city": "ardahan",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Posof Fasulyesi",
+      "description": "A large, glossy, white kidney-shaped climbing bean grown in Posof, with a thick, short-haired pod.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1782",
+      "places": [
+        {
+          "city": "ardahan",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Puçuko",
+      "description": "A winter dish of green beans threaded on string and sun-dried in summer; the dish takes its name from the dried beans.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38353",
+      "places": [
+        {
+          "city": "artvin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Hopa Laz Böreği",
+      "description": "Paper-thin sheets of dough layered around a light custard and baked, a Laz dessert from Hopa on the eastern Black Sea.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38377",
+      "places": [
+        {
+          "city": "artvin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Hopa Hamsili Ekmeği",
+      "description": "A cornbread with salted anchovies, greens and onion baked into the dough, served with cucumber or radish.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/201",
+      "places": [
+        {
+          "city": "artvin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Şavşat Ketesi",
+      "description": "Round, crumbly buns made with the butter of Şavşat and baked on a wood-fired stove.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38656",
+      "places": [
+        {
+          "city": "artvin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Aydın İnciri",
+      "description": "The Sarılop fig of Aydın, eaten fresh in late summer and dried in the sun for the rest of the year.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37933",
+      "places": [
+        {
+          "city": "aydin",
+          "coversRegion": true,
+          "featuredRank": 1
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Söke Keşkeği",
+      "description": "Wheat and beef pounded together after hours of cooking in bone broth, served with browned butter and red pepper.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/14453",
+      "places": [
+        {
+          "city": "aydin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Aydın Yuvarlaması",
+      "description": "Small beef meatballs, floured and fried, then cooked with chickpeas in a buttery tomato and red pepper sauce.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/5186",
+      "places": [
+        {
+          "city": "aydin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Nazilli Pidesi",
+      "description": "Pide from Nazilli and the towns around it, made in four kinds: with mince, with egg and cheese, as a round minced-meat \"rose\" and with tahini.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/281",
+      "places": [
+        {
+          "city": "nazilli",
+          "coversRegion": false
+        },
+        {
+          "city": "aydin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ortaklar Çöp Şiş",
+      "description": "Small cubes of beef threaded on sharpened reeds with a piece of tail fat on top and grilled over charcoal; nothing else is added.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1634",
+      "places": [
+        {
+          "city": "aydin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Nazilli Kar Helvası",
+      "description": "A summer treat of natural mountain snow mixed with sour cherry syrup, made in Nazilli and the six districts around it.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38062",
+      "places": [
+        {
+          "city": "nazilli",
+          "coversRegion": false
+        },
+        {
+          "city": "aydin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Susurluk Tostu",
+      "description": "A toasted sandwich of cheese and/or sujuk in the district's own bread, pressed until crisp and brushed with butter.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38087",
+      "places": [
+        {
+          "city": "balikesir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Susurluk Ayranı",
+      "description": "A frothy ayran whipped by pouring it from a height again and again until it foams; drunk with Susurluk toast.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38086",
+      "places": [
+        {
+          "city": "balikesir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Balıkesir Kaymaklısı",
+      "description": "Ten fried layers of thin pastry with buffalo clotted cream in the middle, finished with cold syrup.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/6342",
+      "places": [
+        {
+          "city": "balikesir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ayvalık Lor Tatlısı",
+      "description": "A baked dessert of fresh, unsalted lor cheese and flour, soaked in syrup.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/6222",
+      "places": [
+        {
+          "city": "balikesir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Manyas Kelle Peyniri",
+      "description": "A hard-rinded, round, semi-hard cheese with small holes and a salty, nutty taste, named after Manyas.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/926",
+      "places": [
+        {
+          "city": "balikesir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bartın Gözlemesi",
+      "description": "A large, thin flatbread folded in four and cooked on a stone griddle over a wood fire, served plain.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4625",
+      "places": [
+        {
+          "city": "bartin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bartın Pirinçli Mantısı",
+      "description": "Thin squares of dough, rolled as fine as pastry, filled with a rice stuffing and folded into small dumplings.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38667",
+      "places": [
+        {
+          "city": "bartin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bartın Beyaz Baklavası",
+      "description": "A white baklava filled with walnuts and starch, rested overnight and baked slowly for hours so it stays pale.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38665",
+      "places": [
+        {
+          "city": "bartin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bartın Şapşap Köftesi",
+      "description": "Meatballs of beef and lamb with cumin and thyme, shaped by slapping the mixture flat between the palms, which gives them their name.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4630",
+      "places": [
+        {
+          "city": "bartin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Batman Piçik Yemeği",
+      "description": "Boiled balls of fine bulgur with no meat or paste, topped with yoghurt and garlicky chilli butter.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/8502",
+      "places": [
+        {
+          "city": "batman",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Batman Şam Böreği",
+      "description": "Batman's version of Şam böreği, a pastry long made across south-eastern Türkiye and a favourite of locals and visitors alike.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38354",
+      "places": [
+        {
+          "city": "batman",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bayburt Lor Dolması",
+      "description": "A dish of fresh lor cheese and wild sorrel (evelik), made in Bayburt for generations from the milk of its upland pastures.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38329",
+      "places": [
+        {
+          "city": "bayburt",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bayburt Kara Pancar Yemeği",
+      "description": "A hearty dish of dried bone-in meat, onion, bulgur, green lentils and dried wild sorrel (evelik).",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2702",
+      "places": [
+        {
+          "city": "bayburt",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bayburt Süt Böreği",
+      "description": "Thin sheets of pastry layered with roasted hazelnuts, baked until golden and soaked in a milk syrup; served in Ramadan, at holidays and weddings.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1542",
+      "places": [
+        {
+          "city": "bayburt",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bayburt Ketesi",
+      "description": "A rolled pastry of a milk, butter and egg-yolk dough with a filling of flour roasted in butter.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38475",
+      "places": [
+        {
+          "city": "bayburt",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bilecik Fırın Kebabı",
+      "description": "Veal leg browned with onion, simmered with sourdough village bread, thinly sliced and baked in its own broth.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/11448",
+      "places": [
+        {
+          "city": "bilecik",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bozüyük Kuzu Kokoreci",
+      "description": "Lamb kokoreç from Bozüyük, rolled from the intestines and caul fat and served in bread in the district's own way.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/11582",
+      "places": [
+        {
+          "city": "bilecik",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Osmaneli Ayva Lokumu",
+      "description": "A matt, brown Turkish delight made from boiled quince purée, its grainy texture tasting as though full of fruit pieces.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1505",
+      "places": [
+        {
+          "city": "bilecik",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Pazaryeri Bozası",
+      "description": "A creamy, thick but drinkable boza fermented from maize flour, pale yellow to golden.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/12004",
+      "places": [
+        {
+          "city": "bilecik",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bingöl Çobantaşı Kavurması",
+      "description": "Bone-in kid goat raised on oak leaves, cooked with nothing but water, salt and its own fat; eaten hot or cold and kept as a winter store.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38365",
+      "places": [
+        {
+          "city": "bingol",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bingöl Burma Kadayıfı",
+      "description": "Thin batter sheets rolled around walnuts into spirals, baked with grape molasses and soaked in syrup.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/14084",
+      "places": [
+        {
+          "city": "bingol",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Sivan Dut Pekmezi",
+      "description": "Molasses boiled down from the white mulberries of Sivan (Servi) in Genç, where some trees are said to be three hundred years old.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1685",
+      "places": [
+        {
+          "city": "bingol",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bitlis Büryan Kebabı",
+      "description": "Salted goat meat hung on hooks over a pot of water inside a sealed tandoor and slow-roasted in the steam and embers.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1444",
+      "places": [
+        {
+          "city": "bitlis",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bitlis İçli Köftesi",
+      "description": "Slightly flattened balls of bulgur filled with twice-minced lean beef, suet and sour pomegranate, shaped by hand.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/10343",
+      "places": [
+        {
+          "city": "bitlis",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bitlis Avşor Çorbası",
+      "description": "A soup of shredded büryan meat and its fat with tomato and pepper paste and chilli, sometimes with tomatoes, green peppers or beans.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/10303",
+      "places": [
+        {
+          "city": "bitlis",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bolu Kabaklı Gözlemesi",
+      "description": "Gözleme filled with the local black pumpkin, a favourite of Bolu's roadside eateries.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/322",
+      "places": [
+        {
+          "city": "bolu",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Mengen Peyniri",
+      "description": "A low-fat, semi-hard cylindrical cheese from Mengen, pale yellow like kaşar; eaten fresh or fried and grilled.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38646",
+      "places": [
+        {
+          "city": "bolu",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bolu Manda Kaymağı",
+      "description": "Thick clotted cream from the milk of Bolu's water buffalo, eaten at breakfast or with desserts.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/302",
+      "places": [
+        {
+          "city": "bolu",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Mudurnu Basma Helva",
+      "description": "A flour halva roasted in oil and finished with a sugar and egg syrup, pressed and served with walnuts.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/845",
+      "places": [
+        {
+          "city": "bolu",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Burdur Şiş Köftesi",
+      "description": "Skewered minced-meat kebabs, traditionally of goat grazed on mountain herbs, grilled and served on thin wheat pide.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38033",
+      "places": [
+        {
+          "city": "burdur",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Burdur Ceviz Ezmesi",
+      "description": "A soft sweet made by kneading ground walnuts with sugar, Burdur's best-known confection.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37998",
+      "places": [
+        {
+          "city": "burdur",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Gölhisar Kavurması",
+      "description": "Beef cooked in its own suet with only salt, in a wide pan over an oak and juniper fire.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4203",
+      "places": [
+        {
+          "city": "burdur",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bursa Döner Kebabı",
+      "description": "Thin slices of lamb and beef roasted on a spit beside a charcoal fire, laid on pide and finished with sizzling butter; the kebab better known as İskender.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2484",
+      "places": [
+        {
+          "city": "bursa",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "İnegöl Köfte",
+      "description": "Small, finger-shaped grilled meatballs of minced beef and lamb with very little seasoning, the speciality of İnegöl's köfte houses.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37916",
+      "places": [
+        {
+          "city": "inegol",
+          "coversRegion": false
+        },
+        {
+          "city": "bursa",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/05/%C4%B0neg%C3%B6l_k%C3%B6fte.jpg",
+      "imageAttribution": "E4024 · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bursa Kestane Şekeri",
+      "description": "Whole peeled chestnuts candied slowly in syrup, made in the Bursa sweet-makers' market since the early twentieth century.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/405",
+      "places": [
+        {
+          "city": "bursa",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bursa Pideli Köfte",
+      "description": "Meatballs seasoned only with pepper and cumin, served over cubes of plain pide with tomato sauce and hot butter.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2405",
+      "places": [
+        {
+          "city": "bursa",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kemalpaşa Tatlısı",
+      "description": "Soft, round dumplings of fresh unsalted cheese, semolina and flour, baked and then soaked in syrup.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38383",
+      "places": [
+        {
+          "city": "mustafakemalpasa",
+          "coversRegion": false
+        },
+        {
+          "city": "bursa",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Kemalpa%C5%9Fa.jpg",
+      "imageAttribution": "E4024 · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ezine Peyniri",
+      "description": "A white brined cheese from a seasonal blend of sheep's, goat's and cow's milk from the hills around Ezine, Bayramiç and Ayvacık.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37967",
+      "places": [
+        {
+          "city": "canakkale",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Ezine_peyniri.jpg",
+      "imageAttribution": "E4024 · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bayramiç Tahin Helvası",
+      "description": "Tahini halva from Bayramiç, beaten with soapwort root water, made since the 1870s in a sesame-growing valley.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3404",
+      "places": [
+        {
+          "city": "canakkale",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Gelibolu Peynir Helvası",
+      "description": "A glossy, cream-yellow sweet kneaded from fresh unsalted cheese, flour and sugar, from Gelibolu.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/10282",
+      "places": [
+        {
+          "city": "canakkale",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Biga Peynir Tatlısı",
+      "description": "Little cakes of fresh unsalted cheese, flour and egg, baked and soaked in syrup; a favourite dessert of Çanakkale.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/6064",
+      "places": [
+        {
+          "city": "canakkale",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Çankırı Bütün Et",
+      "description": "Pieces of goat or lamb coated in onion, cumin, chilli and tomato paste, browned in butter and stewed, served hot with rice pilaf.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3167",
+      "places": [
+        {
+          "city": "cankiri",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ilgaz Keşkeği",
+      "description": "Pounded wheat cooked for hours with chicken and beef until smooth, a dish of Ilgaz's weddings and gatherings.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/12663",
+      "places": [
+        {
+          "city": "cankiri",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Çankırı Kıymalısı",
+      "description": "A closed pide baked in a stone oven, filled with roasted dried mince of goat or beef with onion, parsley and spices.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3005",
+      "places": [
+        {
+          "city": "cankiri",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Çerkeş Lokumu",
+      "description": "Flat, rectangular pastries of a milk and yeast dough, scored with a dough comb and baked; also made in ring form.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/9253",
+      "places": [
+        {
+          "city": "cankiri",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Çorum Leblebisi",
+      "description": "Roasted chickpeas from Çorum, the centre of Türkiye's leblebi making, crisp and lightly golden.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37906",
+      "places": [
+        {
+          "city": "corum",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "İskilip Dolması",
+      "description": "A feast dish of rice and lamb cooked in a large cauldron by master cooks trained through apprenticeship, the centrepiece of İskilip's weddings.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37950",
+      "places": [
+        {
+          "city": "corum",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Çorum Kuru Mantısı",
+      "description": "Dumplings of mince in a thin egg dough, folded with six to eight pleats, fried on copper trays and then cooked in a tomato sauce.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1506",
+      "places": [
+        {
+          "city": "corum",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Çorum Tandır Kebabı",
+      "description": "Young lamb with tail fat slow-cooked over a wood fire inside specially built pit ovens.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/13128",
+      "places": [
+        {
+          "city": "corum",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Babadağ Keşkeği",
+      "description": "Wheat and bone-in lamb or kid cooked separately for hours, then pounded together with wooden mallets until smooth.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/13525",
+      "places": [
+        {
+          "city": "denizli",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Tavas Baklavası",
+      "description": "A baklava made together by neighbours for engagements, weddings and holidays, rolled with traditional tools and best eaten by hand.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38238",
+      "places": [
+        {
+          "city": "denizli",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Tavas Yanık Koyun Yoğurdu",
+      "description": "A thick, firm sheep's-milk yoghurt with a distinctive caramelised, slightly burnt taste.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/10846",
+      "places": [
+        {
+          "city": "denizli",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Denizli Leblebisi",
+      "description": "Roasted chickpeas made in Denizli by its traditional leblebi makers.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37995",
+      "places": [
+        {
+          "city": "denizli",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Diyarbakır Ciğer Kebabı",
+      "description": "Cubes of lamb liver threaded with tail fat, grilled on skewers and served in lavash with sumac, thyme and herbs.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2382",
+      "places": [
+        {
+          "city": "diyarbakir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Diyarbakır Kaburga Dolması",
+      "description": "A whole breast of lamb stuffed with rice, almonds and lamb and slowly cooked until tender.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2913",
+      "places": [
+        {
+          "city": "diyarbakir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Diyarbakır İçli Köftesi",
+      "description": "Boiled bulgur shells with coriander in the dough, stuffed with the lamb of local Karakaş sheep and spices.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2472",
+      "places": [
+        {
+          "city": "diyarbakir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Diyarbakır Burma Kadayıfı",
+      "description": "Fine strands of dough wrapped around walnuts or pistachios, fried and soaked in syrup; made in the city since the nineteenth century.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38110",
+      "places": [
+        {
+          "city": "diyarbakir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Diyarbakır Karpuzu",
+      "description": "Large, thick-rinded watermelons from the banks of the Tigris, harvested from late July and long famous for keeping and travelling well.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37986",
+      "places": [
+        {
+          "city": "diyarbakir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Düzce Köftesi",
+      "description": "Meatballs from the mixed kitchens of the Caucasian and Black Sea migrants who settled around Düzce.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38367",
+      "places": [
+        {
+          "city": "duzce",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Akçakoca Ekşilisi",
+      "description": "A dish of fatty Black Sea bonito cooked in a sour sauce, made in Akçakoca in the fishing season.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/12329",
+      "places": [
+        {
+          "city": "duzce",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Yufkalı Konuralp Pilavı",
+      "description": "Rice from the Konuralp plain cooked with beef, chickpeas and bone broth, covered with a thin sheet of yufka and served hot.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2650",
+      "places": [
+        {
+          "city": "duzce",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Düzce Fındıklı Tahin Helvası",
+      "description": "A tahini halva studded with hazelnuts, its taste resting on carefully controlled boiling by skilled halva makers.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1642",
+      "places": [
+        {
+          "city": "duzce",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Edirne Tava Ciğeri",
+      "description": "Thin slices of calf's liver, floured and fried crisp in oil, served with fried chillies and onion salad.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37971",
+      "places": [
+        {
+          "city": "edirne",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Edirne Ciğer Sarma",
+      "description": "Lamb liver mixed with rice, currants, pine nuts and herbs, wrapped in caul fat and baked.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4822",
+      "places": [
+        {
+          "city": "edirne",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Edirne Badem Ezmesi",
+      "description": "A marzipan of dried and ground Hacı Alibey almonds mixed with syrup, rooted in the Ottoman palace kitchen.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38083",
+      "places": [
+        {
+          "city": "edirne",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Edirne Beyaz Peyniri",
+      "description": "A white brined cheese from the milk of sheep, goats and cows grazing the river deltas of the Tunca, Meriç, Arda and Ergene.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37941",
+      "places": [
+        {
+          "city": "edirne",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Elazığ Sırın Yemeği",
+      "description": "Thin griddle breads rolled up, cut into thick rounds, stood in a tray and drenched in garlic yoghurt and sizzling butter.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7566",
+      "places": [
+        {
+          "city": "elazig",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Palu Tava",
+      "description": "Meat fried with tail fat or suet, butter and peppers, a dish associated with Palu.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/11931",
+      "places": [
+        {
+          "city": "elazig",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Elazığ Orciği",
+      "description": "Walnuts strung on thread and dipped again and again in thickened grape juice during the harvest, then dried.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38231",
+      "places": [
+        {
+          "city": "elazig",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Elazığ Öküzgözü Üzümü",
+      "description": "A large, dark grape grown around Elazığ, the source of the well-known red wine variety of the same name.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37983",
+      "places": [
+        {
+          "city": "elazig",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Erzincan Tulum Peyniri",
+      "description": "A semi-hard, crumbly, tangy cheese from Akkaraman sheep grazing the plateaux above 1,500 metres, pressed into skin bags.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37894",
+      "places": [
+        {
+          "city": "erzincan",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Erzincan Kesme Kadayıfı",
+      "description": "Thin yoghurt-and-egg pastry sheets cut into fine strips, layered with walnuts, baked and soaked in syrup.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2543",
+      "places": [
+        {
+          "city": "erzincan",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kemaliye Lök Tatlısı",
+      "description": "Dried mulberries ground on a stone mill and pounded with walnuts into a dense paste.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/8605",
+      "places": [
+        {
+          "city": "erzincan",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Cimin Üzümü",
+      "description": "A grape grown around Cimin in Erzincan's Üzümlü district, the area's best-known table grape.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37900",
+      "places": [
+        {
+          "city": "erzincan",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Oltu Cağ Kebabı",
+      "description": "Marinated lamb stacked on a horizontal spit and roasted beside a wood fire, then sliced onto skewers and eaten with lavash.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37981",
+      "places": [
+        {
+          "city": "erzurum",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Erzurum Su Böreği",
+      "description": "Layers of boiled yufka filled with local Civil cheese and parsley, cooked on the stove and turned until golden.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/105",
+      "places": [
+        {
+          "city": "erzurum",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Erzurum Kadayıf Dolması",
+      "description": "Palm-sized nests of shredded kadayıf rolled around pounded walnuts, dipped in egg, fried and soaked in syrup.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38019",
+      "places": [
+        {
+          "city": "erzurum",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Erzurum Civil Peyniri",
+      "description": "A low-fat cheese from skimmed cow's milk, pulled into strings as it is kneaded and hung.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37987",
+      "places": [
+        {
+          "city": "erzurum",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Erzurum Et Kavurması",
+      "description": "Beef seared at high heat with only salt and a little suet, eaten on its own or kept to add to other dishes.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3722",
+      "places": [
+        {
+          "city": "erzurum",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Eskişehir Çiğböreği",
+      "description": "Half-moon pastries of thin dough filled with minced meat, onion and pepper, fried until crisp; a dish brought to Eskişehir by Crimean Tatars.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38024",
+      "places": [
+        {
+          "city": "eskisehir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Eskişehir Balaban Kebap",
+      "description": "Grilled beef kebabs or meatballs layered over pide soaked in broth, with yoghurt, tomato sauce and hot butter.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/13183",
+      "places": [
+        {
+          "city": "eskisehir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Eskişehir Met Helvası",
+      "description": "A pulled-sugar sweet of flour, butter and sugar spun into fine threads and cut into short rolls, named after a children's street game.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38026",
+      "places": [
+        {
+          "city": "eskisehir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Eskişehir Simidi",
+      "description": "A twisted simit dipped hot in diluted fig molasses, coated in sesame and baked crisp in oak-fired stone ovens.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1482",
+      "places": [
+        {
+          "city": "eskisehir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Antep Katmeri",
+      "description": "Paper-thin dough folded over clotted cream and crushed pistachios and baked quickly, a breakfast mentioned in the Dede Korkut tales.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38153",
+      "places": [
+        {
+          "city": "gaziantep",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Antep Beyranı",
+      "description": "A breakfast soup of rice and slow-cooked shredded lamb in a garlicky, peppery broth, sold in Gaziantep's market since the 1880s.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38159",
+      "places": [
+        {
+          "city": "gaziantep",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Gaziantep Alenaziği",
+      "description": "Smoky roasted aubergine mashed with strained yoghurt and garlic, topped with diced or minced lamb; a summer favourite.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1422",
+      "places": [
+        {
+          "city": "gaziantep",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Antep Lahmacunu",
+      "description": "Thin dough spread with hand-chopped lamb, parsley, garlic, tomato and spices, baked quickly in a stone oven.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38260",
+      "places": [
+        {
+          "city": "gaziantep",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Gaziantep İçli Köftesi",
+      "description": "Bulgur and mince shells filled with roasted mince, Antep pistachios and walnuts, then fried or boiled.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2726",
+      "places": [
+        {
+          "city": "gaziantep",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Antep Fıstığı",
+      "description": "The pistachio cultivated around Gaziantep, from the Uzun, Kırmızı, Halebi and Ohadi varieties; the city's baklava and many of its sweets are built on it.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37889",
+      "places": [
+        {
+          "city": "gaziantep",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Giresun Tombul Fındığı",
+      "description": "A round, plump, thin-shelled hazelnut from the Giresun coast, known for its high kernel yield.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37899",
+      "places": [
+        {
+          "city": "giresun",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Giresun Fındık Ezmesi",
+      "description": "A sweet hazelnut paste made from Giresun's registered hazelnut varieties.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38642",
+      "places": [
+        {
+          "city": "giresun",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Görele Dondurması",
+      "description": "An ice cream of milk, salep, sugar and liquorice-root extract, made in Görele for about two centuries and served at holidays and weddings.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38560",
+      "places": [
+        {
+          "city": "giresun",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Giresun Fındık Ezmeli Kadayıf Tatlısı",
+      "description": "Shredded kadayıf cooked with butter and double-roasted Giresun hazelnuts, soaked in a cold milk syrup and dusted with ground hazelnut.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4422",
+      "places": [
+        {
+          "city": "giresun",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Gümüşhane Dut Pestili",
+      "description": "Thin sheets of dried mulberry pulp, a fruit leather from Gümüşhane's orchards.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37939",
+      "places": [
+        {
+          "city": "gumushane",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Gümüşhane Kömesi",
+      "description": "Walnuts strung on thread and dipped in thickened mulberry or grape juice, then dried; Gümüşhane's version of the fruit-and-nut roll.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37938",
+      "places": [
+        {
+          "city": "gumushane",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Gümüşhane Sironu",
+      "description": "Rolls of thin dough baked and then covered in garlic yoghurt and butter, served warm or cold as a starter.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38116",
+      "places": [
+        {
+          "city": "gumushane",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Gümüşhane Deleme Peyniri",
+      "description": "A cheese from naturally soured curd that is boiled in full-fat milk, kneaded and shaped until smooth.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38535",
+      "places": [
+        {
+          "city": "gumushane",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Hakkari Kadesi",
+      "description": "A filled bread brushed with egg and scattered with sesame or nigella seeds, baked in Hakkâri's ovens.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7188",
+      "places": [
+        {
+          "city": "hakkari",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Hakkâri Doleme",
+      "description": "A dish of meat and bulgur closely tied to Hakkâri and its districts, made for large family meals.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38357",
+      "places": [
+        {
+          "city": "hakkari",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Yüksekova Çirek Peyniri",
+      "description": "A sheep's-milk cheese whose curd is boiled, rolled out like yufka, spread with lor and rolled up; made in spring and summer in Yüksekova.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1686",
+      "places": [
+        {
+          "city": "hakkari",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Antakya Künefesi",
+      "description": "Two layers of shredded kadayıf with fresh unsalted cheese between them, baked in butter and soaked in syrup; served hot.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37968",
+      "places": [
+        {
+          "city": "antakya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Hatay Tepsi Kebabı",
+      "description": "Hand-minced beef or beef and lamb with Samandağ pepper and parsley, spread in a tray and baked.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/10365",
+      "places": [
+        {
+          "city": "antakya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Hatay Oruğu",
+      "description": "Bulgur shells stuffed with spiced mince, made in Hatay in the torpedo-shaped kibbe style.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/5084",
+      "places": [
+        {
+          "city": "antakya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Hatay Humusu",
+      "description": "Chickpeas blended with tahini, lemon and garlic, finished in Hatay's way with olive oil, butter, pine nuts, chilli and pickles.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/10423",
+      "places": [
+        {
+          "city": "antakya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Antakya Kağıt Kebabı",
+      "description": "Minced beef with peppers, parsley and garlic, spread into a disc and baked on greased paper; locally called lahme bil varka.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/646",
+      "places": [
+        {
+          "city": "antakya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Iğdır Bozbaş Yemeği",
+      "description": "A stew of chickpeas, lamb shank, turmeric, onion and tomato, with its own way of serving and eating.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2846",
+      "places": [
+        {
+          "city": "igdir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Iğdır Taş Köfte Yemeği",
+      "description": "A meatball dish made with lamb and mutton from Iğdır's sheep-raising districts.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38314",
+      "places": [
+        {
+          "city": "igdir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Iğdır Kayısısı",
+      "description": "Large, tasty apricots, mostly of the Şalak variety, from Iğdır and Kağızman.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38397",
+      "places": [
+        {
+          "city": "igdir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Isparta Kabune Pilavı",
+      "description": "A pilaf of rice, local chickpeas and the meat of herb-grazed lambs and calves, cooked with sheep or goat butter in tinned copper pots.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38072",
+      "places": [
+        {
+          "city": "isparta",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Senirkent Banağı",
+      "description": "Bone-in leg meat and split marrow bones simmered for hours, served over pide or stale bread soaked in the broth.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1586",
+      "places": [
+        {
+          "city": "isparta",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Uluborlu Kuyruğu Sulu Böreği",
+      "description": "Half-moon pastries of thin dough filled with chopped mutton and onion, cooked on a griddle.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1843",
+      "places": [
+        {
+          "city": "isparta",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Silivri Yoğurdu",
+      "description": "A thick, yellowish yoghurt with a rough, heavy skin of cream on top, made from cow's, sheep's or buffalo milk.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/5888",
+      "places": [
+        {
+          "city": "istanbul",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "İzmir Gevreği",
+      "description": "A ring of dough dipped hot in grape molasses, coated in sesame and baked twice for a crisp crust; İzmir's own simit.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3325",
+      "places": [
+        {
+          "city": "izmir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "İzmir Lokması",
+      "description": "Little balls of fermented yeast dough fried and soaked in syrup, handed out in İzmir in memory of the dead and at celebrations.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38041",
+      "places": [
+        {
+          "city": "izmir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "İzmir Şambalisi",
+      "description": "A baked semolina cake made with milk or yoghurt and soaked in syrup.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38042",
+      "places": [
+        {
+          "city": "izmir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Tire Şiş Köfte",
+      "description": "Long, thin kebabs of lean beef, once minced with a cleaver, grilled over charcoal; made in Tire since the early twentieth century.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1845",
+      "places": [
+        {
+          "city": "izmir",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/94/Tire_k%C3%B6ftesi.jpg",
+      "imageAttribution": "E4024 · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Menemen Menemeni",
+      "description": "Menemen as cooked in the town of Menemen: tomatoes, onion, peppers and eggs in olive oil, very juicy, with the egg whites set first.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/8583",
+      "places": [
+        {
+          "city": "izmir",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/My_breakfast_menemen.jpg",
+      "imageAttribution": "Викисамка · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ege İnciri",
+      "description": "The dried figs of the Aegean fig belt: every district of Aydın and seven districts of İzmir — Torbalı, Bayındır, Kiraz, Ödemiş, Tire, Beydağ and Selçuk.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37918",
+      "places": [
+        {
+          "city": "aydin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Maraş Dondurması",
+      "description": "Stretchy ice cream of goat's milk and salep, beaten with long paddles until so firm it is cut with a knife.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38338",
+      "places": [
+        {
+          "city": "kahramanmaras",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Maraş Eli Böğründe",
+      "description": "Beef or lamb baked side by side with tomatoes, green peppers and garlic in a stone oven.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/5465",
+      "places": [
+        {
+          "city": "kahramanmaras",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Maraş Tarhanası",
+      "description": "A tarhana dried in pieces, eaten not only as soup but as a crunchy snack, unlike the powdered kinds elsewhere.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38032",
+      "places": [
+        {
+          "city": "kahramanmaras",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Maraş Biberi",
+      "description": "Kahramanmaraş's red pepper, dried and crushed into the flakes used across Turkish kitchens.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37908",
+      "places": [
+        {
+          "city": "kahramanmaras",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Safranbolu Lokumu",
+      "description": "A glossy Turkish delight long associated with Safranbolu, plain or with additions.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37970",
+      "places": [
+        {
+          "city": "karabuk",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Safranbolu Safranı",
+      "description": "Bright dark-red saffron threads grown around Safranbolu, the town that took its name from the crop.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38008",
+      "places": [
+        {
+          "city": "karabuk",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Safranbolu Kıtırı",
+      "description": "Crisp biscuits with bran, walnuts, hazelnuts and almonds, flavoured with saffron and cinnamon.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/522",
+      "places": [
+        {
+          "city": "karabuk",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Eflani Hindi Bandırması",
+      "description": "A ceremonial dish of turkey cooked in its own fat and served over special breads soaked in the broth.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38363",
+      "places": [
+        {
+          "city": "karabuk",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ermenek Helvası",
+      "description": "A dark halva of grape molasses, tahini and soapwort root water, with no added sugar.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4404",
+      "places": [
+        {
+          "city": "karaman",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Karaman Tahinli Pide",
+      "description": "Pide spread with tahini and butter and baked in a wood-fired stone oven, sometimes with walnuts.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/9104",
+      "places": [
+        {
+          "city": "karaman",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ermenek Batırması",
+      "description": "A salad of fine bulgur, walnuts, onion, tomato, parsley and basil, scooped up with vine or cabbage leaves.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/6582",
+      "places": [
+        {
+          "city": "karaman",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Karaman Guymak Tatlısı",
+      "description": "A dessert of clotted cream cooked with flour and served with comb honey.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7584",
+      "places": [
+        {
+          "city": "karaman",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kars Gravyer Peyniri",
+      "description": "A hard-rinded cow's-milk gruyère with holes, aged six to twelve months for a strong flavour.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/5064",
+      "places": [
+        {
+          "city": "kars",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Kars_gruyere.jpg",
+      "imageAttribution": "E4024 · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kars Kaşarı",
+      "description": "A kaşar cheese made since the early Republic from the rich milk of the Kars plateau.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38112",
+      "places": [
+        {
+          "city": "kars",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kars Kaz Eti",
+      "description": "Native geese fattened in autumn, salted whole and dried in the open air for five to ten days in November.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3402",
+      "places": [
+        {
+          "city": "kars",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kars Ketesi",
+      "description": "A layered bread of yeast dough brushed with butter, folded around a filling and glazed with egg.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/5104",
+      "places": [
+        {
+          "city": "kars",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Taşköprü Kuyu Kebabı",
+      "description": "Meat slow-cooked in a pit oven, a speciality of Taşköprü's rich forest-country kitchen.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38069",
+      "places": [
+        {
+          "city": "kastamonu",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kastamonu Pastırması",
+      "description": "Boneless back meat scored, salted with rock salt, pressed and sun-dried, the traditional pastırma of Kastamonu.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38472",
+      "places": [
+        {
+          "city": "kastamonu",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Taşköprü Sarımsağı",
+      "description": "A white-skinned garlic with tightly packed pink cloves and strong aroma, from Taşköprü.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38009",
+      "places": [
+        {
+          "city": "kastamonu",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Daday Etli Ekmeği",
+      "description": "A closed pide of thin dough filled with mince, onion and spices, baked over a wood fire since the 1950s.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38411",
+      "places": [
+        {
+          "city": "kastamonu",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kayseri Mantısı",
+      "description": "Tiny dumplings of beef and onion in thin squares of egg dough, boiled and served with garlic yoghurt and red pepper butter.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37972",
+      "places": [
+        {
+          "city": "kayseri",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kayseri Yağlaması",
+      "description": "Thin lavash spread with a mince mixture and served stacked with plain or garlic yoghurt, from the vineyard houses of summer.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3563",
+      "places": [
+        {
+          "city": "kayseri",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kayseri Pastırması",
+      "description": "Cured beef that is salted, pressed, dried and coated in çemen, a paste of fenugreek, garlic and paprika.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37898",
+      "places": [
+        {
+          "city": "kayseri",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kayseri Sucuğu",
+      "description": "A dry, finger-shaped fermented beef sausage with a strong taste of garlic and cumin.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37897",
+      "places": [
+        {
+          "city": "kayseri",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kayseri Gül Baklavası",
+      "description": "Thin yufka sheets rolled with walnuts into rose shapes, baked in butter and olive oil and soaked in syrup.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4883",
+      "places": [
+        {
+          "city": "kayseri",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kırıkkale Keskin Tava",
+      "description": "A tava of meat cooked in Keskin's own way in Kırıkkale.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38360",
+      "places": [
+        {
+          "city": "kirikkale",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Karaahmetli Tokmak Köfte",
+      "description": "Large flat patties of chicken, suet, bulgur, onion, garlic and dried mint, cooked over charcoal or fried.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/8744",
+      "places": [
+        {
+          "city": "kirikkale",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kırklareli Hardaliyesi",
+      "description": "A non-alcoholic drink of fresh grape juice fermented with mustard seed, made at the grape harvest.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38092",
+      "places": [
+        {
+          "city": "kirklareli",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kırklareli Eski Kaşar Peyniri",
+      "description": "An aged kaşar cheese from cow's milk, sometimes with sheep's and goat's milk, made with natural rennet.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/6084",
+      "places": [
+        {
+          "city": "kirklareli",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Brakana Tatlısı",
+      "description": "Round, slightly hollowed syrup cakes of flour, milk, egg and butter, from Büyükmandıra.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7643",
+      "places": [
+        {
+          "city": "kirklareli",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kırşehir Çullaması",
+      "description": "A dish of chicken cooked with its broth, butter and flour, named after Kırşehir.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38321",
+      "places": [
+        {
+          "city": "kirsehir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kırşehir Ahi Helvası",
+      "description": "A halva of butter-roasted flour sweetened with honey and milk, with walnuts and no white sugar, dating back to the thirteenth-century Ahi guilds.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7425",
+      "places": [
+        {
+          "city": "kirsehir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kaman Besmeç",
+      "description": "Patties of beef, onion and fine bulgur cooked in olive oil on a griddle or in a pan.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/6007",
+      "places": [
+        {
+          "city": "kirsehir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kaman Cevizi",
+      "description": "A thin-shelled walnut from Kaman with a pale yellow kernel and high kernel ratio.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1103",
+      "places": [
+        {
+          "city": "kirsehir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kilis Katmeri",
+      "description": "Dough stretched paper-thin by hand and folded around clotted cream from the milk of local Kilis goats and Awassi sheep, then baked.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38118",
+      "places": [
+        {
+          "city": "kilis",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kilis Tava",
+      "description": "Hand-minced lamb cooked in a tray with aubergines in summer or potatoes in winter.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4545",
+      "places": [
+        {
+          "city": "kilis",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Cennet Çamuru",
+      "description": "Shredded kadayıf, sugar, ground pistachio and butter crumbled together and topped with clotted cream; known as \"heaven's mud\".",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38413",
+      "places": [
+        {
+          "city": "kilis",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kilis Ekşili Kebabı",
+      "description": "Baked meatballs cooked again in a sour sauce and served with fried, finger-marked pide.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/5562",
+      "places": [
+        {
+          "city": "kilis",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "İzmit Pişmaniyesi",
+      "description": "Fine, cotton-like threads of pulled sugar and roasted flour, a speciality of İzmit.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37896",
+      "places": [
+        {
+          "city": "izmit",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/96/Pismaniye_1_%28Piotr_Kuczynski%29.jpg",
+      "imageAttribution": "Pkuczynski · CC BY 3.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kandıra Manda Yoğurdu",
+      "description": "A firm, white yoghurt made from the milk of Kandıra's water buffalo.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2482",
+      "places": [
+        {
+          "city": "izmit",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "İzmit Simidi",
+      "description": "A twisted simit coated in sesame, crisp outside and soft inside, golden to brown.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38595",
+      "places": [
+        {
+          "city": "izmit",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Karamürsel Simit Dolması",
+      "description": "A long simit baked pale, filled, dipped in milk and egg and fried; a speciality of Karamürsel.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7445",
+      "places": [
+        {
+          "city": "izmit",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Konya Etliekmek",
+      "description": "A long, thin flatbread topped with finely chopped meat and baked in a wood-fired oven, Konya's best-known dish.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38077",
+      "places": [
+        {
+          "city": "konya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Konya Fırın Kebabı",
+      "description": "Boneless lamb or mutton from the shoulder, breast and ribs, seasoned only with salt and slow-roasted in a wood-fired stone oven.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2567",
+      "places": [
+        {
+          "city": "konya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Konya Tiridi",
+      "description": "Bone-in lamb over tandoor bread with strained garlic yoghurt, onions, tomatoes and peppers, drenched in broth and sprinkled with sumac and mint.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2570",
+      "places": [
+        {
+          "city": "konya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Konya Peynir Şekeri",
+      "description": "A large, smooth, usually white hard candy that looks rock-hard but melts easily in the mouth.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38107",
+      "places": [
+        {
+          "city": "konya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kütahya Kaz Tiridi",
+      "description": "Boiled goose laid over dry yufka soaked in the cooking broth, served hot.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4122",
+      "places": [
+        {
+          "city": "kutahya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kütahya Köpük Helvası",
+      "description": "A glossy white, foamy halva of sugar beaten with soapwort root extract and citric acid.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1823",
+      "places": [
+        {
+          "city": "kutahya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kütahya Tosunumu",
+      "description": "A layered pastry of dough spread with poppy-seed paste, rolled out again, filled with lentils and baked.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/11003",
+      "places": [
+        {
+          "city": "kutahya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Tavşanlı Güveci",
+      "description": "Kid goat or beef ribs and shoulder cooked in a salt-lined earthenware pot in a firebrick oven.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4623",
+      "places": [
+        {
+          "city": "kutahya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Malatya Kayısısı",
+      "description": "Malatya's apricots, mainly the Hacıhaliloğlu variety, famous worldwide in their sun-dried form.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37893",
+      "places": [
+        {
+          "city": "malatya",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/74/Hasanbey.jpg",
+      "imageAttribution": "Bayrammurat44 · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Malatya İçli Köftesi",
+      "description": "Bulgur shells filled with beef mince, onion, butter and chilli flakes; Malatya's içli köfte.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2762",
+      "places": [
+        {
+          "city": "malatya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Malatya Kağıt Kebabı",
+      "description": "Lamb ribs, shoulder and neck wrapped in greased paper and slow-cooked in a copper pan in an oak-fired stone oven.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2649",
+      "places": [
+        {
+          "city": "malatya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Malatya Analı Kızlı Köfte",
+      "description": "\"Mother and daughter\" meatballs: stuffed bulgur balls and small plain ones cooked together in a tangy broth.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4026",
+      "places": [
+        {
+          "city": "malatya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Malatya Köpük Pestili",
+      "description": "A fruit leather of grape juice, sugar and wheat flour beaten until foamy and dried in sheets.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38597",
+      "places": [
+        {
+          "city": "malatya",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Manisa Mesir Macunu",
+      "description": "A paste of forty-one spices and herbs, linked to Hafsa Sultan and handed out each spring at Manisa's Mesir Festival.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38106",
+      "places": [
+        {
+          "city": "manisa",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Salihli Odun Köfte",
+      "description": "Meatballs grilled on wooden skewers over charcoal, a speciality of Salihli.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37975",
+      "places": [
+        {
+          "city": "salihli",
+          "coversRegion": false
+        },
+        {
+          "city": "manisa",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Akhisar Köfte",
+      "description": "Meatballs of Alaca beef from the rib, neck and shoulder with a little fat, the speciality of Akhisar.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38297",
+      "places": [
+        {
+          "city": "manisa",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/92/Akhisar_k%C3%B6fte.jpg",
+      "imageAttribution": "Pragdon · CC0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Manisa Sultani Çekirdeksiz Üzümü",
+      "description": "Seedless Sultana grapes, green-yellow and thin-skinned, eaten fresh, dried into raisins or pressed.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38399",
+      "places": [
+        {
+          "city": "manisa",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Mardin Sembusek",
+      "description": "Thin crescent pastries filled with spiced minced meat, a classic of Mardin's kitchen.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37990",
+      "places": [
+        {
+          "city": "mardin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Mardin Kaburga Dolması",
+      "description": "A whole breast of lamb stuffed with rice, spiced meat and chickpeas or almonds and slow-cooked.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37984",
+      "places": [
+        {
+          "city": "mardin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Mardin Kibe",
+      "description": "Large stuffed bulgur balls of the Mardin kitchen, filled with spiced minced meat and boiled.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37989",
+      "places": [
+        {
+          "city": "mardin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Mardin Harire",
+      "description": "A sweet of grape molasses, sugar and flour cooked with cinnamon and allspice, cooled and topped with walnuts.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7745",
+      "places": [
+        {
+          "city": "mardin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Mersin Tantunisi",
+      "description": "Finely chopped beef cooked with cottonseed oil on a wide domed pan and rolled in thin lavash.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38131",
+      "places": [
+        {
+          "city": "mersin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Mersin Cezeryesi",
+      "description": "Carrot paste with spices, shaped around or rolled in pistachios, hazelnuts or walnuts.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37907",
+      "places": [
+        {
+          "city": "mersin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Tarsus Humusu",
+      "description": "Hummus made in Tarsus since the 1920s and part of the town's Hıdırellez festivities at the Cave of the Seven Sleepers.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38283",
+      "places": [
+        {
+          "city": "tarsus",
+          "coversRegion": false
+        },
+        {
+          "city": "mersin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Tarsus Kebabı",
+      "description": "Mutton and tail fat hand-minced with onion, parsley and red pepper, wrapped on flat skewers and grilled over oak embers.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1063",
+      "places": [
+        {
+          "city": "tarsus",
+          "coversRegion": false
+        },
+        {
+          "city": "mersin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Silifke Yoğurdu",
+      "description": "A thick goat's-milk yoghurt set in earthenware or copper pots; in lean seasons some cow's milk is added.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4482",
+      "places": [
+        {
+          "city": "silifke",
+          "coversRegion": false
+        },
+        {
+          "city": "mersin",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bodrum Çökertme Kebabı",
+      "description": "Fine strips of beef sautéed and laid over crisp matchstick potatoes and garlic yoghurt, finished with butter.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/11404",
+      "places": [
+        {
+          "city": "mugla",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Muğla Saraylısı",
+      "description": "Round pastries of thin yufka rolled around walnuts from Menteşe, baked and soaked in syrup.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38371",
+      "places": [
+        {
+          "city": "mugla",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Datça Nurlu Bademi",
+      "description": "A flat, hard-shelled almond with an intense taste, grown on the Datça peninsula.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4982",
+      "places": [
+        {
+          "city": "mugla",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Muğla Göce Tarhanası",
+      "description": "A tarhana of cracked wheat, wild tarhana herb and strained yoghurt, dried in pieces.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38190",
+      "places": [
+        {
+          "city": "mugla",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Muş Köftesi",
+      "description": "Bulgur and mince shells filled with fatty mince and onion, boiled and then browned in chilli butter.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3284",
+      "places": [
+        {
+          "city": "mus",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Muş Çorti Aşı",
+      "description": "A winter stew of dried vegetables and meat put by in autumn, a dish of Muş's long winters.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38345",
+      "places": [
+        {
+          "city": "mus",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Muş Eski Kaşarı",
+      "description": "An aged kaşar made mainly from the milk of sheep grazing endemic plants, with goat's and cow's milk for balance.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1704",
+      "places": [
+        {
+          "city": "mus",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Nevşehir Testi Kebabı",
+      "description": "Meat and vegetables sealed in an Avanos clay jug with a dough lid, baked for two hours and broken open at the table.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3064",
+      "places": [
+        {
+          "city": "nevsehir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kaymaklı Kuru Kaymağı",
+      "description": "A dry, light, porous half-moon clotted cream with a high fat and protein content, from Kaymaklı village.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4428",
+      "places": [
+        {
+          "city": "nevsehir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Nevşehir Simidi",
+      "description": "The local simit of Nevşehir, a ring bread long associated with the city.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2285",
+      "places": [
+        {
+          "city": "nevsehir",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Niğde Tavası",
+      "description": "Cubes of lamb or mutton with tail fat, garlic, tomatoes and green peppers cooked in a pan.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7392",
+      "places": [
+        {
+          "city": "nigde",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bor Söğürmesi",
+      "description": "Bone-in Akkaraman lamb slow-roasted in stone ovens until it falls apart, a dish of Bor.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38305",
+      "places": [
+        {
+          "city": "nigde",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Niğde Tahinlisi",
+      "description": "A round tahini bread made in Niğde, especially in Ramadan, plain or sweet.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/103",
+      "places": [
+        {
+          "city": "nigde",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ordu Pancar Çorbası",
+      "description": "A soup of black cabbage with beans, corn and a little cornmeal.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7424",
+      "places": [
+        {
+          "city": "ordu",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ordu Sakarca Mıhlaması",
+      "description": "Star-of-Bethlehem leaves, flowers and bulbs cooked with onion and eggs, a spring dish.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/6143",
+      "places": [
+        {
+          "city": "ordu",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ordu Fındıklı Burma Tatlısı",
+      "description": "Thin pastry rolled around chopped hazelnuts, ruched, baked and soaked in syrup.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/6663",
+      "places": [
+        {
+          "city": "ordu",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ordu Pidesi",
+      "description": "A half-open pide filled with minced meat, cheese or diced meat.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/6522",
+      "places": [
+        {
+          "city": "ordu",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Osmaniye Yer Fıstığı",
+      "description": "Peanuts grown in Osmaniye's sandy soils, the best-known peanuts in Türkiye.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37909",
+      "places": [
+        {
+          "city": "osmaniye",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Osmaniye Zorkun Tava",
+      "description": "Lamb with tomatoes, red onion, peppers and garlic cooked on the Zorkun plateau.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7904",
+      "places": [
+        {
+          "city": "osmaniye",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Kadirli Sucuk Ekmek",
+      "description": "Hand-cut beef sausage with garlic and fresh suet, cooked and served in bread.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/13146",
+      "places": [
+        {
+          "city": "osmaniye",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Osmaniye Yoğurtlu Kömbesi",
+      "description": "Spiced rounds of dough made with strained yoghurt and grape molasses, glazed and baked.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/5764",
+      "places": [
+        {
+          "city": "osmaniye",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Rize Muhlaması",
+      "description": "Kolot cheese melted with butter and cornmeal in a copper pan, stirred with a wooden spoon and served hot.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38649",
+      "places": [
+        {
+          "city": "rize",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Rize_Muhlamas%C4%B1.jpg",
+      "imageAttribution": "Aliaciktepe · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Rize Etli Kara Lahana Sarması",
+      "description": "Black cabbage leaves rolled around rice and meat with tomato and pepper paste.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/6562",
+      "places": [
+        {
+          "city": "rize",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Rize Enişte Lokumu",
+      "description": "A 15 cm roll of shortbread-like cookie prepared for wedding guests and sent to the groom after the wedding.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2362",
+      "places": [
+        {
+          "city": "rize",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Rize Baston Ekmek",
+      "description": "A long, stick-shaped bread whose dough is shaped and baked with a skill adapted to Rize's humid climate.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38542",
+      "places": [
+        {
+          "city": "rize",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Adapazarı Islama Köftesi",
+      "description": "Grilled meatballs served on bread dipped in hot broth, a speciality of Adapazarı.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38012",
+      "places": [
+        {
+          "city": "adapazari",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Adapazarı Dartılı Keşkek",
+      "description": "Keşkek made with chicken and wheat and topped with hot, browned butter, cooked for weddings and holidays.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38013",
+      "places": [
+        {
+          "city": "adapazari",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Taraklı Uğut Tatlısı",
+      "description": "A pudding of sprouted wheat pounded in a stone mortar and boiled down, made in Taraklı.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2229",
+      "places": [
+        {
+          "city": "adapazari",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Sakarya Abhaz Peyniri",
+      "description": "A fibrous aged cheese between kaşar and string cheese, introduced by Abkhaz settlers some seven centuries ago.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2230",
+      "places": [
+        {
+          "city": "adapazari",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bafra Pidesi",
+      "description": "A long, very thin pide from Bafra, filled with meat and baked in a wood-fired oven.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37959",
+      "places": [
+        {
+          "city": "samsun",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Çarşamba Keşkeği",
+      "description": "Pounded wheat with chicken, broth and butter, beaten with long-handled wooden paddles.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7805",
+      "places": [
+        {
+          "city": "samsun",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Samsun Kaz Tiridi",
+      "description": "Goose meat over bulgur pilaf and yufka bread, a dish that takes three hours to prepare.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38060",
+      "places": [
+        {
+          "city": "samsun",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Bafra Kaymaklı Lokum",
+      "description": "Turkish delight filled with clotted cream from the buffalo of the Kızılırmak Delta.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38424",
+      "places": [
+        {
+          "city": "samsun",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Siirt Büryan Kebabı",
+      "description": "Lamb slow-cooked in a deep pit oven until tender, Siirt's signature feast dish.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37921",
+      "places": [
+        {
+          "city": "siirt",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Siirt Perde Pilavı",
+      "description": "A domed pilaf of rice with chicken and almonds baked inside a thin pastry crust.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37923",
+      "places": [
+        {
+          "city": "siirt",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Siirt Fıstığı",
+      "description": "A very large pistachio of the Siirt variety, eaten as a snack.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/6110",
+      "places": [
+        {
+          "city": "siirt",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Siirt İçli Köftesi",
+      "description": "A domed bulgur shell filled with lamb mince, rice, onion, parsley and basil.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/10163",
+      "places": [
+        {
+          "city": "siirt",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Sinop Mantısı",
+      "description": "Ear-shaped dumplings of lean beef in thin dough, half served with walnuts, half with garlic yoghurt.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1584",
+      "places": [
+        {
+          "city": "sinop",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Sinop Nokulu",
+      "description": "A roll of hand-stretched pastry filled with raisins and walnuts or with minced meat, made in Sinop for about two centuries.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38057",
+      "places": [
+        {
+          "city": "sinop",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Sinop Lakerdası",
+      "description": "Thick slices of bonito or large bonito dry-salted in coarse salt and cured.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3904",
+      "places": [
+        {
+          "city": "sinop",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Boyabat Sırık Kebabı",
+      "description": "Lamb of the local Karayaka breed roasted on a long pole beside an open fire; also called bandit's kebab.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38575",
+      "places": [
+        {
+          "city": "sinop",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Sivas Köftesi",
+      "description": "Meat from herb-grazed lambs of Sivas's plateaux, grilled as meatballs with vegetables.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37965",
+      "places": [
+        {
+          "city": "sivas",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Sivas Pastırması",
+      "description": "Two-year-old beef salted with fine spring salt, air-dried and coated in çemen.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2822",
+      "places": [
+        {
+          "city": "sivas",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Sivas Katmeri",
+      "description": "A flat, rectangular, salty pastry of a yeast and egg-yolk dough, eaten at breakfast.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38290",
+      "places": [
+        {
+          "city": "sivas",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Divriği Pilavı",
+      "description": "A pilaf built in layers of spiced meat, chickpeas and bulgur and turned out of the pot.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38503",
+      "places": [
+        {
+          "city": "sivas",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Şanlıurfa Çiğ Köfte",
+      "description": "Fine bulgur kneaded for a long time with raw minced meat, isot pepper and spices until it cooks without heat.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37973",
+      "places": [
+        {
+          "city": "sanliurfa",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Urfa Haşhaş Kebabı",
+      "description": "Minced Awassi lamb seasoned with nothing but salt, grilled on skewers and served with flatbread.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38071",
+      "places": [
+        {
+          "city": "sanliurfa",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Hashhash_kebab.jpg",
+      "imageAttribution": "E4024 · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Urfa Ciğer Kebabı",
+      "description": "Cubes of lamb liver grilled on skewers with tail fat, eaten in Şanlıurfa from breakfast onwards with flatbread, onions and isot.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38070",
+      "places": [
+        {
+          "city": "sanliurfa",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Şanlıurfa Biberi",
+      "description": "Isot: Şanlıurfa's dark, oily red pepper flakes, sun-dried and sweated until almost black, with a smoky, raisin-like heat.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37895",
+      "places": [
+        {
+          "city": "sanliurfa",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/56/Flaked_Isot_Chili.jpg",
+      "imageAttribution": "Fornax · CC BY-SA 3.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Siverek Tavası",
+      "description": "Hand-minced mutton with tail fat, tomatoes, hot red peppers and garlic baked in a tray around roasted peppers.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4825",
+      "places": [
+        {
+          "city": "siverek",
+          "coversRegion": false
+        },
+        {
+          "city": "sanliurfa",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Cizre Meyre",
+      "description": "A sour yoghurt dish of pounded wheat, courgettes and wild mint, sometimes with egg.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7944",
+      "places": [
+        {
+          "city": "cizre",
+          "coversRegion": false
+        },
+        {
+          "city": "sirnak",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Beytüşşebap Sehleber Kebabı",
+      "description": "Boneless lamb or mutton cooked between hot, flat slabs of local limestone.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/11384",
+      "places": [
+        {
+          "city": "sirnak",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Cizre Luzine Tatlısı",
+      "description": "A diamond-cut syrup cake of semolina, flour and walnuts, made especially in Ramadan.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3524",
+      "places": [
+        {
+          "city": "cizre",
+          "coversRegion": false
+        },
+        {
+          "city": "sirnak",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Şırnak Soryaz",
+      "description": "Wild soryaz leeks scrambled with onion and egg and served hot, a spring dish of Şırnak.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7943",
+      "places": [
+        {
+          "city": "sirnak",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Tekirdağ Köftesi",
+      "description": "Small, oval meatballs of beef from cattle grazing Tekirdağ's herb-rich pastures, grilled and served with piyaz.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38185",
+      "places": [
+        {
+          "city": "tekirdag",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Tekirda%C4%9FKofte.JPG",
+      "imageAttribution": "CeeGee · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Tekirdağ Peynir Helvası",
+      "description": "A glossy yellow halva of unsalted cheese, sugar, flour and egg yolk.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38186",
+      "places": [
+        {
+          "city": "tekirdag",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Hayrabolu Tatlısı",
+      "description": "A syrup dessert of semolina and unsalted cheese, made in Hayrabolu since 1972.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3282",
+      "places": [
+        {
+          "city": "tekirdag",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Hayrabolu_Dessert.jpg",
+      "imageAttribution": "Harald the Bard · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Çorlu Kuzu Ciğer Sarma",
+      "description": "Lamb liver, rice, currants, pine nuts and herbs wrapped in caul fat and baked, from Çorlu.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7984",
+      "places": [
+        {
+          "city": "corlu",
+          "coversRegion": false
+        },
+        {
+          "city": "tekirdag",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Tokat Kebabı",
+      "description": "Lamb, aubergine, potatoes, tomatoes and peppers hung on a vertical rack and roasted in a wood oven, with garlic.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38104",
+      "places": [
+        {
+          "city": "tokat",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Tokat_kebap.jpg",
+      "imageAttribution": "E4024 · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Tokat Bez Sucuk",
+      "description": "Sausage meat stuffed into cloth casings and dried, a speciality of Tokat.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38593",
+      "places": [
+        {
+          "city": "tokat",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Turhal Yoğurtmacı",
+      "description": "A layered, yeasted bread kneaded and folded many times, once baked for holidays and guests in Turhal.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38074",
+      "places": [
+        {
+          "city": "turhal",
+          "coversRegion": false
+        },
+        {
+          "city": "tokat",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Zile Kömesi",
+      "description": "Walnuts on a string dipped in a thick coating of Narince grape must, starch and flour, then dried.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38117",
+      "places": [
+        {
+          "city": "tokat",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Akçaabat Köftesi",
+      "description": "Beef meatballs with stale bread, suet and garlic, chilled before cooking over charcoal.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38002",
+      "places": [
+        {
+          "city": "trabzon",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Akcaabatkofte.jpg",
+      "imageAttribution": "Original uploader was Cemertem at tr.wikipedia · CC BY-SA 3.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Trabzon Kuymağı",
+      "description": "Stringy cheese melted into butter and cornmeal until it pulls, a Trabzon breakfast.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/9182",
+      "places": [
+        {
+          "city": "trabzon",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Hamsiköy Sütlacı",
+      "description": "A rice pudding from Hamsiköy on the slopes of Zigana, made with the rich milk of the five mountain villages.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38380",
+      "places": [
+        {
+          "city": "trabzon",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/eb/S%C3%BCtla%C3%A7_%28Hamsik%C3%B6y%29.jpg",
+      "imageAttribution": "E4024 · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Vakfıkebir Ekmeği",
+      "description": "A large stone-oven loaf that stays fresh for days, first baked for families heading up to the summer pastures.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38438",
+      "places": [
+        {
+          "city": "trabzon",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Vakf%C4%B1kebir_ekme%C4%9Fi.jpg",
+      "imageAttribution": "E4024 · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Tunceli Şorbik Çorbası",
+      "description": "A soup of meat broth with bulgur or dough, a well-known dish of Tunceli's grain-and-livestock kitchen.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38334",
+      "places": [
+        {
+          "city": "tunceli",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Tunceli Sarımsağı",
+      "description": "A single-clove garlic of the endemic Allium tuncelianum, grown in the fields of Tunceli.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38090",
+      "places": [
+        {
+          "city": "tunceli",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Uşak Baklavası",
+      "description": "Many layers of yufka rolled to 1 mm, filled with walnuts, baked and soaked in syrup.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4263",
+      "places": [
+        {
+          "city": "usak",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Uşak Tarhanası",
+      "description": "A tarhana of fermented flour, yoghurt and vegetables, dried and ground; Uşak's version.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38156",
+      "places": [
+        {
+          "city": "usak",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Uşak Gelin Helvası",
+      "description": "A fibrous halva of sugar, flour, tahini and walnuts, served at weddings.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/4888",
+      "places": [
+        {
+          "city": "usak",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Karahallı Ciğeri",
+      "description": "Calf's liver cooked on a thin griddle with onion and served in bread, from Karahallı.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/6684",
+      "places": [
+        {
+          "city": "usak",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Van Otlu Peyniri",
+      "description": "A sheep's-milk cheese mixed with wild mountain herbs and aged in brine, made for over two centuries in Van and Hakkâri.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38299",
+      "places": [
+        {
+          "city": "van",
+          "coversRegion": true
+        }
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Van_%C3%96zalp_otlu_peyniri.jpg",
+      "imageAttribution": "Samizambak · CC BY-SA 4.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Murtuğa",
+      "description": "A breakfast dish of flour roasted in butter and bound with egg.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38298",
+      "places": [
+        {
+          "city": "van",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Tandırda Van Balığı",
+      "description": "Pearl mullet from Lake Van roasted whole in a tandoor.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/3497",
+      "places": [
+        {
+          "city": "van",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Van Acem Köftesi",
+      "description": "Large meatballs with a boiled egg inside, cooked in a tomato sauce with chickpeas and potatoes.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/11664",
+      "places": [
+        {
+          "city": "van",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Yalova Kivisi",
+      "description": "Hayward kiwis with fuzzy brown skin and bright green flesh, grown in Yalova, Türkiye's first kiwi region.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2445",
+      "places": [
+        {
+          "city": "yalova",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Yozgat Desti Kebabı",
+      "description": "Lamb, tomatoes and peppers sealed with dough in an earthenware jug and baked.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7683",
+      "places": [
+        {
+          "city": "yozgat",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Yozgat Arabaşısı",
+      "description": "A hot, peppery chicken soup served with a set dough of flour that is swallowed in pieces, a winter-night tradition.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38044",
+      "places": [
+        {
+          "city": "yozgat",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Yozgat Çanak Peyniri",
+      "description": "A semi-soft cheese ripened in clay bowls, made by families from the milk of local sheep, goats and cows.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38046",
+      "places": [
+        {
+          "city": "yozgat",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Sorgun Yağlısı",
+      "description": "A round bread of at least seven buttered layers, baked on greased paper in a wood-fired stone oven.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/1528",
+      "places": [
+        {
+          "city": "yozgat",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Devrek Beyaz Baklavası",
+      "description": "A white baklava from Devrek, baked so its top does not brown.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38415",
+      "places": [
+        {
+          "city": "zonguldak",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Zonguldak Malay Yemeği",
+      "description": "Spoonfuls of cornmeal dough topped with three different toppings, from Zonguldak.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7963",
+      "places": [
+        {
+          "city": "zonguldak",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Zonguldak Zılbıt Yemeği",
+      "description": "Borage leaves cooked with beef mince, onion and Taşköprü garlic, finished with egg.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/7962",
+      "places": [
+        {
+          "city": "zonguldak",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Çaycuma Manda Yoğurdu",
+      "description": "A firm yoghurt from the milk of Çaycuma's water buffalo.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38480",
+      "places": [
+        {
+          "city": "zonguldak",
+          "coversRegion": true
+        }
+      ]
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Döner",
+      "description": "Meat seasoned and stacked on a vertical spit, roasted as it turns and carved into thin slices.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/2042",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ad/D%C3%B6ner_kebab_slicing.jpg",
+      "imageAttribution": "CC BY-SA 3.0 · Wikimedia Commons"
+    },
+    {
+      "countryCode": "TR",
+      "city": null,
+      "name": "Ezo Gelin Çorbası",
+      "description": "A soup of red lentils, bulgur and rice cooked with onion, garlic and tomato paste and spiced with mint.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/282"
+    },
+    {
+      "countryCode": "IT",
+      "city": null,
+      "name": "Prosciutto di Parma",
+      "description": "Dry-cured ham from the hills around Parma, aged long, with a sweet, delicate taste.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/37988",
+      "places": [
+        {
+          "city": "parma",
+          "coversRegion": false
+        }
+      ]
+    },
+    {
+      "countryCode": "IT",
+      "city": null,
+      "name": "Parmigiano Reggiano",
+      "description": "A hard, long-aged cow's-milk cheese from the provinces of Parma, Reggio Emilia, Modena and parts of Bologna and Mantua.",
+      "sourceUrl": "https://ci.turkpatent.gov.tr/cografi-isaretler/38040",
+      "places": [
+        {
+          "city": "parma",
+          "coversRegion": false
+        },
+        {
+          "city": "reggio-nellemilia",
+          "coversRegion": false
+        },
+        {
+          "city": "modena",
+          "coversRegion": false
+        },
+        {
+          "city": "bologna",
+          "coversRegion": false
+        }
+      ]
     }
   ]
 }

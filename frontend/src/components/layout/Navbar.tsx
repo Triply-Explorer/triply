@@ -3,10 +3,11 @@ import type { DashboardSection, ExperienceMode } from '../../app/experience.ts'
 import { Logo } from '../brand/Logo.tsx'
 import { CloseIcon, MenuIcon } from '../icons.tsx'
 
-export type NavTarget = 'home' | 'explore' | 'trips' | 'saved'
-/** clear: on the light sky (HOME, dashboard); dark: over space (Explore); floating: a white
- * bar over the city view (destination). */
-export type NavVariant = 'clear' | 'dark' | 'floating'
+export type NavTarget = 'home' | 'explore' | 'trips' | 'world' | 'games'
+/** clear: on the light sky (HOME, Saved); dark: over space (Explore); floating: a white bar
+ * over the city view (destination); midnight: a floating dark glass bar over the dark pages
+ * (My Trips, a trip's journey, My World). */
+export type NavVariant = 'clear' | 'dark' | 'floating' | 'midnight'
 
 interface NavbarProps {
   mode: ExperienceMode
@@ -14,12 +15,15 @@ interface NavbarProps {
   onNavigate: (target: NavTarget) => void
   /** The account control (sign-in menu or the signed-in user), styled for the variant. */
   renderAccount: (variant: NavVariant) => ReactNode
+  /** The dark pages (My Trips, a trip, My World) ask for the dark glass bar. */
+  midnight?: boolean
 }
 
 const LINKS: { target: Exclude<NavTarget, 'home'>; label: string }[] = [
   { target: 'explore', label: 'Explore' },
-  { target: 'trips', label: 'My trips' },
-  { target: 'saved', label: 'Saved' },
+  { target: 'trips', label: 'My Trips' },
+  { target: 'world', label: 'My World' },
+  { target: 'games', label: 'Games' },
 ]
 
 function navVariant(mode: ExperienceMode): NavVariant {
@@ -30,7 +34,8 @@ function navVariant(mode: ExperienceMode): NavVariant {
 
 function activeTarget(mode: ExperienceMode, section: DashboardSection): NavTarget {
   if (mode === 'explore' || mode === 'destination') return 'explore'
-  if (mode === 'dashboard') return section
+  // Saved places are part of Explore now (its "Saved places" filter opens them).
+  if (mode === 'dashboard') return section === 'saved' ? 'explore' : section
   return 'home'
 }
 
@@ -39,6 +44,13 @@ function linkClass(variant: NavVariant, active: boolean): string {
     'relative flex h-11 items-center rounded-full px-5 text-[1.0625rem] font-semibold transition-colors duration-200'
   if (variant === 'dark') {
     return `${base} text-white ${active ? '' : 'text-white/85 hover:text-white'}`
+  }
+  if (variant === 'midnight') {
+    return `${base} h-10 px-4 text-[0.98rem] ${
+      active
+        ? 'bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] ring-1 ring-white/12'
+        : 'text-[#9AAAC0] hover:bg-white/[0.06] hover:text-white'
+    }`
   }
   if (variant === 'floating') {
     return `${base} ${active ? 'bg-sky-light text-navy shadow-[inset_0_0_0_1px_rgb(143_208_245/0.6)]' : 'text-navy hover:bg-sky-light/70'}`
@@ -50,8 +62,14 @@ function linkClass(variant: NavVariant, active: boolean): string {
  * The TRIPLY navigation bar. The same items on every screen, with one look per screen:
  * transparent over the sky, white text over space, a floating white bar over the city.
  */
-export function Navbar({ mode, section, onNavigate, renderAccount }: NavbarProps) {
-  const variant = navVariant(mode)
+export function Navbar({
+  mode,
+  section,
+  onNavigate,
+  renderAccount,
+  midnight = false,
+}: NavbarProps) {
+  const variant = midnight ? 'midnight' : navVariant(mode)
   const active = activeTarget(mode, section)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -85,13 +103,14 @@ export function Navbar({ mode, section, onNavigate, renderAccount }: NavbarProps
 
   const floating = variant === 'floating'
   const dark = variant === 'dark'
+  const night = variant === 'midnight'
 
   return (
     <header
       data-earth-obstacle=""
       data-nav-variant={variant}
       className={`pointer-events-none absolute inset-x-0 top-0 z-40 ${
-        floating ? 'px-3 pt-3 sm:px-4 sm:pt-3' : ''
+        floating || night ? 'px-3 pt-3 sm:px-4 sm:pt-3' : ''
       }`}
     >
       <nav
@@ -99,11 +118,13 @@ export function Navbar({ mode, section, onNavigate, renderAccount }: NavbarProps
         className={`pointer-events-auto relative mx-auto flex items-center gap-3 transition-[background-color,box-shadow,border-radius] duration-500 ${
           floating
             ? 'glass h-16 rounded-2xl bg-white/95! px-3 shadow-[0_10px_30px_-10px_rgb(7_29_64/0.3)] sm:px-5'
-            : 'h-[4.5rem] px-4 sm:h-20 sm:px-8 lg:px-12'
+            : night
+              ? 'h-16 max-w-[78rem] rounded-2xl border border-white/10 bg-[rgb(10_16_30/0.55)] px-3 shadow-[inset_0_1px_0_rgb(255_255_255/0.07),0_18px_50px_-20px_rgb(0_0_0/0.75)] backdrop-blur-xl backdrop-saturate-150 sm:px-5'
+              : 'h-[4.5rem] px-4 sm:h-20 sm:px-8 lg:px-12'
         }`}
       >
         <div className="flex flex-1 items-center">
-          <Logo inverted={dark} onClick={() => navigate('home')} />
+          <Logo inverted={dark || night} onClick={() => navigate('home')} />
         </div>
 
         <ul className="hidden items-center gap-1 md:flex lg:gap-4">
@@ -115,7 +136,7 @@ export function Navbar({ mode, section, onNavigate, renderAccount }: NavbarProps
                   href={
                     link.target === 'explore'
                       ? '?view=explore'
-                      : `?view=dashboard${link.target === 'saved' ? '&section=saved' : ''}`
+                      : `?view=dashboard${link.target === 'trips' ? '' : `&section=${link.target}`}`
                   }
                   aria-current={isActive ? 'page' : undefined}
                   onClick={(event) => {
@@ -125,6 +146,12 @@ export function Navbar({ mode, section, onNavigate, renderAccount }: NavbarProps
                   className={linkClass(variant, isActive)}
                 >
                   {link.label}
+                  {night && isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-1 left-1/2 h-[3px] w-5 -translate-x-1/2 rounded-full bg-[#F47721] shadow-[0_0_12px_2px_rgb(244_119_33/0.65)]"
+                    />
+                  )}
                   {dark && isActive && (
                     <span
                       aria-hidden="true"
@@ -146,7 +173,7 @@ export function Navbar({ mode, section, onNavigate, renderAccount }: NavbarProps
             aria-controls="mobile-navigation"
             onClick={() => setMenuOpen((open) => !open)}
             className={`flex size-11 items-center justify-center rounded-full md:hidden ${
-              dark ? 'text-white hover:bg-white/10' : 'text-navy hover:bg-white/60'
+              dark || night ? 'text-white hover:bg-white/10' : 'text-navy hover:bg-white/60'
             }`}
           >
             {menuOpen ? <CloseIcon className="size-6" /> : <MenuIcon className="size-6" />}
@@ -158,7 +185,11 @@ export function Navbar({ mode, section, onNavigate, renderAccount }: NavbarProps
           <div
             ref={menuRef}
             id="mobile-navigation"
-            className="glass enter-fade absolute inset-x-3 top-[calc(100%+0.25rem)] rounded-2xl p-2 shadow-card md:hidden"
+            className={`enter-fade absolute inset-x-3 top-[calc(100%+0.25rem)] rounded-2xl p-2 md:hidden ${
+              night
+                ? 'border border-white/10 bg-[rgb(12_19_36/0.92)] shadow-[0_24px_60px_-20px_rgb(0_0_0/0.85)] backdrop-blur-xl'
+                : 'glass shadow-card'
+            }`}
           >
             <ul className="flex flex-col">
               {LINKS.map((link) => (
@@ -168,9 +199,13 @@ export function Navbar({ mode, section, onNavigate, renderAccount }: NavbarProps
                     aria-current={active === link.target ? 'page' : undefined}
                     onClick={() => navigate(link.target)}
                     className={`flex h-12 w-full items-center rounded-xl px-4 text-left text-base font-semibold ${
-                      active === link.target
-                        ? 'bg-sky-light text-brand-text'
-                        : 'text-navy hover:bg-sky-light'
+                      night
+                        ? active === link.target
+                          ? 'bg-white/[0.08] text-[#FF9A52]'
+                          : 'text-[#F4F7FC] hover:bg-white/[0.06]'
+                        : active === link.target
+                          ? 'bg-sky-light text-brand-text'
+                          : 'text-navy hover:bg-sky-light'
                     }`}
                   >
                     {link.label}

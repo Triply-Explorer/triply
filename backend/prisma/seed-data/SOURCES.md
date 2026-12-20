@@ -63,3 +63,48 @@ under ODbL.
 ```bash
 npm run db:seed:build-data -- --source <folder> --mledoze-commit <sha>
 ```
+
+## Local foods (`local-foods.json`)
+
+Hand-curated, not generated. Every description is written by the Triply team in English; no
+text, logo or emblem is copied from a source.
+
+**Records 1–177:** dishes of the featured destinations and their countries. `sourceUrl` is an
+English Wikipedia lookup of the dish.
+
+**Records 178–500: Turkish geographical indications.** 323 products from the geographical
+indication registry of the Turkish Patent and Trademark Office (TÜRKPATENT,
+[ci.turkpatent.gov.tr](https://ci.turkpatent.gov.tr/)), read in December 2026.
+- `sourceUrl` links to the product's registry entry (`/cografi-isaretler/<id>`). Each
+  description is based on the registration document (tescil belgesi) linked from that entry:
+  its "Ürünün tanımı ve ayırt edici özellikleri" and "Coğrafi sınır" sections. Scanned
+  documents were read page by page. Two products without a published document (Isparta
+  Elması, Kırklareli Köftesi) were left out.
+- **Registry terms:** the information is free to consult, commercial resale of it is not
+  allowed, and the registry is not meant for bulk download. Triply therefore keeps only the
+  product name, its province and a link, and writes its own descriptions.
+- **Selection:** foods only (dishes and soups, baked goods and desserts, confectionery, meat,
+  cheese and dairy, ice cream, soft drinks, fruit, vegetables, nuts and spices), typically
+  three to six products per province, best known first, so that all 81 provinces are covered.
+  Products already in records 1–177 under another name (Boyoz, Kumru, Balık ekmek, Simit,
+  Gaziantep baklavası, Adana kebabı) were not added again.
+- **Places (`places`, table `local_food_places`):** a product named after a place belongs to
+  that place, not to every province where it is grown or sold:
+  - province-wide product, or a district that is not in the catalog → a regional link
+    (`coversRegion: true`) on the provincial centre, shown as "From <province> Province" in
+    every catalog city of that province;
+  - district in the catalog (Nazilli, Alanya, İnegöl, Tarsus, …) → a city link to the district
+    ("<district> specialty") plus a regional link on the provincial centre;
+  - Antep Fıstığı → Gaziantep only (its registered production area spans 22 provinces);
+  - Ege İnciri → Aydın (its registered boundary is every district of Aydın and seven İzmir
+    districts outside the city of İzmir, none of them in the catalog);
+  - "Geleneksel Ürün Adı" registrations (Döner, Ezo Gelin Çorbası) carry no geographic area and
+    stay country-wide ("Across Türkiye");
+  - foreign registrations: Prosciutto di Parma → Parma; Parmigiano Reggiano → Parma, Reggio
+    Emilia, Modena and Bologna. Hellim / Halloumi was left out: it is registered for the
+    whole island of Cyprus, which a single country code cannot express neutrally.
+- **Images (`imageUrl`, `imageAttribution`):** 21 photos from
+  [Wikimedia Commons](https://commons.wikimedia.org/) under free licences (CC BY, CC BY-SA,
+  public domain), each credited "Author · Licence · Wikimedia Commons". A photo was used only
+  when its file clearly shows that product; every other dish has no picture rather than a
+  stand-in.

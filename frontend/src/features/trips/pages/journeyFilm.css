@@ -1,0 +1,441 @@
+/*
+ * TRIPLY · My Trips film (JourneyFilm.tsx). Every frame is set from the scroll position by the
+ * component (transform and opacity only, plus a corner radius while a scene recedes); this file
+ * holds the look: the pinned stage, the light, the mist, the grain and the letterbox.
+ */
+
+.mt-film {
+  position: relative;
+}
+
+.mt-film-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(70% 60% at 50% 45%, rgb(30 46 78 / 0.55), transparent 75%), #060a14;
+}
+
+.mt-film-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform-origin: 50% 46%;
+  will-change: transform, opacity;
+  box-shadow: 0 60px 140px -40px rgb(0 0 0 / 0.95);
+  contain: paint;
+}
+
+.mt-film-camera {
+  position: absolute;
+  inset: -2%;
+  will-change: transform;
+}
+
+/* Words over the photo: the same shade as the hero, a little deeper at the foot. */
+.mt-film-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(5 8 15 / 0.8) 0%, rgb(5 8 15 / 0.38) 45%, transparent 78%),
+    linear-gradient(0deg, rgb(5 8 15 / 0.92) 0%, rgb(5 8 15 / 0.1) 50%, rgb(5 8 15 / 0.45) 100%);
+}
+
+.mt-film-dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #050811;
+  opacity: 0;
+}
+
+.mt-film-words {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--mt-film-bar) + 2.5rem);
+  display: flex;
+  max-width: 62rem;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding-inline: 1.5rem;
+}
+
+@media (min-width: 40rem) {
+  .mt-film-words {
+    padding-inline: 3.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .mt-film-words {
+    padding-inline: 6rem;
+    bottom: calc(var(--mt-film-bar) + 4rem);
+  }
+}
+
+.mt-film-words [data-film-text] {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.mt-film-title {
+  font-size: clamp(3.2rem, 9vw, 8.6rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: #fff;
+  overflow-wrap: anywhere;
+  text-shadow: 0 10px 60px rgb(0 0 0 / 0.55);
+}
+
+/* A trip's cities share one place: the name changes from one city to the next. */
+.mt-film-titles {
+  display: grid;
+}
+
+.mt-film-titles > * {
+  grid-area: 1 / 1;
+  will-change: transform, opacity;
+}
+
+/* ---- The soul of the city: the frame on the right ------------------------------ */
+
+.mt-soul {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--mt-film-bar) + 6.2rem);
+  right: 1rem;
+  left: 1rem;
+  height: 34svh;
+  overflow: hidden;
+  border-radius: 1.6rem;
+  background: #0a1120;
+  box-shadow:
+    0 40px 100px -30px rgb(0 0 0 / 0.95),
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 0 80px -20px rgb(244 119 33 / 0.35);
+  will-change: transform, opacity;
+}
+
+/* Phones: the city's words sit lower, beneath the frame. */
+.mt-film-has-soul .mt-film-words {
+  gap: 0.8rem;
+}
+
+.mt-film-has-soul .mt-film-title {
+  font-size: clamp(2.8rem, 12vw, 4.4rem);
+}
+
+@media (min-width: 64rem) {
+  .mt-soul {
+    top: calc(var(--mt-film-bar) + 6.5rem);
+    bottom: calc(var(--mt-film-bar) + 2.5rem);
+    right: 7rem;
+    left: auto;
+    width: min(40vw, 42rem);
+    height: auto;
+    border-radius: 2rem;
+  }
+
+  .mt-film-has-soul .mt-film-words {
+    max-width: calc(100vw - min(40vw, 42rem) - 9rem);
+    gap: 1.1rem;
+  }
+
+  .mt-film-has-soul .mt-film-title {
+    font-size: clamp(3.2rem, 7vw, 7.6rem);
+  }
+}
+
+.mt-soul-slot {
+  /* Each kind of moment has its own accent: amber flavours, sand history, sky landmarks,
+     sage nature (the category line, its mark and a faint wash over the photo's foot). */
+  --soul-accent: #ffb27a;
+  --soul-wash: rgb(244 119 33 / 0.16);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: opacity;
+}
+
+.mt-soul-slot[data-kind='history'] {
+  --soul-accent: #f0cf9c;
+  --soul-wash: rgb(214 160 92 / 0.18);
+}
+
+.mt-soul-slot[data-kind='landmark'] {
+  --soul-accent: #9fd6f7;
+  --soul-wash: rgb(88 160 220 / 0.16);
+}
+
+.mt-soul-slot[data-kind='nature'] {
+  --soul-accent: #a9dcb2;
+  --soul-wash: rgb(80 170 110 / 0.17);
+}
+
+.mt-soul-slot[data-kind='city'],
+.mt-soul-slot[data-kind='none'] {
+  --soul-accent: #d7dcef;
+  --soul-wash: rgb(160 170 210 / 0.1);
+}
+
+.mt-soul-category {
+  color: var(--soul-accent);
+}
+
+.mt-soul-rule {
+  background: var(--soul-accent);
+  opacity: 0.8;
+}
+
+.mt-soul-camera {
+  position: absolute;
+  inset: -3%;
+  transform-origin: 50% 46%;
+  will-change: transform;
+}
+
+.mt-soul-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgb(5 8 15 / 0.92) 0%, rgb(5 8 15 / 0.5) 34%, transparent 62%),
+    radial-gradient(120% 60% at 0% 100%, var(--soul-wash), transparent 70%),
+    linear-gradient(180deg, rgb(5 8 15 / 0.45) 0%, transparent 22%);
+}
+
+.mt-soul-words {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+}
+
+@media (min-width: 64rem) {
+  .mt-soul-words {
+    gap: 0.7rem;
+    padding: 2rem 2.2rem 2.2rem;
+  }
+}
+
+.mt-soul-words [data-soul-text] {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* A dish or product with no verified photo: its initial, set large in the display face. */
+.mt-soul-initial {
+  position: absolute;
+  top: 8%;
+  right: 9%;
+  font-size: clamp(8rem, 18vw, 17rem);
+  line-height: 1;
+  color: rgb(255 178 122 / 0.22);
+  text-shadow: 0 0 80px rgb(244 119 33 / 0.45);
+}
+
+.mt-soul-credit {
+  z-index: 2;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
+}
+
+/* The breath of amber light between two moments. */
+.mt-soul-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(70% 60% at 55% 45%, rgb(255 210 173 / 0.55), transparent 70%),
+    radial-gradient(90% 80% at 50% 50%, rgb(244 119 33 / 0.35), transparent 80%);
+}
+
+.mt-film-citycredit {
+  bottom: calc(var(--mt-film-bar) + 0.4rem);
+  max-width: 60%;
+}
+
+.mt-film-credit {
+  bottom: calc(var(--mt-film-bar) + 0.4rem);
+  max-width: 60%;
+}
+
+/* The light and mist the camera flies through between two trips (no blur filter: soft
+   gradients only, cheap to move). */
+.mt-film-mist,
+.mt-film-light {
+  position: absolute;
+  inset: -20%;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.mt-film-mist {
+  background:
+    radial-gradient(38% 30% at 30% 55%, rgb(206 214 230 / 0.55), transparent 70%),
+    radial-gradient(34% 28% at 68% 42%, rgb(255 226 200 / 0.42), transparent 72%),
+    radial-gradient(50% 40% at 50% 70%, rgb(150 166 196 / 0.4), transparent 75%);
+}
+
+.mt-film-light {
+  background:
+    radial-gradient(30% 34% at 62% 38%, rgb(255 178 122 / 0.55), transparent 70%),
+    radial-gradient(60% 50% at 50% 50%, rgb(244 119 33 / 0.18), transparent 75%);
+}
+
+/* A whisper of film grain (static: it costs nothing while the scenes move under it). */
+.mt-film-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The letterbox: a cinema frame while the film runs, opening at the end. */
+.mt-film {
+  --mt-film-bar: 7.5svh;
+}
+
+.mt-film-bar {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 50;
+  height: var(--mt-film-bar);
+  pointer-events: none;
+  background: #03050b;
+}
+
+.mt-film-bar-top {
+  top: 0;
+  transform-origin: top;
+}
+
+.mt-film-bar-bottom {
+  bottom: 0;
+  transform-origin: bottom;
+}
+
+/* The opening title over the first frame. */
+.mt-film-opening {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding-inline: 1.5rem;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 8px 40px rgb(0 0 0 / 0.6);
+}
+
+.mt-film-hint-line {
+  display: block;
+  height: 2.6rem;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, #ffb27a);
+  transform-origin: top;
+  animation: mt-film-hint 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes mt-film-hint {
+  0% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+/* The reel on the side: the scene number and how far the film has run. */
+.mt-film-reel {
+  position: absolute;
+  top: 50%;
+  right: 1.1rem;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+@media (min-width: 40rem) {
+  .mt-film-reel {
+    right: 2.2rem;
+  }
+}
+
+.mt-film-rail {
+  position: relative;
+  display: block;
+  height: 7rem;
+  width: 1px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.mt-film-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #ffd2ad, #f47721);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.mt-film-skip {
+  bottom: calc(var(--mt-film-bar) + 1rem);
+}
+
+/* What the opening's clouds part onto: the first frame, settling like the hero did. */
+.mt-entering .mt-film-first {
+  animation: mt-hero-zoom 1s var(--mj-ease, ease-out) 1.35s both;
+}
+
+.mt-entering .mt-film-opening {
+  animation: mt-fade-in 0.7s ease-out 1.7s both;
+}
+
+/* Phones and modest devices: the same film, quieter (no mist, light or grain). */
+.mt-film-lite {
+  --mt-film-bar: 4svh;
+}
+
+.mt-film-lite .mt-film-mist,
+.mt-film-lite .mt-film-grain {
+  display: none;
+}
+
+.mt-film-lite .mt-film-scene {
+  box-shadow: none;
+}
+
+.mt-film-lite .mt-film-reel {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-film {
+    display: none;
+  }
+}

@@ -13,6 +13,7 @@ export default defineConfig({
       // Dummy signing key for tests only; rate limits raised so the suite's many logins pass.
       JWT_ACCESS_SECRET: 'test-only-jwt-secret-not-used-anywhere-else-0123456789',
       AUTH_RATE_LIMIT_MAX: '1000',
+      INVITE_RATE_LIMIT_MAX: '1000',
     },
     // One shared database: run test files one after another.
     fileParallelism: false,

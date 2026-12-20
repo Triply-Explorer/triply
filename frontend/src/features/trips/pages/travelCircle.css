@@ -1,0 +1,274 @@
+/*
+ * TRIPLY · Travel Circle (My Trips). Every rule hangs off a tc- class. The orbit moves only
+ * with transform and opacity: once when it comes into view (.tc-on), a little more while
+ * hovered, never in a loop. prefers-reduced-motion keeps it still (end of the file).
+ */
+
+@property --tc-spin {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --tc-spin2 {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+/* ---- The surface ---------------------------------------------------------------- */
+
+.tc-surface {
+  background:
+    radial-gradient(60% 90% at 18% 50%, rgb(244 119 33 / 0.16), transparent 70%),
+    radial-gradient(50% 70% at 100% 0%, rgb(90 130 210 / 0.12), transparent 70%),
+    linear-gradient(160deg, rgb(20 30 52 / 0.82), rgb(8 13 25 / 0.92));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 50px 120px -60px rgb(0 0 0 / 0.95);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.tc-stars {
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 0.55), transparent),
+    radial-gradient(1px 1px at 34% 78%, rgb(255 255 255 / 0.35), transparent),
+    radial-gradient(1.5px 1.5px at 58% 14%, rgb(255 210 173 / 0.6), transparent),
+    radial-gradient(1px 1px at 72% 64%, rgb(255 255 255 / 0.3), transparent),
+    radial-gradient(1px 1px at 88% 30%, rgb(255 255 255 / 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 94% 86%, rgb(255 210 173 / 0.4), transparent),
+    radial-gradient(1px 1px at 6% 90%, rgb(255 255 255 / 0.35), transparent);
+}
+
+.tc-empty {
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+}
+
+/* ---- The orbit -------------------------------------------------------------------- */
+
+.tc-orbit {
+  --tc-spin: -80deg;
+  --tc-spin2: 70deg;
+  transition:
+    --tc-spin 3.2s cubic-bezier(0.16, 1, 0.3, 1),
+    --tc-spin2 3.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tc-orbit.tc-on {
+  --tc-spin: 0deg;
+  --tc-spin2: 0deg;
+}
+
+/* While the section is hovered (or a control in it focused) the circle drifts on, then rests. */
+.tc-surface:is(:hover, :focus-within) .tc-orbit.tc-on {
+  --tc-spin: 32deg;
+  --tc-spin2: -26deg;
+  transition-duration: 4.2s;
+}
+
+.tc-glow {
+  background: radial-gradient(
+    circle,
+    rgb(244 119 33 / 0.34),
+    rgb(244 119 33 / 0.08) 45%,
+    transparent 70%
+  );
+  opacity: 0.35;
+  transform: scale(0.85);
+  transition:
+    opacity 1.8s ease,
+    transform 2.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tc-on .tc-glow {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.tc-ring {
+  border: 1px dashed rgb(255 178 122 / 0.22);
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 1.2s ease 0.1s,
+    transform 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s;
+}
+
+.tc-ring-inner {
+  border-style: solid;
+  border-color: rgb(255 255 255 / 0.07);
+}
+
+.tc-on .tc-ring {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.tc-spin {
+  transform: rotate(var(--tc-spin));
+}
+
+.tc-spin-inner {
+  transform: rotate(var(--tc-spin2));
+}
+
+.tc-seat {
+  transform: rotate(var(--a));
+}
+
+/* Each traveller stays upright while the orbit turns (no transition: it follows the turn). */
+.tc-traveller {
+  display: block;
+  transform: translate(-50%, -50%) rotate(calc(-1 * (var(--tc-spin) + var(--a))));
+}
+
+/* …and arrives once, one after another. */
+.tc-pop {
+  display: block;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.8s ease calc(0.35s + var(--i) * 0.14s),
+    transform 1s cubic-bezier(0.34, 1.4, 0.64, 1) calc(0.35s + var(--i) * 0.14s);
+}
+
+.tc-on .tc-pop {
+  opacity: 1;
+  transform: none;
+}
+
+.tc-symbol {
+  color: #c9d3e1;
+  background: rgb(14 22 40 / 0.85);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.22),
+    0 8px 22px -10px rgb(0 0 0 / 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.tc-symbol-warm {
+  color: #ffd2ad;
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 178 122 / 0.55),
+    0 0 22px -4px rgb(244 119 33 / 0.55);
+}
+
+/* "You": the signed-in traveller, on a solid disc so the initials read over the lines. */
+.tc-you {
+  background: #1d1611;
+  box-shadow: 0 0 26px -2px rgb(244 119 33 / 0.7);
+}
+
+.tc-spark {
+  background: #ffd2ad;
+  box-shadow: 0 0 12px 3px rgb(244 119 33 / 0.7);
+  opacity: 0;
+  transition: opacity 1s ease calc(0.4s + var(--i) * 0.12s);
+}
+
+.tc-on .tc-spark {
+  opacity: 1;
+}
+
+.tc-line {
+  stroke: url(#tc-line);
+  stroke-width: 0.45;
+  stroke-linecap: round;
+  fill: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s cubic-bezier(0.65, 0, 0.35, 1) calc(0.9s + var(--i) * 0.12s);
+}
+
+.tc-line-cross {
+  stroke-width: 0.3;
+  opacity: 0.55;
+}
+
+.tc-on .tc-line {
+  stroke-dashoffset: 0;
+}
+
+/* The TRIPLY Earth: an amber atmosphere; it turns once as the circle gathers. */
+.tc-earth {
+  display: block;
+  box-shadow:
+    0 0 0 6px rgb(255 255 255 / 0.04),
+    0 0 50px 6px rgb(244 119 33 / 0.35),
+    0 0 120px 20px rgb(244 119 33 / 0.12);
+}
+
+.tc-earth .logo-earth-strip {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tc-on .tc-earth .logo-earth-strip {
+    animation: logo-earth-turn 14s cubic-bezier(0.2, 0.6, 0.2, 1) 1;
+  }
+}
+
+/* ---- The trip picker ---------------------------------------------------------------- */
+
+.tc-pick {
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.tc-pick:hover,
+.tc-pick:focus-visible {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 178 122 / 0.4),
+    0 18px 44px -26px rgb(244 119 33 / 0.6);
+}
+
+.tc-pick:hover .mt-card-img {
+  transform: scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-orbit,
+  .tc-orbit.tc-on,
+  .tc-surface:is(:hover, :focus-within) .tc-orbit.tc-on {
+    --tc-spin: 0deg;
+    --tc-spin2: 0deg;
+    transition: none;
+  }
+
+  .tc-glow,
+  .tc-ring,
+  .tc-pop,
+  .tc-spark,
+  .tc-line,
+  .tc-pick {
+    transition: none;
+  }
+
+  .tc-glow,
+  .tc-ring,
+  .tc-spark {
+    opacity: 1;
+    transform: none;
+  }
+
+  .tc-pop {
+    opacity: 1;
+    transform: none;
+  }
+
+  .tc-line {
+    stroke-dashoffset: 0;
+  }
+
+  .tc-pick:hover .mt-card-img {
+    transform: none;
+  }
+}

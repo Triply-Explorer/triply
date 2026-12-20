@@ -346,12 +346,16 @@ rows, so it is returned **without pagination**.
 
 | Query parameter | Type | Default | Description |
 |---|---|---|---|
-| `category` | string | all four | `attraction`, `museum`, `restaurant`, `cafe`; comma-separated (`restaurant,cafe`), case-insensitive |
+| `category` | string | `attraction,cafe,museum,restaurant` | `attraction`, `museum`, `restaurant`, `cafe`, `historic`, `nature`; comma-separated (`restaurant,cafe`), case-insensitive. `historic` and `nature` are only returned when named. |
 | `radius` | integer | `5000` | Metres around the city centre, 500–20000 |
 | `limit` | integer | `20` | 1–50 |
+| `expand` | string | — | `area` (additive, optional): also search the destination's whole city / province for sights, see below |
 
 Geoapify keys: attraction → `tourism.attraction,tourism.sights`, museum → `entertainment.museum`,
-restaurant → `catering.restaurant`, cafe → `catering.cafe`. Only named places are requested (`conditions=named`).
+restaurant → `catering.restaurant`, cafe → `catering.cafe`, historic → `heritage`, `building.historic`,
+`tourism.sights.{archaeological_site,castle,city_gate,fort,memorial,monastery,place_of_worship,ruines,tower}`,
+nature → `natural`, `national_park`, `beach`.
+A place matching several is classified museum → historic → nature → cafe → restaurant → attraction. Only named places are requested (`conditions=named`).
 `park`, `nightlife`, `shopping`, `other`, `sort` and `page` are not supported yet (`400`).
 
 **Response `200`** — `data` is `Place[]` (§6.4):
@@ -386,6 +390,26 @@ restaurant → `catering.restaurant`, cafe → `catering.cafe`. Only named place
 `meta.attribution` **must be displayed** (OSM always; Geoapify on the free plan). `name` is the English OSM name (`name:en`) when available, otherwise the local name;
 `localName` holds the local name when it differs (additive field). `id` is the
 Geoapify `place_id` (not a UUID). Cached 24 h (max 500 entries), 8 s timeout (dense cities are slow).
+
+Every answer: places marked closed in OSM (`disused:*`, `was:*`, `abandoned:*`, past `end_date`,
+`opening_hours=closed|off`) are left out; a "café" whose OSM `cuisine` is a meal (kebab, burger,
+pizza, …) is not listed among cafés; the same place is listed once (same Wikidata item or
+Wikipedia article, or the same name within 300 m).
+
+**`expand=area`** (additive). Without it the answer is exactly as above, nearest first. With it:
+- The nearby search answers at once. For `museum`, `historic`, `nature` and `attraction`, unless the nearby
+  list already holds `limit` places with a Wikipedia article / Wikidata item, the backend also
+  searches the destination's administrative area in the background: the smallest OSM boundary
+  (admin_level ≥ 4) named like the city (Aydın → Aydın province, Nazilli → Nazilli district,
+  Paris → the commune; a Turkish provincial centre named apart from its province, such as
+  Antakya, stands for the province), via the Geoapify Boundaries API, up to 100 places, 30 s
+  timeout. Boundaries are cached 30 days, area results 24 h, a failure 1 h.
+- Order: places with a Wikipedia article, then with a Wikidata item, then the rest, each by
+  distance from the city centre (area places can be far: Aphrodisias is ~78 km from Aydın).
+- `meta.area`: `"pending"` (area search running: ask again in a few seconds; sent with
+  `Cache-Control: no-store`), `"complete"` (merged, or not needed), `"unavailable"` (failed,
+  no matching boundary, or a category that is never widened: restaurants and cafés).
+  `meta.areaName`: the area's name once merged (`"Aydın"`), otherwise `null`.
 
 **Errors:** `404 DESTINATION_NOT_FOUND`, `400 VALIDATION_ERROR`, `502 UPSTREAM_ERROR`,
 `503 SERVICE_NOT_CONFIGURED` (no `GEOAPIFY_API_KEY`).
@@ -629,8 +653,10 @@ interface AuthSession {
 
 **Implemented.** Code: `src/{routes,controllers,services,validators,types}/trip*`, migration
 `20261215120000_trips`. Every endpoint requires `Authorization: Bearer <accessToken>` and
-answers `Cache-Control: no-store`. A trip is visible only to its owner: someone else's trip
-answers exactly like a missing one (`404 RESOURCE_NOT_FOUND`). There is no user id in any path
+answers `Cache-Control: no-store`. A trip is visible only to its owner and, once shared, to its
+travellers (§7.8): a trip the user does not travel on answers exactly like a missing one
+(`404 RESOURCE_NOT_FOUND`). On a shared trip, `PUT`/`PATCH` and the destination endpoints
+need role owner or editor, and `DELETE /trips/:tripId` role owner; otherwise `403 FORBIDDEN`. There is no user id in any path
 or body; `id`, `userId`, `createdAt` and `updatedAt` cannot be sent (strict bodies).
 
 | Method & path | Body | Success | Errors |
@@ -680,6 +706,7 @@ interface Trip {
   destinations: TripDestination[];  // order of addition
   createdAt: string;                // ISO 8601 UTC
   updatedAt: string;
+  role: 'OWNER' | 'EDITOR' | 'VIEWER';  // the signed-in user's role (§7.8)
 }
 
 interface TripDestination {
@@ -736,12 +763,25 @@ POST /api/v1/trips/3f0e9c7a-…/destinations      (Budapest again)
 ### 7.4 Local foods
 
 **Implemented.** `GET /destinations/:slug/foods` (🔓, `Cache-Control: public, max-age=300`).
-Curated dishes from `local_foods` (seeded from `prisma/seed-data/local-foods.json`, 177 dishes
-of 46 countries, 64 of them city specialities; `npm run db:seed -- --apply` applies them after
-the catalog). Database only, no external call.
+Curated dishes from `local_foods` and their links in `local_food_places` (seeded from
+`prisma/seed-data/local-foods.json`; `npm run db:seed -- --apply` applies them after the
+catalog). Database only, no external call.
 
-- Order: the destination's own specialities (`scope: "city"`), then the dishes of its country
-  (`scope: "country"`), each by name.
+- `scope: "city"`: linked to this city only (`local_foods.city_id`, or a `local_food_places` row
+  without `covers_region`), e.g. Nazilli pidesi in Nazilli.
+- `scope: "region"` (additive value): linked with `covers_region` to a city of the same country and
+  the same `admin_region`, that city included (in Türkiye: the province). Aydın inciri is
+  "region" in Aydın and in Nazilli, and absent from İzmir. `region` then holds the region's
+  name without GeoNames' " Province" suffix (`"Aydın"`, `"İzmir"`); the client words the label
+  ("From Aydın Province").
+- `scope: "country"`: linked to no city at all.
+- Order: dishes featured for this destination first, by `featuredRank` (1 = most famous); then
+  city, region, country, each by name. A dish linked only to other cities or regions is not
+  listed.
+- `featuredRank` (additive): from `local_food_places.featured_rank` on the link between the dish and
+  this very city (a rank on Aydın's link does not reorder Nazilli, which has its own links). `null`
+  when not featured (and for every dish until migration `20261220120000_local_food_featured_rank`
+  is applied; the endpoint works with or without it).
 - `[]` when nothing is curated for the country yet; `404 DESTINATION_NOT_FOUND` for an unknown
   slug.
 
@@ -750,10 +790,13 @@ interface DestinationFood {
   id: string;                 // UUID
   name: string;               // "Boyoz"
   description: string;        // written by the team
-  scope: 'city' | 'country';
-  sourceUrl: string | null;   // English Wikipedia lookup of the dish
-  imageUrl: string | null;    // null for now
-  imageAttribution: string | null;
+  scope: 'city' | 'region' | 'country';
+  region: string | null;      // "Aydın" when scope is "region", otherwise null (additive)
+  sourceUrl: string | null;   // registry record (ci.turkpatent.gov.tr) or article; older dishes:
+                              // an English Wikipedia lookup
+  imageUrl: string | null;    // a Wikimedia Commons file (upload.wikimedia.org) or null
+  imageAttribution: string | null; // "Author · Licence · Wikimedia Commons" when imageUrl is set
+  featuredRank: number | null;  // 1 = the destination's most famous dish or product (additive)
 }
 ```
 
@@ -925,6 +968,54 @@ interface RoutePlan { order: string[] /* TripDestination.id */; distanceKm: numb
                       legs: { from: string; to: string; distanceKm: number }[] }
 interface RouteSuggestion { current: RoutePlan; suggested: RoutePlan; savingKm: number;
                             alreadyBest: boolean; method: 'exact' | 'heuristic' }
+
+### 7.13 Invitation links
+
+**Implemented** (migration `20261219140000_trip_sharing`, which adds `trip_invites` and
+`trip_members.invite_id` on top of §7.8). A second way to join a trip, next to the e-mail
+invitations of §7.8: the owner creates a link for **editor** or **viewer**; whoever opens it and
+signs in joins the trip with that role. Members, roles, removing and leaving are the same as in
+§7.8. Code: `src/{services,controllers,validators,types}/tripSharing*`, `src/routes/invitation.routes.ts`.
+
+| Method & path | Auth | Body | Success | Errors |
+|---|---|---|---|---|
+| `POST /trips/:tripId/invite-links` | 🔐 owner | `{ role: 'editor' \| 'viewer', expiresInDays?: 1–30 }` (default 7) | `201` `TripInvitation & { token }`; the token is shown **only here** | `400`, `401`, `403`, `404`, `409 CONFLICT` (20 open links), `429` |
+| `GET /trips/:tripId/invite-links` | 🔐 owner | — | `200` `TripInvitation[]`, newest first, never a token | `400`, `401`, `403`, `404` |
+| `DELETE /trips/:tripId/invite-links/:invitationId` | 🔐 owner | — | `204`; revoking twice is fine | `400`, `401`, `403`, `404`, `409 CONFLICT` (already accepted) |
+| `POST /trips/:tripId/leave` | 🔐 editor/viewer | — | `204`; same as `DELETE /trips/:tripId/members/<me>` | `400`, `401`, `404` (also for the owner: delete the trip instead) |
+| `POST /invitations/preview` | 🔓 | `{ token }` | `200` `InvitationPreview` | `400`, `404 RESOURCE_NOT_FOUND`, `410 INVITATION_EXPIRED`, `410 INVITATION_NOT_PENDING` (used or revoked), `429` |
+| `POST /invitations/accept` | 🔐 | `{ token }` | `200` `Trip` (with the new `role`) | `400`, `401`, `404`, `409 CONFLICT` (already on the trip; the link stays usable), `410` as above, `429` |
+
+**Security**
+
+- The token is 32 random bytes in base64url (43 characters). Only its SHA-256 hash is stored.
+  It travels in the JSON body, never in a URL path, so it stays out of access logs, history and
+  `Referer`. Suggested link: `https://<app>/#invite=<token>` (the fragment never reaches a server).
+- A link is single-use: accepting locks the trip row and the link, joins the trip and marks it
+  accepted in one transaction; of two concurrent accepts exactly one succeeds, the other gets `410`.
+- `POST /invitations/preview` and `/accept` share a per-IP limit, `POST …/invite-links` has its
+  own: `INVITE_RATE_LIMIT_MAX` per 15 minutes (default 30), in-memory per API process.
+- The preview shows the trip's name, dates and cities and the inviter's display name; never an
+  e-mail address or an id. Responses never echo a token.
+
+```ts
+interface TripInvitation {
+  id: string;
+  role: 'editor' | 'viewer';
+  status: 'pending' | 'accepted' | 'revoked' | 'expired';
+  createdAt: string; expiresAt: string;
+  acceptedAt: string | null; revokedAt: string | null;
+  acceptedBy: { displayName: string } | null;
+}
+
+interface InvitationPreview {
+  trip: { name: string; startDate: string; endDate: string;
+          destinations: { name: string; country: string; countryCode: string }[] };
+  role: 'editor' | 'viewer';
+  invitedBy: { displayName: string };
+  expiresAt: string;
+}
+```
 ```
 
 ---
@@ -999,8 +1090,9 @@ changed the day meanwhile) and the client reloads.
 
 ### 8.5 Collaboration and sharing
 
-> **Implemented with a simpler shape** — §7.8 and §7.9. Invitations are answered in the app
-> (`/users/me/invitations/:id/accept`), not with an e-mailed token; one share link per trip.
+> **Implemented with a simpler shape** — §7.8, §7.9 and §7.13. E-mail invitations are answered
+> in the app (`/users/me/invitations/:id/accept`); invitation links carry a token in the request
+> body (§7.13); one public share link per trip.
 
 | Method & path | Auth / role | Purpose |
 |---|---|---|

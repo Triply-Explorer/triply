@@ -13,6 +13,10 @@ const ICON_PATHS: Record<PlaceCategory, string> = {
   restaurant:
     'M7 3v8M4.5 3v5.5A2.5 2.5 0 0 0 7 11a2.5 2.5 0 0 0 2.5-2.5V3M7 11v10M17 21V3c-2.2 1.3-3.5 3.8-3.5 7v3H17',
   cafe: 'M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3',
+  // A castle tower: battlements, walls and a gate.
+  historic: 'M5 21V7h2.5V4.5h2V7h5V4.5h2V7H19v14M5 21h14M10 21v-4a2 2 0 0 1 4 0v4M5 11h14',
+  // A mountain with a sun.
+  nature: 'M3 20 9.5 9l4 6.5L16 12l5 8H3zM17 7.5a2 2 0 1 0 0-.01',
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg'

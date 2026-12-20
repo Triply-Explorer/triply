@@ -22,6 +22,8 @@ interface SearchPanelProps {
   /** The results area: list, skeleton, empty or error state, and pagination. */
   children: ReactNode
   notice?: ReactNode
+  /** The results filter: every destination, or only the user's saved places. */
+  scope?: { saved: boolean; savedCount: number | null; onChange: (saved: boolean) => void }
   onQueryChange: (query: string) => void
   onCountryChange: (code: string) => void
   onCountryResult: (code: string) => void
@@ -60,6 +62,7 @@ function SearchPanel({
   status,
   children,
   notice,
+  scope,
   onQueryChange,
   onCountryChange,
   onCountryResult,
@@ -190,6 +193,34 @@ function SearchPanel({
             Close<span className="sr-only"> results</span>
           </button>
         </div>
+
+        {scope !== undefined && (
+          <div
+            role="group"
+            aria-label="Show"
+            className="grid grid-cols-2 gap-1 rounded-full bg-sky-light/70 p-1"
+          >
+            {[false, true].map((saved) => {
+              const active = scope.saved === saved
+              return (
+                <button
+                  key={String(saved)}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => scope.onChange(saved)}
+                  className={`h-9 rounded-full text-sm font-semibold transition-colors ${
+                    active ? 'bg-white text-navy shadow-sm' : 'text-ink-muted hover:text-navy'
+                  }`}
+                >
+                  {saved ? 'Saved places' : 'All destinations'}
+                  {saved && scope.savedCount !== null && (
+                    <span className="ml-1.5 text-ink-muted tabular-nums">{scope.savedCount}</span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        )}
 
         <div className="flex flex-col gap-1">
           <label htmlFor="destination-country" className="text-xs font-medium text-ink-muted">

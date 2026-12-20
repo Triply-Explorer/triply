@@ -2,17 +2,19 @@ import { useEffect, useId, useRef, useState } from 'react'
 import {
   BookmarkIcon,
   ChevronDownIcon,
+  GlobeIcon,
   LogOutIcon,
   SuitcaseIcon,
   UserIcon,
 } from '../../components/icons.tsx'
+import type { DashboardSection } from '../../app/experience.ts'
 import type { NavVariant } from '../../components/layout/Navbar.tsx'
 import { initialsOf, useAuth } from './authContext.ts'
 import DeleteAccountDialog from './DeleteAccountDialog.tsx'
 
 interface AccountMenuProps {
   variant: NavVariant
-  onOpenSection: (section: 'trips' | 'saved') => void
+  onOpenSection: (section: DashboardSection) => void
 }
 
 /**
@@ -50,7 +52,8 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
   }, [open])
 
   const signedIn = status === 'signed-in' && user !== null
-  const dark = variant === 'dark'
+  const night = variant === 'midnight'
+  const dark = variant === 'dark' || night
   const label = signedIn
     ? `Account menu, signed in as ${user.displayName}`
     : variant === 'floating'
@@ -64,7 +67,11 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
         <span
           aria-hidden="true"
           className={`flex size-9 items-center justify-center rounded-full text-sm font-extrabold ${
-            dark ? 'bg-white text-navy' : 'bg-brand-soft text-navy'
+            night
+              ? 'bg-gradient-to-br from-[#FF8A3A] to-[#E2620F] text-white shadow-[0_6px_18px_-6px_rgb(244_119_33/0.7)] ring-1 ring-white/20'
+              : dark
+                ? 'bg-white text-navy'
+                : 'bg-brand-soft text-navy'
           }`}
         >
           {initialsOf(user.displayName)}
@@ -109,8 +116,9 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
     action()
   }
 
-  const itemClass =
-    'flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-navy hover:bg-sky-light'
+  const itemClass = night
+    ? 'flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-[#F4F7FC] transition-colors hover:bg-white/[0.07]'
+    : 'flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-navy hover:bg-sky-light'
 
   return (
     <div ref={rootRef} className="relative">
@@ -130,13 +138,21 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
       {open && (
         <div
           id={menuId}
-          className="enter-fade absolute top-[calc(100%+0.5rem)] right-0 z-50 w-64 rounded-2xl bg-white p-2 text-navy shadow-card ring-1 ring-ink/5"
+          className={`enter-fade absolute top-[calc(100%+0.5rem)] right-0 z-50 w-64 rounded-2xl p-2 ${
+            night
+              ? 'border border-white/10 bg-[rgb(12_19_36/0.92)] text-[#F4F7FC] shadow-[0_24px_60px_-20px_rgb(0_0_0/0.85)] backdrop-blur-xl'
+              : 'bg-white text-navy shadow-card ring-1 ring-ink/5'
+          }`}
         >
           {signedIn ? (
             <>
-              <div className="border-b border-ink/10 px-3 pt-2 pb-3">
+              <div
+                className={`border-b px-3 pt-2 pb-3 ${night ? 'border-white/10' : 'border-ink/10'}`}
+              >
                 <p className="truncate font-bold">{user.displayName}</p>
-                <p className="truncate text-sm text-ink-muted">{user.email}</p>
+                <p className={`truncate text-sm ${night ? 'text-[#9AAAC0]' : 'text-ink-muted'}`}>
+                  {user.email}
+                </p>
               </div>
               <ul className="flex flex-col pt-2">
                 <li>
@@ -146,7 +162,17 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
                     onClick={() => choose(() => onOpenSection('trips'))}
                   >
                     <SuitcaseIcon className="size-5 text-brand" />
-                    My trips
+                    My Trips
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className={itemClass}
+                    onClick={() => choose(() => onOpenSection('world'))}
+                  >
+                    <GlobeIcon className="size-5 text-brand" />
+                    My World
                   </button>
                 </li>
                 <li>
@@ -156,7 +182,7 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
                     onClick={() => choose(() => onOpenSection('saved'))}
                   >
                     <BookmarkIcon className="size-5 text-brand" />
-                    Saved destinations
+                    Saved places
                   </button>
                 </li>
                 <li>
@@ -165,7 +191,7 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
                     className={itemClass}
                     onClick={() => choose(() => void signOut())}
                   >
-                    <LogOutIcon className="size-5 text-slate" />
+                    <LogOutIcon className={`size-5 ${night ? 'text-[#9AAAC0]' : 'text-slate'}`} />
                     Sign out
                   </button>
                 </li>

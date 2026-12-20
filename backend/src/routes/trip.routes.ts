@@ -30,6 +30,13 @@ import {
   removeTrip,
   removeTripDestinationById,
 } from '../controllers/trip.controller.js';
+import {
+  deleteInvitation as deleteInviteLink,
+  getInvitations as getInviteLinks,
+  postInvitation as postInviteLink,
+  postLeave,
+} from '../controllers/tripSharing.controller.js';
+import { invitationCreateRateLimit } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { MAX_PHOTO_BYTES, PHOTO_CONTENT_TYPES } from '../services/photo.service.js';
 
@@ -67,8 +74,13 @@ tripRouter.delete('/:tripId/stops/:stopId/photos/:photoId', removeStopPhoto);
 tripRouter.get('/:tripId/members', getTripMembers);
 tripRouter.patch('/:tripId/members/:userId', patchMember);
 tripRouter.delete('/:tripId/members/:userId', deleteMember);
+tripRouter.post('/:tripId/leave', postLeave);
 tripRouter.post('/:tripId/invitations', postInvitation);
 tripRouter.delete('/:tripId/invitations/:invitationId', deleteInvitation);
+// Invitation links (§7.13): anyone with the link joins with its role; preview/accept are under /invitations.
+tripRouter.post('/:tripId/invite-links', invitationCreateRateLimit, postInviteLink);
+tripRouter.get('/:tripId/invite-links', getInviteLinks);
+tripRouter.delete('/:tripId/invite-links/:invitationId', deleteInviteLink);
 tripRouter.get('/:tripId/share-link', getShareLink);
 tripRouter.post('/:tripId/share-link', postShareLink);
 tripRouter.delete('/:tripId/share-link', deleteShareLink);

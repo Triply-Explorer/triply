@@ -24,10 +24,12 @@ export async function getImages(req: Request<{ slug: string }>, res: Response<Ap
 export async function getPlaces(req: Request<{ slug: string }>, res: Response<ApiDataResponse<Place[], PlacesMeta>>): Promise<void> {
   const { slug } = req.params;
   if (!isDestinationSlug(slug)) throw notFound();
-  const { category, limit, radius } = parseOrThrow(placesQuerySchema, req.query, 'Invalid query parameters');
-  const result = await getDestinationPlaces(slug, { categories: category, limit, radius });
+  const { category, limit, radius, expand } = parseOrThrow(placesQuerySchema, req.query, 'Invalid query parameters');
+  const result = await getDestinationPlaces(slug, { categories: category, limit, radius, expand: expand === 'area' });
   if (result === null) throw notFound();
-  setPublicCatalogCache(res);
+  // A "pending" answer is asked again in a few seconds: no cache may keep it.
+  if (result.meta.area === 'pending') res.set('Cache-Control', 'no-store');
+  else setPublicCatalogCache(res);
   res.status(200).json({ success: true, data: result.places, meta: result.meta });
 }
 

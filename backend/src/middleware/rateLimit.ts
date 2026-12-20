@@ -25,3 +25,7 @@ export const credentialsRateLimit = createRateLimiter(env.AUTH_RATE_LIMIT_MAX);
 export const sessionRateLimit = createRateLimiter(env.AUTH_RATE_LIMIT_MAX * 6);
 /** Password change: requires the current password, so also a guessing target. */
 export const passwordRateLimit = createRateLimiter(env.AUTH_RATE_LIMIT_MAX);
+/** Invitation preview and accept: the token is a guessing target (on top of its 256 bits). */
+export const invitationTokenRateLimit = createRateLimiter(env.INVITE_RATE_LIMIT_MAX);
+/** Creating invitations: bounds link spraying from one address. */
+export const invitationCreateRateLimit = createRateLimiter(env.INVITE_RATE_LIMIT_MAX);

@@ -1,11 +1,13 @@
 import { ApiError, apiBlob, apiGet, apiSend, apiUpload } from '../../lib/api/client.ts'
 import { isRecord } from '../../lib/api/guards.ts'
-import type { TripRole } from './types.ts'
 
 /**
  * The day-by-day itinerary, stop photos, members, invitations, share link and PDF of a trip
  * (backend/docs/api-contract.md §7.6–§7.9). Answers are checked for the fields the UI reads.
  */
+
+/** The signed-in user's role as the itinerary API sends it (api-contract §7.8). */
+export type PlanRole = 'OWNER' | 'EDITOR' | 'VIEWER'
 
 export interface StopPhoto {
   id: string
@@ -53,7 +55,7 @@ export interface TripPlan {
   name: string
   startDate: string
   endDate: string
-  role: TripRole
+  role: PlanRole
   owner: { displayName: string }
   destinations: TripPlanCity[]
   days: TripDay[]
@@ -215,7 +217,7 @@ function toPlan(value: unknown): TripPlan {
   ) {
     throw invalid()
   }
-  return { ...shared, id: value.id, role: value.role as TripRole }
+  return { ...shared, id: value.id, role: value.role as PlanRole }
 }
 
 const tripPath = (tripId: string) => `/trips/${encodeURIComponent(tripId)}`

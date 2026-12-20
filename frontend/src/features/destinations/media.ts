@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { ApiError, apiGet } from '../../lib/api/client.ts'
 import { isRecord } from '../../lib/api/guards.ts'
 import { useApiData } from '../../lib/api/useApiData.ts'
@@ -37,7 +38,7 @@ export interface DestinationPhoto {
   position: string | null
 }
 
-export type PlaceCategory = 'attraction' | 'museum' | 'restaurant' | 'cafe'
+export type PlaceCategory = 'attraction' | 'museum' | 'restaurant' | 'cafe' | 'historic' | 'nature'
 
 export interface Place {
   id: string
@@ -51,9 +52,19 @@ export interface Place {
   distance: number
 }
 
+/**
+ * With `expand=area`: "pending" while the backend also searches the destination's whole city
+ * or province (ask again shortly), "complete" once that is merged in, "unavailable" when it
+ * cannot be done. null: not asked for.
+ */
+export type PlacesAreaStatus = 'pending' | 'complete' | 'unavailable'
+
 export interface PlacesResult {
   places: Place[]
   attribution: Attribution[]
+  area: PlacesAreaStatus | null
+  /** The searched area's name ("Aydın") once merged in, otherwise null. */
+  areaName: string | null
 }
 
 export interface Guide {
@@ -64,7 +75,13 @@ export interface Guide {
   attribution: Attribution[]
 }
 
-const PLACE_CATEGORIES: readonly string[] = ['attraction', 'museum', 'restaurant', 'cafe']
+const PLACE_CATEGORIES: readonly string[] = [
+  'attraction',
+  'museum',
+  'restaurant',
+  'cafe',
+  'historic',
+]
 /** Unsplash's free tier allows ≈50 requests an hour: photos are kept for this browser session. */
 const PHOTO_CACHE_PREFIX = 'triply.photos.'
 const MAX_CACHED_PHOTOS = 6
@@ -212,11 +229,24 @@ export function fetchDestinationPhotos(slug: string, name = ''): Promise<Destina
   )
 }
 
-/** GET /destinations/:slug/places: attractions, museums, restaurants and cafés nearby. */
-export async function fetchPlaces(slug: string, signal: AbortSignal): Promise<PlacesResult> {
+/**
+ * GET /destinations/:slug/places: attractions, museums, restaurants and cafés nearby (one
+ * shared list of 20), or one category only. One category per request keeps dense cities from
+ * crowding museums out of a shared nearest-first list.
+ */
+export async function fetchPlaces(
+  slug: string,
+  signal: AbortSignal,
+  category?: PlaceCategory,
+  limit = 20,
+  expand = false,
+): Promise<PlacesResult> {
+  const params: Record<string, string | number> =
+    category === undefined ? { limit } : { category, limit }
+  if (expand) params.expand = 'area'
   const { data, meta } = await apiGet(`/destinations/${encodeURIComponent(slug)}/places`, {
     signal,
-    params: { limit: 20 },
+    params,
   })
   if (!Array.isArray(data)) throw invalid('places')
   const places = data.flatMap((item): Place[] => {
@@ -245,7 +275,17 @@ export async function fetchPlaces(slug: string, signal: AbortSignal): Promise<Pl
       },
     ]
   })
-  return { places, attribution: isRecord(meta) ? toAttributions(meta.attribution) : [] }
+  const area =
+    isRecord(meta) &&
+    (meta.area === 'pending' || meta.area === 'complete' || meta.area === 'unavailable')
+      ? meta.area
+      : null
+  return {
+    places,
+    attribution: isRecord(meta) ? toAttributions(meta.attribution) : [],
+    area,
+    areaName: isRecord(meta) && typeof meta.areaName === 'string' ? meta.areaName : null,
+  }
 }
 
 /** GET /destinations/:slug/guide: an introduction (Wikipedia when a verified article exists). */
@@ -273,21 +313,164 @@ export function usePlaces(slug: string | null) {
   return useApiData(slug, (signal) => fetchPlaces(slug ?? '', signal))
 }
 
+/** One category of places (its own request and limit). */
+/** Sights worth looking for across the whole city or province, not only near its centre. */
+const AREA_CATEGORIES: readonly PlaceCategory[] = ['museum', 'historic', 'attraction', 'nature']
+/** While the area search runs: ask again after these pauses (about half a minute in all). */
+export const AREA_POLL_DELAYS_MS = [2_500, 4_000, 6_000, 8_000, 10_000]
+
+/**
+ * One category of places. Museums, historic places and attractions also ask for the whole
+ * area: the nearby list shows at once, and while the answer is "pending" it is asked again a
+ * few times; each newer answer replaces the list. A failed follow-up keeps what is shown.
+ */
+export function useCategoryPlaces(slug: string | null, category: PlaceCategory, limit = 12) {
+  const expand = AREA_CATEGORIES.includes(category)
+  const key = slug === null ? null : `${slug}|${category}|${limit}`
+  const first = useApiData(key, (signal) =>
+    fetchPlaces(slug ?? '', signal, category, limit, expand),
+  )
+  const [later, setLater] = useState<{ key: string; data: PlacesResult } | null>(null)
+  const pending = first.data?.area === 'pending'
+
+  useEffect(() => {
+    if (!pending || key === null || slug === null) return
+    const controller = new AbortController()
+    let timer = 0
+    let step = 0
+    const poll = () => {
+      timer = window.setTimeout(() => {
+        fetchPlaces(slug, controller.signal, category, limit, true).then(
+          (result) => {
+            setLater({ key, data: result })
+            step += 1
+            if (result.area === 'pending' && step < AREA_POLL_DELAYS_MS.length) poll()
+          },
+          () => {
+            // The nearby list stays; the next visit asks again.
+          },
+        )
+      }, AREA_POLL_DELAYS_MS[step])
+    }
+    poll()
+    return () => {
+      controller.abort()
+      window.clearTimeout(timer)
+    }
+  }, [pending, key, slug, category, limit])
+
+  const newer = later !== null && later.key === key ? later.data : null
+  return { ...first, data: first.data === null ? null : (newer ?? first.data) }
+}
+
+/** One day of the Open-Meteo forecast (GET /destinations/:slug/weather). */
+export interface ForecastDay {
+  date: string
+  description: string
+  temperatureMin: number
+  temperatureMax: number
+  precipitationProbability: number | null
+}
+
+export interface Forecast {
+  timezone: string
+  days: ForecastDay[]
+}
+
+export async function fetchForecast(slug: string, signal: AbortSignal): Promise<Forecast> {
+  const { data } = await apiGet(`/destinations/${encodeURIComponent(slug)}/weather`, { signal })
+  if (!isRecord(data) || typeof data.timezone !== 'string' || !Array.isArray(data.daily)) {
+    throw invalid('the weather')
+  }
+  const days = data.daily.flatMap((item): ForecastDay[] => {
+    if (
+      !isRecord(item) ||
+      typeof item.date !== 'string' ||
+      typeof item.description !== 'string' ||
+      typeof item.temperatureMin !== 'number' ||
+      typeof item.temperatureMax !== 'number'
+    ) {
+      return []
+    }
+    return [
+      {
+        date: item.date,
+        description: item.description,
+        temperatureMin: item.temperatureMin,
+        temperatureMax: item.temperatureMax,
+        precipitationProbability:
+          typeof item.precipitationProbability === 'number' ? item.precipitationProbability : null,
+      },
+    ]
+  })
+  return { timezone: data.timezone, days }
+}
+
+export function useForecast(slug: string | null) {
+  return useApiData(slug, (signal) => fetchForecast(slug ?? '', signal))
+}
+
 export function useGuide(slug: string | null) {
   return useApiData(slug, (signal) => fetchGuide(slug ?? '', signal))
 }
+
+/**
+ * "city": a speciality of this destination; "region": a dish of its region (in Türkiye its
+ * province); "country": a dish of its whole country.
+ */
+export type FoodScope = 'city' | 'region' | 'country'
 
 /** A curated traditional dish (GET /destinations/:slug/foods). */
 export interface LocalFood {
   id: string
   name: string
   description: string
-  /** "city": a speciality of this destination; "country": a dish of its whole country. */
-  scope: 'city' | 'country'
+  scope: FoodScope
+  /** The region's name ("Aydın") when scope is "region", otherwise null. */
+  region: string | null
+  /** A registry record or an article about the dish (older dishes: a Wikipedia lookup). */
   sourceUrl: string | null
+  /** A Wikimedia Commons file chosen for the dish, or null (the card then looks one up). */
+  imageUrl: string | null
+  imageAttribution: string | null
+  /**
+   * 1 = this destination's most famous dish or product (curated per city), null when not
+   * featured. Older backends do not send it.
+   */
+  featuredRank?: number | null
 }
 
-/** GET /destinations/:slug/foods: city specialities first, then the country's dishes. */
+/**
+ * Where a dish belongs, as the card says it: "Aydın specialty", "From Aydın Province" (a
+ * Turkish province; other regions keep their own name), "Across Türkiye".
+ */
+export function foodScopeLabel(
+  food: Pick<LocalFood, 'scope' | 'region'>,
+  place: { name: string; country: string; countryCode: string | null },
+): string {
+  if (food.scope === 'city') return `${place.name} specialty`
+  if (food.scope === 'region') {
+    if (food.region === null) return 'From this region'
+    return place.countryCode === 'TR' ? `From ${food.region} Province` : `From ${food.region}`
+  }
+  return place.country === '' ? 'Across the country' : `Across ${place.country}`
+}
+
+/** Where a source link leads, for the "Read more" text. */
+export function foodSourceName(sourceUrl: string): string {
+  try {
+    const host = new URL(sourceUrl).hostname
+    if (host === 'ci.turkpatent.gov.tr') return 'the geographical indication registry'
+    if (host.endsWith('.wikipedia.org')) return 'Wikipedia'
+    return host
+  } catch {
+    return 'the source'
+  }
+}
+
+const SCOPES: readonly string[] = ['city', 'region', 'country']
+
+/** GET /destinations/:slug/foods: city specialities, then the region's, then the country's. */
 export async function fetchFoods(slug: string, signal: AbortSignal): Promise<LocalFood[]> {
   const { data } = await apiGet(`/destinations/${encodeURIComponent(slug)}/foods`, { signal })
   if (!Array.isArray(data)) throw invalid('local foods')
@@ -300,17 +483,24 @@ export async function fetchFoods(slug: string, signal: AbortSignal): Promise<Loc
     ) {
       return []
     }
-    const sourceUrl =
-      typeof item.sourceUrl === 'string' && item.sourceUrl.startsWith('https://')
-        ? item.sourceUrl
-        : null
+    const https = (value: unknown) =>
+      typeof value === 'string' && value.startsWith('https://') ? value : null
+    const scope = (SCOPES.includes(item.scope as string) ? item.scope : 'country') as FoodScope
+    const region = typeof item.region === 'string' && item.region !== '' ? item.region : null
+    const imageUrl = https(item.imageUrl)
     return [
       {
         id: item.id,
         name: item.name,
         description: item.description,
-        scope: item.scope === 'city' ? 'city' : 'country',
-        sourceUrl,
+        scope,
+        region,
+        sourceUrl: https(item.sourceUrl),
+        imageUrl,
+        imageAttribution:
+          imageUrl !== null && typeof item.imageAttribution === 'string'
+            ? item.imageAttribution
+            : null,
       },
     ]
   })
