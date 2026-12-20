@@ -1,13 +1,17 @@
 /**
  * Trips and their destinations (api-contract §7.3). Every query is scoped to the signed-in
- * user: a trip of someone else answers exactly like a trip that does not exist (404).
+ * user: a trip they do not travel on answers exactly like a trip that does not exist (404).
+ *
+ * Access (api-contract §7.6): trips.user_id is the owner; other travellers are rows of
+ * trip_members with role EDITOR or VIEWER. Owner and editors change the trip and its cities,
+ * viewers only read it (403 FORBIDDEN), and only the owner deletes it.
  *
  * Dates and instants are formatted by PostgreSQL (to_char), so the API output never depends
  * on the database session time zone or on how the driver parses DATE values.
  */
 import { prisma } from '../config/database.js';
 import { Prisma } from '../generated/prisma/client.js';
-import type { Trip, TripDestination } from '../types/trip.js';
+import type { Trip, TripDestination, TripRole } from '../types/trip.js';
 import { AppError } from '../utils/AppError.js';
 import { continentLabel } from '../utils/continent.js';
 import type { CreateTripBody, UpdateTripBody } from '../validators/trip.validators.js';
@@ -23,6 +27,12 @@ export interface TripPage {
 const tripNotFound = () => new AppError('Trip not found', 404, 'RESOURCE_NOT_FOUND');
 const destinationNotFound = () => new AppError('Destination not found', 404, 'DESTINATION_NOT_FOUND');
 const linkNotFound = () => new AppError('Trip destination not found', 404, 'RESOURCE_NOT_FOUND');
+const forbidden = () => new AppError('Your role on this trip does not allow this', 403, 'FORBIDDEN');
+
+/** Roles that may change a trip's details and cities. */
+export const EDIT_ROLES: readonly TripRole[] = ['owner', 'editor'];
+export const OWNER_ONLY: readonly TripRole[] = ['owner'];
+export const ANY_ROLE: readonly TripRole[] = ['owner', 'editor', 'viewer'];
 
 /** ISO 8601 in UTC with milliseconds, like Date.toISOString(). */
 const iso = (column: Prisma.Sql) =>
@@ -37,6 +47,7 @@ interface TripRow {
   cover_image_url: string | null;
   created_at: string;
   updated_at: string;
+  role: TripRole;
 }
 
 interface DestinationLinkRow {
@@ -55,6 +66,16 @@ interface DestinationLinkRow {
 const TRIP_COLUMNS = Prisma.sql`
   t.id, t.name, ${ymd(Prisma.sql`t.start_date`)} AS start_date, ${ymd(Prisma.sql`t.end_date`)} AS end_date,
   t.cover_image_url, ${iso(Prisma.sql`t.created_at`)} AS created_at, ${iso(Prisma.sql`t.updated_at`)} AS updated_at`;
+
+/**
+ * The user's membership of trip t (alias m) and their role on it: owner when they are
+ * trips.user_id, otherwise their trip_members role, null when they do not travel on it.
+ */
+const memberJoin = (userId: string) =>
+  Prisma.sql`LEFT JOIN trip_members m ON m.trip_id = t.id AND m.user_id = ${userId}::uuid`;
+const roleOf = (userId: string) =>
+  Prisma.sql`CASE WHEN t.user_id = ${userId}::uuid THEN 'owner' ELSE lower(m.role::text) END`;
+const canSee = (userId: string) => Prisma.sql`(t.user_id = ${userId}::uuid OR m.user_id IS NOT NULL)`;
 
 const DESTINATION_COLUMNS = Prisma.sql`
   d.id, d.trip_id, c.slug, c.name, co.name AS country_name, c.country_code, c.continent::text AS continent,
@@ -85,6 +106,7 @@ function toTrip(row: TripRow, destinations: TripDestination[]): Trip {
     destinations,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    role: row.role,
   };
 }
 
@@ -103,9 +125,12 @@ async function destinationsOf(db: Db, tripIds: string[]): Promise<Map<string, Tr
   return byTrip;
 }
 
-async function findOwnTrip(db: Db, userId: string, tripId: string): Promise<Trip> {
+/** A trip the user travels on, with their role. 404 when it does not exist or they are not on it. */
+export async function findTrip(db: Db, userId: string, tripId: string): Promise<Trip> {
   const rows = await db.$queryRaw<TripRow[]>`
-    SELECT ${TRIP_COLUMNS} FROM trips t WHERE t.id = ${tripId}::uuid AND t.user_id = ${userId}::uuid`;
+    SELECT ${TRIP_COLUMNS}, ${roleOf(userId)} AS role
+    FROM trips t ${memberJoin(userId)}
+    WHERE t.id = ${tripId}::uuid AND ${canSee(userId)}`;
   const row = rows[0];
   if (row === undefined) throw tripNotFound();
   const destinations = await destinationsOf(db, [row.id]);
@@ -113,13 +138,27 @@ async function findOwnTrip(db: Db, userId: string, tripId: string): Promise<Trip
 }
 
 /**
- * Locks the user's trip row until the transaction ends, so concurrent changes to the same
- * trip run one after another. 404 when it does not exist or belongs to someone else.
+ * The user's role on a trip, checked against the roles allowed: 404 when they do not travel
+ * on it (nothing is revealed), 403 FORBIDDEN when their role is not enough. With `lock` the
+ * trip row stays locked until the transaction ends, so concurrent changes to the same trip
+ * (and to its travellers) run one after another.
  */
-async function lockOwnTrip(tx: Prisma.TransactionClient, userId: string, tripId: string): Promise<void> {
-  const rows = await tx.$queryRaw<{ id: string }[]>`
-    SELECT id FROM trips WHERE id = ${tripId}::uuid AND user_id = ${userId}::uuid FOR UPDATE`;
-  if (rows.length === 0) throw tripNotFound();
+export async function authorizeTrip(
+  db: Db,
+  userId: string,
+  tripId: string,
+  allowed: readonly TripRole[],
+  lock = false,
+): Promise<TripRole> {
+  const rows = await db.$queryRaw<{ role: TripRole | null }[]>`
+    SELECT ${roleOf(userId)} AS role
+    FROM trips t ${memberJoin(userId)}
+    WHERE t.id = ${tripId}::uuid
+    ${lock ? Prisma.sql`FOR UPDATE OF t` : Prisma.empty}`;
+  const role = rows[0]?.role ?? null;
+  if (role === null) throw tripNotFound();
+  if (!allowed.includes(role)) throw forbidden();
+  return role;
 }
 
 const touchTrip = (tx: Prisma.TransactionClient, tripId: string) =>
@@ -152,16 +191,21 @@ async function insertLink(tx: Prisma.TransactionClient, tripId: string, cityId: 
   return rows[0]?.id;
 }
 
-/** The user's trips by start date, then id (oldest first), with their destinations. */
+/**
+ * The trips the user travels on (their own and shared with them) by start date, then id
+ * (oldest first), with their destinations and the user's role on each.
+ */
 export async function listTrips(userId: string, page: number, limit: number): Promise<TripPage> {
   const offset = (page - 1) * limit;
   const [rows, counts] = await Promise.all([
     prisma.$queryRaw<TripRow[]>`
-      SELECT ${TRIP_COLUMNS} FROM trips t
-      WHERE t.user_id = ${userId}::uuid
+      SELECT ${TRIP_COLUMNS}, ${roleOf(userId)} AS role
+      FROM trips t ${memberJoin(userId)}
+      WHERE ${canSee(userId)}
       ORDER BY t.start_date, t.id
       LIMIT ${limit}::int OFFSET ${offset}::int`,
-    prisma.$queryRaw<{ total: number }[]>`SELECT count(*)::int AS total FROM trips WHERE user_id = ${userId}::uuid`,
+    prisma.$queryRaw<{ total: number }[]>`
+      SELECT count(*)::int AS total FROM trips t ${memberJoin(userId)} WHERE ${canSee(userId)}`,
   ]);
   const destinations = await destinationsOf(prisma, rows.map((row) => row.id));
   return {
@@ -171,10 +215,13 @@ export async function listTrips(userId: string, page: number, limit: number): Pr
 }
 
 export function getTrip(userId: string, tripId: string): Promise<Trip> {
-  return findOwnTrip(prisma, userId, tripId);
+  return findTrip(prisma, userId, tripId);
 }
 
-/** Creates the trip and its destinations in one transaction: an unknown city leaves nothing behind. */
+/**
+ * Creates the trip, its owner membership and its destinations in one transaction: an unknown
+ * city leaves nothing behind.
+ */
 export function createTrip(userId: string, body: CreateTripBody): Promise<Trip> {
   return prisma.$transaction(async (tx) => {
     const cityIds = await cityIdsOf(tx, body.cityIds);
@@ -183,18 +230,23 @@ export function createTrip(userId: string, body: CreateTripBody): Promise<Trip> 
       VALUES (${userId}::uuid, ${body.name}, ${body.startDate}::date, ${body.endDate}::date, ${body.coverImageUrl})
       RETURNING id`;
     const tripId = inserted[0]!.id;
+    await tx.$executeRaw`
+      INSERT INTO trip_members (trip_id, user_id, role) VALUES (${tripId}::uuid, ${userId}::uuid, 'OWNER')`;
     for (const cityId of cityIds) {
       await insertLink(tx, tripId, cityId);
     }
-    return findOwnTrip(tx, userId, tripId);
+    return findTrip(tx, userId, tripId);
   });
 }
 
-/** Changes name, dates and cover only; the destinations stay. Fields not sent keep their values. */
+/**
+ * Changes name, dates and cover only; the destinations stay. Fields not sent keep their values.
+ * Owner and editors only.
+ */
 export function updateTrip(userId: string, tripId: string, body: UpdateTripBody): Promise<Trip> {
   return prisma.$transaction(async (tx) => {
-    await lockOwnTrip(tx, userId, tripId);
-    const current = await findOwnTrip(tx, userId, tripId);
+    await authorizeTrip(tx, userId, tripId, EDIT_ROLES, true);
+    const current = await findTrip(tx, userId, tripId);
     const next = {
       name: body.name ?? current.name,
       startDate: body.startDate ?? current.startDate,
@@ -212,24 +264,28 @@ export function updateTrip(userId: string, tripId: string, body: UpdateTripBody)
       SET name = ${next.name}, start_date = ${next.startDate}::date, end_date = ${next.endDate}::date,
           cover_image_url = ${next.coverImageUrl}, updated_at = now()
       WHERE id = ${tripId}::uuid`;
-    return findOwnTrip(tx, userId, tripId);
+    return findTrip(tx, userId, tripId);
   });
 }
 
-/** Deletes the trip and its trip–city links (ON DELETE CASCADE). Cities and favorites stay. */
-export async function deleteTrip(userId: string, tripId: string): Promise<void> {
-  const deleted = await prisma.$executeRaw`
-    DELETE FROM trips WHERE id = ${tripId}::uuid AND user_id = ${userId}::uuid`;
-  if (deleted === 0) throw tripNotFound();
+/**
+ * Deletes the trip with its trip–city links, travellers and invites (ON DELETE CASCADE).
+ * Cities and favorites stay. Owner only: editors and viewers get 403.
+ */
+export function deleteTrip(userId: string, tripId: string): Promise<void> {
+  return prisma.$transaction(async (tx) => {
+    await authorizeTrip(tx, userId, tripId, OWNER_ONLY, true);
+    await tx.$executeRaw`DELETE FROM trips WHERE id = ${tripId}::uuid AND user_id = ${userId}::uuid`;
+  });
 }
 
 /**
- * Adds a city to the user's trip. 409 CONFLICT when it is already there; of two concurrent
+ * Adds a city to the trip (owner and editors). 409 CONFLICT when it is already there; of two concurrent
  * identical requests exactly one succeeds (row lock on the trip + unique (trip_id, city_id)).
  */
 export function addTripDestination(userId: string, tripId: string, citySlug: string): Promise<TripDestination> {
   return prisma.$transaction(async (tx) => {
-    await lockOwnTrip(tx, userId, tripId);
+    await authorizeTrip(tx, userId, tripId, EDIT_ROLES, true);
     const [cityId] = await cityIdsOf(tx, [citySlug]);
     const linkId = await insertLink(tx, tripId, cityId!);
     if (linkId === undefined) throw new AppError('This destination is already in the trip', 409, 'CONFLICT');
@@ -244,10 +300,10 @@ export function addTripDestination(userId: string, tripId: string, citySlug: str
   });
 }
 
-/** Removes one trip–city link. The link must belong to this trip, and the trip to the user. */
+/** Removes one trip–city link (owner and editors). The link must belong to this trip. */
 export function removeTripDestination(userId: string, tripId: string, destinationId: string): Promise<void> {
   return prisma.$transaction(async (tx) => {
-    await lockOwnTrip(tx, userId, tripId);
+    await authorizeTrip(tx, userId, tripId, EDIT_ROLES, true);
     const deleted = await tx.$executeRaw`
       DELETE FROM trip_destinations WHERE id = ${destinationId}::uuid AND trip_id = ${tripId}::uuid`;
     if (deleted === 0) throw linkNotFound();

@@ -60,9 +60,11 @@ function usePrefersReducedMotion(): boolean {
 }
 
 /** A small, slowly turning Earth: the texture strip scrolls inside a shaded circle (no WebGL). */
-function LogoEarth() {
+export function LogoEarth({ className = 'size-8 sm:size-9' }: { className?: string }) {
   return (
-    <span className="relative block size-8 shrink-0 overflow-hidden rounded-full bg-[#1b4f8a] shadow-[0_2px_6px_-1px_rgb(7_29_64/0.45)] sm:size-9">
+    <span
+      className={`relative block shrink-0 overflow-hidden rounded-full bg-[#1b4f8a] shadow-[0_2px_6px_-1px_rgb(7_29_64/0.45)] ${className}`}
+    >
       <span className="logo-earth-strip absolute inset-y-0 left-0 flex h-full">
         {[...EARTH_TILES, ...EARTH_TILES].map((url, index) => (
           <img

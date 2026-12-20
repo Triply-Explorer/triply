@@ -114,3 +114,47 @@ export function withViewTransition(update: () => void) {
 export function tripCoverTransition(tripId: string): CSSProperties {
   return { viewTransitionName: `trip-${tripId}` }
 }
+
+/**
+ * The opening of a page (My World's Descent to Earth, My Trips' Enter the Journey). It belongs
+ * to one entry of the page: decided when the page mounts, so it plays on every real visit
+ * (each one mounts the page again, see DashboardView) and never again while the page stays,
+ * whatever rerenders, data updates, panels or dialogs follow.
+ *
+ * - waiting: the page is entered but its data is not in yet (`ready` false): the scene holds
+ *   its quiet first state (a loading screen of its own); after 20 s without data it gives up
+ *   and the page just shows.
+ * - playing: `ready`, the timeline runs, then ends by itself after `ms`.
+ * - skip(): ends it at once (Skip intro, Escape).
+ *
+ * No opening with prefers-reduced-motion, or when `off` (signed out, an error). `lite` asks for
+ * the lighter version: a phone, or a device with few cores or little memory.
+ */
+export function usePageIntro(ready: boolean, ms: { full: number; lite: number }, off = false) {
+  const [start] = useState(() => {
+    const nav = navigator as Navigator & { deviceMemory?: number }
+    return {
+      intro: !window.matchMedia(REDUCED_QUERY).matches,
+      lite:
+        window.matchMedia('(max-width: 40rem)').matches ||
+        (nav.hardwareConcurrency ?? 8) <= 4 ||
+        (nav.deviceMemory ?? 8) <= 4,
+    }
+  })
+  const [done, setDone] = useState(false)
+  const length = start.lite ? ms.lite : ms.full
+  const active = start.intro && !done && !off
+  useEffect(() => {
+    if (!active) return
+    const timer = window.setTimeout(() => setDone(true), ready ? length : 20_000)
+    return () => window.clearTimeout(timer)
+  }, [active, ready, length])
+  return {
+    /** Whether this entry opened with the scene (fixed for the life of the page). */
+    intro: start.intro,
+    lite: start.lite,
+    active,
+    playing: active && ready,
+    skip: () => setDone(true),
+  }
+}

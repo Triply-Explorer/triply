@@ -1,0 +1,883 @@
+/*
+ * TRIPLY · My World. Every rule hangs off an mw- class. Motion is switched off for
+ * prefers-reduced-motion at the end of the file.
+ */
+
+/* ---- The map ------------------------------------------------------------------ */
+
+.mw-map {
+  background:
+    radial-gradient(70% 60% at 50% 42%, rgb(30 52 92 / 0.55), transparent 78%),
+    radial-gradient(40% 40% at 85% 10%, rgb(244 119 33 / 0.07), transparent 70%),
+    linear-gradient(180deg, #0a1120, #060a13);
+  box-shadow:
+    0 60px 140px -70px rgb(0 0 0 / 0.95),
+    inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+
+/* The frame's edge sinks into the night, so the map reads as a lit surface, not a box. */
+.mw-vignette {
+  background: radial-gradient(120% 95% at 50% 50%, transparent 62%, rgb(4 7 14 / 0.6));
+  border-radius: inherit;
+}
+
+.mw-ocean {
+  fill: rgb(120 160 220 / 0.03);
+  stroke: rgb(170 200 245 / 0.16);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.mw-graticule {
+  fill: none;
+  stroke: rgb(170 200 245 / 0.05);
+  stroke-width: 0.5;
+  stroke-dasharray: 1 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.mw-country {
+  fill: rgb(176 196 230 / 0.1);
+  stroke: rgb(196 214 244 / 0.2);
+  stroke-width: 0.35;
+  vector-effect: non-scaling-stroke;
+  transition:
+    fill 0.35s ease,
+    fill-opacity 0.35s ease,
+    stroke 0.35s ease;
+}
+
+.mw-pickable {
+  cursor: pointer;
+}
+
+.mw-country:hover {
+  fill: rgb(196 214 244 / 0.2);
+  stroke: rgb(220 232 250 / 0.45);
+}
+
+.mw-stamped {
+  fill: url(#mw-land-glow);
+  fill-opacity: 0.86;
+  stroke: rgb(255 210 173 / 0.55);
+}
+
+.mw-stamped:hover {
+  fill: url(#mw-land-glow);
+  fill-opacity: 1;
+  stroke: #ffe3cc;
+}
+
+/* The soft amber light of the stamped countries: one blurred layer under them. */
+.mw-bloom {
+  fill: #f47721;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.mw-selected {
+  fill-opacity: 1;
+}
+
+.mw-selected-outline {
+  fill: none;
+  stroke: #fff4ea;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgb(255 178 122 / 0.9));
+  animation: mw-outline 2.6s ease-in-out infinite;
+}
+
+@keyframes mw-outline {
+  50% {
+    stroke-opacity: 0.4;
+  }
+}
+
+.mw-city {
+  cursor: pointer;
+  outline: none;
+}
+
+.mw-city-in {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.mw-city-dot {
+  fill: #ffd2ad;
+  stroke: #f47721;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The pulsing halo is light only: clicks around a city still reach the country under it. */
+.mw-city-hit {
+  fill: transparent;
+}
+
+.mw-city-halo {
+  pointer-events: none;
+  fill: rgb(244 119 33 / 0.26);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mw-halo 4.2s ease-out infinite;
+}
+
+.mw-city:hover .mw-city-dot,
+.mw-city:focus-visible .mw-city-dot {
+  fill: #fff;
+}
+
+.mw-city:focus-visible .mw-city-halo {
+  fill: rgb(255 255 255 / 0.4);
+}
+
+@keyframes mw-halo {
+  from {
+    transform: scale(0.4);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.mw-city-on .mw-city-dot {
+  fill: #fff;
+  stroke: #ffb27a;
+}
+
+.mw-city-on .mw-city-halo {
+  fill: rgb(255 210 173 / 0.45);
+}
+
+/* ---- Your travel footprint: the routes of completed trips ----------------------- */
+
+.mw-routes {
+  pointer-events: none;
+}
+
+.mw-route {
+  fill: none;
+  stroke: #ffb27a;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.mw-route-glow {
+  fill: none;
+  stroke: rgb(244 119 33 / 0.22);
+  stroke-linecap: round;
+  filter: blur(1.5px);
+}
+
+.mw-route-reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+/* ---- Descent to Earth: My World's opening (every entry of the page, about 3.5 s) -------
+ * The scene (DescentToEarth.tsx), from the moment the data is in:
+ * 0–700      stars, the far Earth; its atmosphere gathers blue and amber light
+ * 450–1600   the camera speeds up towards it; the stars stream past (parallax, streaks)
+ * 1100–2300  clouds of the atmosphere rush past the lens; a short, fading shake
+ * 1750–2350  the sky clears onto the map
+ * The map (below, offset by --mw-t0 = 1800 ms):
+ * 1700–2700  it slows into place out of a steep perspective
+ * 2100–2700+ passport countries light amber one after another
+ * 2420–3200  cities of completed trips; 2680–3300 their routes draw; figures fade in
+ * Brightness only rises and falls slowly: no flash.
+ */
+
+.mw-descent {
+  --mw-d-in: cubic-bezier(0.7, 0, 0.95, 0.45);
+}
+
+.mw-d-space {
+  background:
+    radial-gradient(60% 50% at 50% 46%, rgb(30 54 100 / 0.5), transparent 70%),
+    radial-gradient(40% 30% at 70% 20%, rgb(244 119 33 / 0.06), transparent 70%),
+    radial-gradient(120% 90% at 50% 50%, #0a1226, #03050b 80%);
+}
+
+.mw-d-stars {
+  border-radius: 999px;
+  animation: mw-d-fade 0.8s ease-out both;
+}
+
+.mw-d-near {
+  animation-delay: 0.15s;
+}
+
+@keyframes mw-d-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The Earth waits small and far: its strip turns, its atmosphere breathes softly. */
+.mw-d-earth {
+  width: min(62vmin, 34rem);
+  height: min(62vmin, 34rem);
+  margin: calc(min(62vmin, 34rem) / -2) 0 0 calc(min(62vmin, 34rem) / -2);
+  transform: scale(0.22);
+  animation: mw-d-fade 0.8s ease-out both;
+}
+
+.mw-d-halo {
+  inset: -16%;
+  background: radial-gradient(
+    circle,
+    transparent 56%,
+    rgb(120 170 255 / 0.38) 62%,
+    rgb(244 119 33 / 0.16) 70%,
+    transparent 76%
+  );
+  opacity: 0.4;
+  animation: mw-d-breathe 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes mw-d-breathe {
+  to {
+    opacity: 0.7;
+  }
+}
+
+.mw-d-rim {
+  box-shadow:
+    inset 0 0 22px 2px rgb(140 190 255 / 0.55),
+    inset -18px -10px 40px rgb(255 178 122 / 0.25),
+    0 0 50px 6px rgb(120 170 255 / 0.28);
+}
+
+.mw-d-warp {
+  background: repeating-conic-gradient(
+    from 3deg,
+    transparent 0deg 4.2deg,
+    rgb(200 220 255 / 0.32) 4.4deg,
+    transparent 4.7deg 9deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 14%, #000 58%);
+  mask-image: radial-gradient(circle, transparent 14%, #000 58%);
+  opacity: 0;
+}
+
+.mw-d-cloud {
+  inset: -25%;
+  opacity: 0;
+  filter: blur(26px);
+}
+
+.mw-d-c1 {
+  background:
+    radial-gradient(30% 22% at 30% 40%, rgb(214 224 244 / 0.55), transparent 70%),
+    radial-gradient(26% 20% at 66% 62%, rgb(200 214 238 / 0.45), transparent 70%);
+}
+
+.mw-d-c2 {
+  background:
+    radial-gradient(34% 24% at 70% 34%, rgb(214 224 244 / 0.5), transparent 70%),
+    radial-gradient(24% 18% at 28% 70%, rgb(255 214 184 / 0.28), transparent 70%);
+}
+
+.mw-d-c3 {
+  background:
+    radial-gradient(40% 26% at 50% 50%, rgb(205 218 242 / 0.45), transparent 72%),
+    radial-gradient(22% 16% at 82% 78%, rgb(214 224 244 / 0.35), transparent 70%);
+}
+
+.mw-d-c4 {
+  background:
+    radial-gradient(30% 22% at 22% 28%, rgb(214 224 244 / 0.4), transparent 70%),
+    radial-gradient(28% 20% at 76% 56%, rgb(255 214 184 / 0.2), transparent 70%);
+}
+
+/* ---- go: the descent -------------------------------------------------------------------- */
+
+.mw-d-go .mw-d-halo {
+  animation: mw-d-atmosphere 0.9s ease-out both;
+}
+
+@keyframes mw-d-atmosphere {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.mw-d-go .mw-d-earth {
+  animation: mw-d-dive 1.6s both;
+}
+
+@keyframes mw-d-dive {
+  0% {
+    transform: scale(0.22);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  30% {
+    transform: scale(0.3);
+    animation-timing-function: var(--mw-d-in);
+  }
+  62% {
+    filter: blur(0);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(6.5);
+    filter: blur(9px);
+  }
+}
+
+.mw-d-go .mw-d-far {
+  animation: mw-d-stream-far 1.5s var(--mw-d-in) 0.15s both;
+}
+
+.mw-d-go .mw-d-mid {
+  animation: mw-d-stream-mid 1.5s var(--mw-d-in) 0.15s both;
+}
+
+.mw-d-go .mw-d-near {
+  animation: mw-d-stream-near 1.5s var(--mw-d-in) 0.15s both;
+}
+
+@keyframes mw-d-stream-far {
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes mw-d-stream-mid {
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+@keyframes mw-d-stream-near {
+  to {
+    opacity: 0;
+    transform: scale(4.5);
+  }
+}
+
+/* Motion blur of the dive: thin streaks of light around the centre. */
+.mw-d-go .mw-d-warp {
+  animation: mw-d-warp 0.95s ease-in 0.65s both;
+}
+
+@keyframes mw-d-warp {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  55% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.mw-d-go .mw-d-cloud {
+  animation: mw-d-cloud 0.8s cubic-bezier(0.45, 0, 0.75, 0.6) both;
+}
+
+.mw-d-go .mw-d-c1 {
+  animation-delay: 0.98s;
+}
+
+.mw-d-go .mw-d-c2 {
+  animation-delay: 1.26s;
+  animation-name: mw-d-cloud-b;
+}
+
+.mw-d-go .mw-d-c3 {
+  animation-delay: 1.42s;
+}
+
+.mw-d-go .mw-d-c4 {
+  animation-delay: 1.56s;
+  animation-name: mw-d-cloud-b;
+}
+
+@keyframes mw-d-cloud {
+  0% {
+    opacity: 0;
+    transform: translate3d(4%, 3%, 0) scale(0.35);
+  }
+  40% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-8%, -4%, 0) scale(3.2);
+  }
+}
+
+@keyframes mw-d-cloud-b {
+  0% {
+    opacity: 0;
+    transform: translate3d(-5%, -2%, 0) scale(0.4);
+  }
+  40% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(9%, 5%, 0) scale(3);
+  }
+}
+
+/* Entering the atmosphere: a short shake that dies away. */
+.mw-d-go .mw-d-camera {
+  animation: mw-d-shake 0.7s linear 1.2s both;
+}
+
+@keyframes mw-d-shake {
+  0% {
+    transform: none;
+  }
+  10% {
+    transform: translate3d(-5px, 3px, 0) rotate(-0.25deg);
+  }
+  22% {
+    transform: translate3d(6px, -2px, 0) rotate(0.2deg);
+  }
+  36% {
+    transform: translate3d(-4px, -3px, 0) rotate(-0.15deg);
+  }
+  52% {
+    transform: translate3d(3px, 2px, 0) rotate(0.1deg);
+  }
+  70% {
+    transform: translate3d(-1.5px, 1px, 0);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.mw-d-go .mw-d-scene {
+  animation: mw-d-clear 0.6s ease-in-out 1.75s both;
+}
+
+@keyframes mw-d-clear {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Lighter: no blur, smaller moves, a gentle shake. */
+.mw-d-lite .mw-d-cloud {
+  filter: none;
+}
+
+.mw-d-lite.mw-d-go .mw-d-earth {
+  animation-name: mw-d-dive-lite;
+}
+
+@keyframes mw-d-dive-lite {
+  0% {
+    transform: scale(0.22);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  30% {
+    transform: scale(0.3);
+    animation-timing-function: var(--mw-d-in);
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(4);
+  }
+}
+
+.mw-d-lite.mw-d-go .mw-d-camera {
+  animation-name: mw-d-shake-lite;
+}
+
+@keyframes mw-d-shake-lite {
+  20% {
+    transform: translate3d(-2px, 1px, 0);
+  }
+  45% {
+    transform: translate3d(2px, -1px, 0);
+  }
+  70% {
+    transform: translate3d(-1px, 0, 0);
+  }
+}
+
+/* ---- The map's side: it slows into place, then lights up ------------------------------- */
+
+.mw-stage {
+  transform-origin: 50% 40%;
+}
+
+.mw-awaken:not(.mw-ready) .mw-stage {
+  opacity: 0;
+}
+
+.mw-awaken.mw-ready .mw-stage {
+  animation: mw-descend 1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--mw-t0, 0ms) - 100ms) both;
+}
+
+@keyframes mw-descend {
+  0% {
+    opacity: 0;
+    transform: perspective(1400px) translateY(-4%) rotateX(30deg) scale(1.7);
+    filter: blur(8px);
+  }
+  40% {
+    opacity: 1;
+  }
+  70% {
+    filter: blur(0);
+  }
+}
+
+.mw-lite .mw-awaken.mw-ready .mw-stage {
+  animation-name: mw-descend-lite;
+}
+
+@keyframes mw-descend-lite {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+.mw-awaken.mw-ready .mw-stamped {
+  animation: mw-ignite 0.6s ease-out calc(var(--mw-t0, 0ms) + 300ms + var(--i, 0ms)) both;
+}
+
+@keyframes mw-ignite {
+  from {
+    fill-opacity: 0.08;
+    stroke-opacity: 0.15;
+  }
+  55% {
+    fill-opacity: 1;
+  }
+}
+
+.mw-awaken.mw-ready .mw-bloom path {
+  animation: mw-bloom-in 0.6s ease-out calc(var(--mw-t0, 0ms) + 320ms + var(--i, 0ms)) both;
+}
+
+@keyframes mw-bloom-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.mw-awaken.mw-ready .mw-city-in {
+  animation: mw-city-in 0.5s cubic-bezier(0.22, 1, 0.36, 1)
+    calc(var(--mw-t0, 0ms) + 620ms + var(--i, 0ms)) both;
+}
+
+@keyframes mw-city-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+.mw-awaken.mw-ready .mw-route-reveal {
+  animation: mw-route-draw 0.5s cubic-bezier(0.45, 0, 0.2, 1)
+    calc(var(--mw-t0, 0ms) + 880ms + var(--i, 0ms)) both;
+}
+
+.mw-awaken.mw-ready .mw-route-glow {
+  animation: mw-bloom-in 0.5s ease-out calc(var(--mw-t0, 0ms) + 900ms + var(--i, 0ms)) both;
+}
+
+@keyframes mw-route-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The figures and the legend arrive last (outside the map, under .mw-awakening). */
+.mw-awakening:not(.mw-awakening-ready) .mw-intro-late {
+  opacity: 0;
+}
+
+.mw-awakening.mw-awakening-ready .mw-intro-late {
+  animation: mw-late-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--mw-t0, 0ms) + 850ms) both;
+}
+
+@keyframes mw-late-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---- Glass on the map: figures, the hover panel, a country's page ------------- */
+
+.mw-stat {
+  background: rgb(10 17 32 / 0.5);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 12px 30px -18px rgb(0 0 0 / 0.9);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.mw-tip {
+  background: rgb(12 20 36 / 0.66);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 210 173 / 0.18),
+    0 18px 40px -18px rgb(0 0 0 / 0.9);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+}
+
+.mw-panel {
+  color: #f4f7fc;
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgb(244 119 33 / 0.13), transparent 60%),
+    rgb(12 19 34 / 0.78);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 30px 80px -30px rgb(0 0 0 / 0.95);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+}
+
+.mw-panel-in {
+  animation: mw-panel-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mw-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+/* ---- Passport milestones ------------------------------------------------------ */
+
+.mw-milestone {
+  background: rgb(255 255 255 / 0.025);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+
+.mw-milestone .mw-seal {
+  color: #7f8ea6;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  background-image: radial-gradient(circle, transparent 58%, rgb(255 255 255 / 0.04) 60%);
+  outline: 1px dashed rgb(255 255 255 / 0.14);
+  outline-offset: 3px;
+}
+
+.mw-milestone-done {
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgb(244 119 33 / 0.16), transparent 65%),
+    rgb(255 255 255 / 0.035);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 178 122 / 0.28),
+    0 24px 50px -34px rgb(244 119 33 / 0.7);
+}
+
+.mw-milestone-done .mw-seal {
+  color: #1d1611;
+  background: radial-gradient(circle at 35% 30%, #ffd2ad, #f47721 70%);
+  box-shadow:
+    0 0 0 3px rgb(244 119 33 / 0.22),
+    0 0 22px 2px rgb(244 119 33 / 0.45);
+  outline: none;
+}
+
+.mw-milestone-fill {
+  background: linear-gradient(90deg, rgb(244 119 33 / 0.5), #ffb27a);
+}
+
+/* ---- Passport page ------------------------------------------------------------ */
+
+.mw-paper {
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.6), transparent 60%),
+    repeating-linear-gradient(0deg, rgb(120 90 40 / 0.05) 0 1px, transparent 1px 28px), #f5ecd9;
+  box-shadow:
+    0 40px 80px -40px rgb(0 0 0 / 0.9),
+    inset 0 0 0 1px rgb(255 255 255 / 0.5),
+    inset 0 0 60px rgb(150 110 50 / 0.18);
+}
+
+.mw-paper-ink {
+  color: #5b4a31;
+}
+
+.mw-stamp {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mw-stamp:hover {
+  transform: scale(1.06);
+}
+
+.mw-stamp-on {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 0 3px rgb(244 119 33 / 0.55),
+    0 0 26px 4px rgb(244 119 33 / 0.35);
+}
+
+.mw-field {
+  color: #f4f7fc;
+  background: rgb(255 255 255 / 0.05);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  color-scheme: dark;
+}
+
+.mw-field:focus {
+  outline: 2px solid #ff9a52;
+  outline-offset: 2px;
+}
+
+.mw-field option {
+  background: #111c30;
+}
+
+/* The country picker draws its own arrow, so it matches the date field on every browser. */
+select.mw-field {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239AAAC0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1rem;
+}
+
+/* ---- Timeline ----------------------------------------------------------------- */
+
+.mw-rail {
+  background: linear-gradient(
+    180deg,
+    rgb(244 119 33 / 0.8),
+    rgb(255 255 255 / 0.1) 70%,
+    transparent
+  );
+}
+
+.mw-entry {
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  transition:
+    background-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.mw-entry:hover,
+.mw-entry:focus-visible {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 178 122 / 0.35),
+    0 20px 50px -30px rgb(244 119 33 / 0.6);
+}
+
+.mw-entry:hover .mt-card-img {
+  transform: scale(1.1);
+}
+
+/* ---- Photos: an editorial grid of seven (desktop, 12 columns × 9rem rows) ------- */
+
+.mw-photo {
+  box-shadow:
+    0 30px 70px -40px rgb(0 0 0 / 0.95),
+    inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+
+.mw-photo:hover .mt-card-img {
+  transform: scale(1.07);
+}
+
+@media (min-width: 64rem) {
+  .mw-photos {
+    grid-auto-flow: dense;
+  }
+
+  .mw-photo-0 {
+    grid-column: span 7;
+    grid-row: span 3;
+  }
+
+  .mw-photo-1 {
+    grid-column: span 5;
+    grid-row: span 3;
+  }
+
+  .mw-photo-2,
+  .mw-photo-3,
+  .mw-photo-4 {
+    grid-column: span 4;
+    grid-row: span 2;
+  }
+
+  .mw-photo-5 {
+    grid-column: span 5;
+    grid-row: span 3;
+  }
+
+  .mw-photo-6 {
+    grid-column: span 7;
+    grid-row: span 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-selected-outline,
+  .mw-city-halo,
+  .mw-city-in,
+  .mw-bloom,
+  .mw-panel-in,
+  .mw-stage,
+  .mw-stamped,
+  .mw-bloom path,
+  .mw-route-glow,
+  .mw-intro-late,
+  .mw-milestone-fill {
+    animation: none !important;
+  }
+
+  .mw-descent {
+    display: none;
+  }
+
+  .mw-route-reveal {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+
+  .mw-country,
+  .mw-stamp,
+  .mw-entry {
+    transition: none;
+  }
+
+  .mw-stamp:hover,
+  .mw-stamp-on,
+  .mw-entry:hover .mt-card-img,
+  .mw-photo:hover .mt-card-img {
+    transform: none;
+  }
+}

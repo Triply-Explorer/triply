@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react'
  * back button, reloads and shared links work, without reloading the page or the Earth.
  */
 export type ExperienceMode = 'home' | 'explore' | 'dashboard' | 'destination'
-export type DashboardSection = 'trips' | 'saved'
+/** `games`: the Games page (Road Trip); it keeps no data and needs no account. */
+export type DashboardSection = 'trips' | 'saved' | 'world' | 'games'
 
 export interface ExperienceState {
   mode: ExperienceMode
@@ -16,6 +17,11 @@ export interface ExperienceState {
   section: DashboardSection
   /** My trips: the trip whose details page is open (its id), otherwise null. */
   trip: string | null
+  /**
+   * ?view=invite: the invitation screen (a dashboard page). Its token is never in the
+   * address: see features/trips/sharing/inviteLink.ts.
+   */
+  invite?: boolean
 }
 
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,99}$/
@@ -26,11 +32,17 @@ export function parseExperience(search: string): ExperienceState {
   const params = new URLSearchParams(search)
   const view = params.get('view')
   const city = params.get('city')
-  const section: DashboardSection = params.get('section') === 'saved' ? 'saved' : 'trips'
+  const sectionParam = params.get('section')
+  const section: DashboardSection =
+    sectionParam === 'saved' || sectionParam === 'world' || sectionParam === 'games'
+      ? sectionParam
+      : 'trips'
   if (view === 'destination' && city !== null && SLUG_PATTERN.test(city)) {
     return { mode: 'destination', city, section, trip: null }
   }
   if (view === 'explore') return { mode: 'explore', city: null, section, trip: null }
+  if (view === 'invite')
+    return { mode: 'dashboard', city: null, section: 'trips', trip: null, invite: true }
   if (view === 'dashboard') {
     const trip = params.get('trip')
     const tripId = section === 'trips' && trip !== null && TRIP_ID_PATTERN.test(trip) ? trip : null
@@ -40,10 +52,11 @@ export function parseExperience(search: string): ExperienceState {
 }
 
 export function experienceSearch(state: ExperienceState): string {
+  if (state.mode === 'dashboard' && state.invite === true) return '?view=invite'
   const params = new URLSearchParams()
   if (state.mode !== 'home') params.set('view', state.mode)
   if (state.mode === 'destination' && state.city !== null) params.set('city', state.city)
-  if (state.mode === 'dashboard' && state.section === 'saved') params.set('section', 'saved')
+  if (state.mode === 'dashboard' && state.section !== 'trips') params.set('section', state.section)
   if (state.mode === 'dashboard' && state.section === 'trips' && state.trip !== null)
     params.set('trip', state.trip)
   const text = params.toString()
@@ -51,7 +64,13 @@ export function experienceSearch(state: ExperienceState): string {
 }
 
 function sameState(a: ExperienceState, b: ExperienceState): boolean {
-  return a.mode === b.mode && a.city === b.city && a.section === b.section && a.trip === b.trip
+  return (
+    a.mode === b.mode &&
+    a.city === b.city &&
+    a.section === b.section &&
+    a.trip === b.trip &&
+    (a.invite === true) === (b.invite === true)
+  )
 }
 
 /**

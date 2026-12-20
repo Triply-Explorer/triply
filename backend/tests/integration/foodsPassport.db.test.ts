@@ -30,11 +30,19 @@ const { app } = await import('../../src/app.js');
 const client = new pg.Client({ connectionString });
 const dir = new URL('../../prisma/seed-data/', import.meta.url);
 const fullSeed = loadCatalogSeed(fileURLToPath(new URL('countries.json', dir)), fileURLToPath(new URL('cities.json', dir)));
-const seed = { countries: fullSeed.countries, cities: fullSeed.cities.filter((city) => city.isFeatured) };
+// The featured cities, plus Aydın and its district Nazilli, Denizli next door, and Singapore
+// (no admin region) for the regional links.
+const EXTRA = new Set(['aydin', 'nazilli', 'denizli', 'singapore']);
+const seed = { countries: fullSeed.countries, cities: fullSeed.cities.filter((city) => city.isFeatured || EXTRA.has(city.slug)) };
 const seededSlugs = new Set(seed.cities.map((city) => city.slug));
 const allFoods = loadLocalFoodsSeed(fileURLToPath(new URL('local-foods.json', dir)));
-// Only the specialities of the seeded cities; every country-level dish.
-const foods = allFoods.filter((food) => food.city === null || seededSlugs.has(food.city));
+// Only dishes whose every city is seeded (or that name none: country dishes).
+const foods = allFoods.filter(
+  (food) => (food.city === null || seededSlugs.has(food.city)) && (food.places ?? []).every((place) => seededSlugs.has(place.city)),
+);
+/** local_food_places rows the seed makes for `list`: `city` plus `places`, one per city. */
+const linkCount = (list: typeof foods) =>
+  list.reduce((sum, food) => sum + new Set([...(food.city === null ? [] : [food.city]), ...(food.places ?? []).map((place) => place.city)]).size, 0);
 
 const BROWSER = { Origin: 'http://localhost:5173', 'X-Requested-With': 'XMLHttpRequest' };
 const authed = (token: string) => ({ Authorization: `Bearer ${token}` });
@@ -74,15 +82,18 @@ describe('local foods and passport against PostgreSQL', () => {
 
   describe('local foods seed', () => {
     it('inserts every dish once and is idempotent', async () => {
+      const links = linkCount(foods);
       const first = await applyLocalFoodsSeed(client, foods);
-      expect(first).toEqual({ inserted: foods.length, updated: 0, unchanged: 0 });
+      expect(first).toEqual({ inserted: foods.length, updated: 0, unchanged: 0, links: { inserted: links, updated: 0, unchanged: 0 } });
       const second = await applyLocalFoodsSeed(client, foods);
-      expect(second).toEqual({ inserted: 0, updated: 0, unchanged: foods.length });
+      expect(second).toEqual({ inserted: 0, updated: 0, unchanged: foods.length, links: { inserted: 0, updated: 0, unchanged: links } });
+      const { rows } = await client.query<{ n: string }>('SELECT count(*) AS n FROM local_food_places');
+      expect(Number(rows[0]!.n)).toBe(links);
     });
 
     it('updates a changed description and leaves other rows alone', async () => {
       const changed = foods.map((food) => (food.name === 'Boyoz' ? { ...food, description: 'Changed text.' } : food));
-      expect(await applyLocalFoodsSeed(client, changed)).toEqual({ inserted: 0, updated: 1, unchanged: foods.length - 1 });
+      expect(await applyLocalFoodsSeed(client, changed)).toMatchObject({ inserted: 0, updated: 1, unchanged: foods.length - 1 });
       await applyLocalFoodsSeed(client, foods);
     });
 
@@ -121,6 +132,122 @@ describe('local foods and passport against PostgreSQL', () => {
       const res = await request(app).get('/api/v1/destinations/atlantis/foods');
       expect(res.status).toBe(404);
       expect(res.body.code).toBe('DESTINATION_NOT_FOUND');
+    });
+  });
+
+  describe('dishes of a region and of several cities', () => {
+    const text = { countryCode: 'TR', description: 'Test dish.', sourceUrl: 'https://ci.turkpatent.gov.tr/cografi-isaretler/1' };
+    const regional = { ...text, city: null, name: 'Test regional dish', places: [{ city: 'aydin', coversRegion: true }] };
+    const twoCities = {
+      ...text,
+      city: null,
+      name: 'Test two-city dish',
+      places: [
+        { city: 'izmir', coversRegion: false },
+        { city: 'nazilli', coversRegion: false },
+      ],
+    };
+    const both = {
+      ...text,
+      city: null,
+      name: 'Test district dish',
+      places: [
+        { city: 'nazilli', coversRegion: false },
+        { city: 'aydin', coversRegion: true },
+      ],
+    };
+    const scopeOf = async (slug: string, name: string) => {
+      const res = await request(app).get(`/api/v1/destinations/${slug}/foods`);
+      expect(res.status).toBe(200);
+      const food = res.body.data.find((item: { name: string }) => item.name === name);
+      return food === undefined ? null : { scope: food.scope, region: food.region };
+    };
+
+    it('shows a regional dish in every city of the province and nowhere else', async () => {
+      expect(await applyLocalFoodsSeed(client, [regional, twoCities, both])).toMatchObject({ inserted: 3, links: { inserted: 5 } });
+      expect(await scopeOf('aydin', regional.name)).toEqual({ scope: 'region', region: 'Aydın' });
+      expect(await scopeOf('nazilli', regional.name)).toEqual({ scope: 'region', region: 'Aydın' });
+      expect(await scopeOf('izmir', regional.name)).toBeNull();
+      expect(await scopeOf('denizli', regional.name)).toBeNull();
+    });
+
+    it('links one dish to several cities, each as a city speciality', async () => {
+      expect(await scopeOf('izmir', twoCities.name)).toEqual({ scope: 'city', region: null });
+      expect(await scopeOf('nazilli', twoCities.name)).toEqual({ scope: 'city', region: null });
+      expect(await scopeOf('aydin', twoCities.name)).toBeNull();
+      const { rows } = await client.query<{ n: string }>(
+        `SELECT count(*) AS n FROM local_foods WHERE name = $1`, [twoCities.name],
+      );
+      expect(Number(rows[0]!.n)).toBe(1);
+    });
+
+    it('prefers the city link in its own city and the region elsewhere in the province', async () => {
+      expect(await scopeOf('nazilli', both.name)).toEqual({ scope: 'city', region: null });
+      expect(await scopeOf('aydin', both.name)).toEqual({ scope: 'region', region: 'Aydın' });
+    });
+
+    it('orders city, region, country and keeps the region name without " Province"', async () => {
+      const res = await request(app).get('/api/v1/destinations/nazilli/foods');
+      const scopes: string[] = res.body.data.map((food: { scope: string }) => food.scope);
+      expect(scopes).toEqual([...scopes].sort((a, b) => ['city', 'region', 'country'].indexOf(a) - ['city', 'region', 'country'].indexOf(b)));
+      await applyLocalFoodsSeed(client, [{ ...regional, name: 'Test Izmir regional', places: [{ city: 'izmir', coversRegion: true }] }]);
+      expect(await scopeOf('izmir', 'Test Izmir regional')).toEqual({ scope: 'region', region: 'İzmir' });
+    });
+
+    it('lists a dish featured for a city first there, and only there', async () => {
+      const featured = { ...text, city: null, name: 'Test featured fig', places: [{ city: 'aydin', coversRegion: true, featuredRank: 1 }] };
+      await applyLocalFoodsSeed(client, [featured]);
+      const aydin = (await request(app).get('/api/v1/destinations/aydin/foods')).body.data as { name: string; featuredRank: number | null }[];
+      // Featured first (the real file also ranks Aydın İnciri 1 here; ties go by name), then the rest.
+      const firstUnranked = aydin.findIndex((food) => food.featuredRank === null);
+      expect(aydin.slice(0, firstUnranked).map((food) => food.name)).toEqual(['Aydın İnciri', 'Test featured fig']);
+      expect(aydin.slice(firstUnranked).every((food) => food.featuredRank === null)).toBe(true);
+      // Nazilli (same province) shows the fig as a regional dish, in the usual place, unranked.
+      const nazilli = (await request(app).get('/api/v1/destinations/nazilli/foods')).body.data as { name: string; scope: string; featuredRank: number | null }[];
+      expect(nazilli.find((food) => food.name === 'Test featured fig')).toMatchObject({ scope: 'region', featuredRank: null });
+      expect(nazilli[0]?.scope).toBe('city');
+      // Without featuredRank in the file the rank stays; the seed never clears it.
+      await applyLocalFoodsSeed(client, [{ ...featured, places: [{ city: 'aydin', coversRegion: true }] }]);
+      const again = (await request(app).get('/api/v1/destinations/aydin/foods')).body.data as { name: string; featuredRank: number | null }[];
+      expect(again.find((food) => food.name === 'Test featured fig')?.featuredRank).toBe(1);
+      await expect(applyLocalFoodsSeed(client, [{ ...featured, places: [{ city: 'aydin', coversRegion: true, featuredRank: 0 }] }])).rejects.toThrow();
+    });
+
+    it('is idempotent and turns a city link into a regional one when the file says so', async () => {
+      expect(await applyLocalFoodsSeed(client, [regional, twoCities, both])).toMatchObject({
+        inserted: 0,
+        unchanged: 3,
+        links: { inserted: 0, updated: 0, unchanged: 5 },
+      });
+      const widened = { ...twoCities, places: [{ city: 'izmir', coversRegion: true }, { city: 'nazilli', coversRegion: false }] };
+      expect(await applyLocalFoodsSeed(client, [widened])).toMatchObject({ links: { inserted: 0, updated: 1, unchanged: 1 } });
+      expect(await scopeOf('izmir', twoCities.name)).toEqual({ scope: 'region', region: 'İzmir' });
+    });
+
+    it('refuses a regional link to a city without a region, and rolls back', async () => {
+      const before = Number((await client.query<{ n: string }>('SELECT count(*) AS n FROM local_food_places')).rows[0]!.n);
+      const bad = { ...text, countryCode: 'SG', city: null, name: 'Test SG dish', places: [{ city: 'singapore', coversRegion: true }] };
+      await expect(applyLocalFoodsSeed(client, [bad])).rejects.toThrow(/has no region/);
+      expect(Number((await client.query<{ n: string }>('SELECT count(*) AS n FROM local_food_places')).rows[0]!.n)).toBe(before);
+    });
+
+    it('sets the image only when the record names it, and keeps it otherwise', async () => {
+      const image = {
+        imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/05/%C4%B0neg%C3%B6l_k%C3%B6fte.jpg',
+        imageAttribution: 'E4024 · CC BY-SA 4.0 · Wikimedia Commons',
+      };
+      expect(await applyLocalFoodsSeed(client, [{ ...regional, ...image }])).toMatchObject({ updated: 1 });
+      expect(await applyLocalFoodsSeed(client, [regional])).toMatchObject({ unchanged: 1 });
+      const res = await request(app).get('/api/v1/destinations/aydin/foods');
+      expect(res.body.data.find((item: { name: string }) => item.name === regional.name)).toMatchObject(image);
+    });
+
+    it('deletes the links with their dish', async () => {
+      await client.query(`DELETE FROM local_foods WHERE name LIKE 'Test %'`);
+      const { rows } = await client.query<{ n: string }>(
+        'SELECT count(*) AS n FROM local_food_places p WHERE NOT EXISTS (SELECT 1 FROM local_foods f WHERE f.id = p.food_id)',
+      );
+      expect(Number(rows[0]!.n)).toBe(0);
     });
   });
 

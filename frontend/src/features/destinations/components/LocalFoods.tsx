@@ -1,17 +1,22 @@
 import { ExternalIcon, ForkKnifeIcon } from '../../../components/icons.tsx'
-import { useFoods } from '../media.ts'
+import { foodScopeLabel, foodSourceName, useFoods } from '../media.ts'
 
 /**
- * "Local flavours" in the destination's overview: the curated dishes of the city first (with
- * an "Only in …" badge), then those of its country. Each links to more reading. Hidden when
- * nothing has been curated yet; a failed request is not worth an error box here.
+ * "Local flavours" in the destination's overview: the curated dishes of the city first, then
+ * those of its region (a Turkish province) and of its country, each with a badge that says
+ * which. Each links to more reading. Hidden when nothing has been curated yet; a failed request
+ * is not worth an error box here.
  */
 export function LocalFoods({
   destinationId,
   cityName,
+  country,
+  countryCode,
 }: {
   destinationId: string
   cityName: string
+  country: string
+  countryCode: string | null
 }) {
   const foods = useFoods(destinationId)
   const list = foods.data ?? []
@@ -40,16 +45,22 @@ export function LocalFoods({
           <li
             key={food.id}
             className={`rounded-xl px-3 py-2.5 ring-1 ${
-              food.scope === 'city' ? 'bg-brand-soft ring-brand/25' : 'bg-white ring-ink/10'
+              food.scope === 'country' ? 'bg-white ring-ink/10' : 'bg-brand-soft ring-brand/25'
             }`}
           >
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-bold text-navy">{food.name}</span>
-              {food.scope === 'city' && (
-                <span className="rounded-full bg-brand px-2 py-0.5 text-[0.7rem] font-bold text-white">
-                  Only in {cityName}
-                </span>
-              )}
+              <span
+                className={`rounded-full px-2 py-0.5 text-[0.7rem] font-bold ${
+                  food.scope === 'city'
+                    ? 'bg-brand text-white'
+                    : food.scope === 'region'
+                      ? 'bg-brand/15 text-brand'
+                      : 'bg-ink/5 text-ink-muted'
+                }`}
+              >
+                {foodScopeLabel(food, { name: cityName, country, countryCode })}
+              </span>
             </div>
             <p className="mt-0.5 text-sm leading-5 text-ink-muted">{food.description}</p>
             {food.sourceUrl !== null && (
@@ -59,7 +70,7 @@ export function LocalFoods({
                 rel="noopener noreferrer"
                 className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#1d5fa8] underline-offset-2 hover:underline"
               >
-                Read about {food.name} on Wikipedia
+                Read about {food.name} on {foodSourceName(food.sourceUrl)}
                 <ExternalIcon className="size-3.5" />
               </a>
             )}

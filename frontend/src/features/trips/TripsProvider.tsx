@@ -210,6 +210,8 @@ export function TripsProvider({ children }: { children: ReactNode }) {
         throw caught
       }
     },
+    adopt: upsert,
+    forget: (tripId: string) => setList((list) => list.filter((item) => item.id !== tripId)),
     openPlanner,
     completeSave: (trip: Trip, verb: 'created' | 'saved') => {
       // Close first, then move: the dialog never reopens (no pending request is kept).

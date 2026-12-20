@@ -60,7 +60,7 @@ model Country {
   updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   cities      City[]
-  homeOf      User[]     @relation("UserHomeCountry")
+  homeOf      User[]         @relation("UserHomeCountry")
   favoritedBy Favorite[]
   localFoods  LocalFood[]
   visits      CountryVisit[]
@@ -106,10 +106,11 @@ model City {
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  country     Country    @relation(fields: [countryCode], references: [code], onDelete: Restrict, onUpdate: Cascade)
+  country     Country           @relation(fields: [countryCode], references: [code], onDelete: Restrict, onUpdate: Cascade)
   favoritedBy Favorite[]
   inTrips     TripDestination[]
   localFoods  LocalFood[]
+  foodPlaces  LocalFoodPlace[]
 
   @@index([countryCode])
   @@index([continent])
@@ -144,11 +145,14 @@ model User {
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  homeCountry   Country?       @relation("UserHomeCountry", fields: [homeCountryCode], references: [code], onDelete: SetNull, onUpdate: Cascade)
-  refreshTokens RefreshToken[]
-  favorites     Favorite[]
-  trips         Trip[]
-  countryVisits CountryVisit[]
+  homeCountry         Country?       @relation("UserHomeCountry", fields: [homeCountryCode], references: [code], onDelete: SetNull, onUpdate: Cascade)
+  refreshTokens       RefreshToken[]
+  favorites           Favorite[]
+  trips               Trip[]
+  countryVisits       CountryVisit[]
+  tripMemberships     TripMember[]
+  tripInvitesCreated  TripInvite[]   @relation("TripInviteCreatedBy")
+  tripInvitesAccepted TripInvite[]   @relation("TripInviteAcceptedBy")
 
   @@map("users")
 }
@@ -200,7 +204,7 @@ model Favorite {
 // Trip planning: My Trips, Plan a Trip, Add to Trip (api-contract §7.3)
 // ---------------------------------------------------------------------------
 
-/// A user's trip. Only its owner can see or change it (no collaborators yet).
+/// A user's trip. user_id is its owner; others reach it through trip_members (shared trips).
 /// CHECK: name trimmed, 1-120 characters, not blank; end_date >= start_date;
 ///        cover_image_url null or https://, length <= 2048
 model Trip {
@@ -218,6 +222,8 @@ model Trip {
   user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   destinations  TripDestination[]
   countryVisits CountryVisit[]
+  members       TripMember[]
+  invites       TripInvite[]
 
   @@index([userId, startDate, id])
   @@map("trips")
@@ -239,6 +245,62 @@ model TripDestination {
   @@index([tripId, createdAt, id])
   @@index([cityId])
   @@map("trip_destinations")
+}
+
+// ---------------------------------------------------------------------------
+// Shared trips: travellers and invitations (api-contract §7.6)
+// ---------------------------------------------------------------------------
+
+/// A traveller's role on a trip. OWNER is always trips.user_id (trigger); invites give EDITOR or VIEWER.
+enum TripRole {
+  OWNER
+  EDITOR
+  VIEWER
+
+  @@map("trip_role")
+}
+
+/// Who travels on a trip. One row per (trip, user). TRIGGER: role = OWNER exactly when user_id = trips.user_id.
+model TripMember {
+  tripId    String   @map("trip_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  role      TripRole
+  /// The invite this traveller joined with; null for the owner.
+  inviteId  String?  @map("invite_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  trip   Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invite TripInvite? @relation(fields: [inviteId], references: [id], onDelete: SetNull)
+
+  @@id([tripId, userId])
+  @@index([userId])
+  @@map("trip_members")
+}
+
+/// An invitation link to a trip. Only the SHA-256 hash of its token is stored.
+/// CHECK: role <> OWNER; token_hash ^[0-9a-f]{64}$; expires_at > created_at;
+///        accepted_by only with accepted_at; never both accepted and revoked
+model TripInvite {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId       String    @map("trip_id") @db.Uuid
+  createdById  String    @map("created_by") @db.Uuid
+  role         TripRole
+  tokenHash    String    @unique @map("token_hash")
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(6)
+  /// Set once, when someone joins with it (single use).
+  acceptedAt   DateTime? @map("accepted_at") @db.Timestamptz(6)
+  acceptedById String?   @map("accepted_by") @db.Uuid
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  trip       Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  createdBy  User         @relation("TripInviteCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+  acceptedBy User?        @relation("TripInviteAcceptedBy", fields: [acceptedById], references: [id], onDelete: SetNull)
+  members    TripMember[]
+
+  @@index([tripId, createdAt])
+  @@map("trip_invites")
 }
 
 // ---------------------------------------------------------------------------
@@ -270,12 +332,34 @@ model LocalFood {
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  country Country @relation(fields: [countryCode], references: [code], onDelete: Cascade, onUpdate: Cascade)
-  city    City?   @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  country Country          @relation(fields: [countryCode], references: [code], onDelete: Cascade, onUpdate: Cascade)
+  city    City?            @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  places  LocalFoodPlace[]
 
   @@unique([countryCode, name])
   @@index([cityId])
   @@map("local_foods")
+}
+
+/// Links a local food to the cities (and regions) it belongs to; a dish may have several.
+model LocalFoodPlace {
+  foodId       String   @map("food_id") @db.Uuid
+  cityId       String   @map("city_id") @db.Uuid
+  /// true: every city with the same country and non-null admin_region as this city shows the
+  /// dish (in Türkiye: the province); false: this city only.
+  coversRegion Boolean  @default(false) @map("covers_region")
+  /// The dish's place among THIS city's famous dishes and products (only for this link's city,
+  /// also when covers_region): 1 = the most famous. null: not featured, the usual order.
+  /// CHECK: featured_rank null or 1–99
+  featuredRank Int?     @map("featured_rank") @db.SmallInt
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  food LocalFood @relation(fields: [foodId], references: [id], onDelete: Cascade)
+  city City      @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@id([foodId, cityId])
+  @@index([cityId])
+  @@map("local_food_places")
 }
 
 /// The digital passport: one row = one visited country = one stamp.

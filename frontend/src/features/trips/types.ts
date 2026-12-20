@@ -14,6 +14,30 @@ export interface TripDestination {
   addedAt: string
 }
 
+/**
+ * The signed-in user's role on a trip (api-contract §7.6): the owner made it; editors and
+ * viewers joined with an invitation. The buttons follow it, the backend enforces it.
+ */
+export type TripRole = 'owner' | 'editor' | 'viewer'
+
+export const ROLE_LABEL: Record<TripRole, string> = {
+  owner: 'Owner',
+  editor: 'Editor',
+  viewer: 'Viewer',
+}
+
+/** What each role may do, for titles and screen readers. */
+export const ROLE_HINT: Record<TripRole, string> = {
+  owner: 'Created the trip: edits it, invites and removes travellers, can delete it',
+  editor: 'Can change the dates and the cities',
+  viewer: 'Can see the trip, not change it',
+}
+
+/** Owner and editors change the name, dates and cities. */
+export const canEditTrip = (trip: Pick<Trip, 'role'>) => trip.role !== 'viewer'
+/** Only the owner deletes the trip and manages its travellers and invitations. */
+export const isTripOwner = (trip: Pick<Trip, 'role'>) => trip.role === 'owner'
+
 export interface Trip {
   id: string
   name: string
@@ -25,6 +49,8 @@ export interface Trip {
   destinations: TripDestination[]
   createdAt: string
   updatedAt: string
+  /** The signed-in user's role on this trip. */
+  role: TripRole
 }
 
 /** Input of the trip form (create and edit). */

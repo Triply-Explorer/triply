@@ -168,8 +168,14 @@ export async function shareTrip(trip: Trip): Promise<'shared' | 'copied' | 'fail
 }
 
 /** A Google Flights search for one leg (an outside service; nothing is booked here). */
-export function flightSearchUrl(from: string, to: string): string {
-  const query = `Flights from ${from} to ${to}`
+export function flightSearchUrl(from: string | null, to: string | null, date?: string): string {
+  const route =
+    from === null
+      ? `Flights to ${to ?? ''}`
+      : to === null
+        ? `Flights from ${from}`
+        : `Flights from ${from} to ${to}`
+  const query = date === undefined ? route : `${route} on ${date}`
   return `https://www.google.com/travel/flights?q=${encodeURIComponent(query)}`
 }
 

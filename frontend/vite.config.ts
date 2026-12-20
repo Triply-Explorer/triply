@@ -1,5 +1,6 @@
-import { createReadStream, cpSync, existsSync, statSync } from 'node:fs'
-import { extname, join, normalize, sep } from 'node:path'
+import { createReadStream, existsSync, statSync } from 'node:fs'
+import { cp } from 'node:fs/promises'
+import { extname, join, normalize, resolve, sep } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
@@ -33,7 +34,8 @@ function cesiumStaticFiles(): Plugin {
   return {
     name: 'triply-cesium-static-files',
     configResolved(config) {
-      outDir = join(config.root, config.build.outDir)
+      // resolve, not join: build.outDir may be absolute (--outDir C:/elsewhere).
+      outDir = resolve(config.root, config.build.outDir)
     },
     configureServer(server) {
       server.middlewares.use(CESIUM_URL_PATH, (request, response, next) => {
@@ -57,9 +59,13 @@ function cesiumStaticFiles(): Plugin {
         createReadStream(filePath).pipe(response)
       })
     },
-    writeBundle() {
+    // fs.promises.cp, not cpSync: Node 24's native cpSync fails with EIO ("Access is denied")
+    // on Windows paths with non-ASCII characters (e.g. a user folder named "Masaüstü").
+    async writeBundle() {
       for (const folder of CESIUM_STATIC_FOLDERS) {
-        cpSync(join(CESIUM_BUILD_DIR, folder), join(outDir, 'cesium', folder), { recursive: true })
+        await cp(join(CESIUM_BUILD_DIR, folder), join(outDir, 'cesium', folder), {
+          recursive: true,
+        })
       }
     },
   }

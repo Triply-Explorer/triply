@@ -15,6 +15,9 @@ export interface TripDestination {
   addedAt: string;
 }
 
+/** The signed-in user's role on a trip (api-contract §7.6). */
+export type TripRole = 'owner' | 'editor' | 'viewer';
+
 export interface Trip {
   id: string;
   name: string;
@@ -25,4 +28,6 @@ export interface Trip {
   destinations: TripDestination[];
   createdAt: string;
   updatedAt: string;
+  /** The signed-in user's role: owner, or editor/viewer on a trip shared with them. */
+  role: TripRole;
 }

@@ -8,6 +8,8 @@
   --font-sans:
     'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system,
     'Segoe UI', sans-serif;
+  /* Editorial display headings (trip journey only); body text stays in --font-sans. */
+  --font-display: 'Fraunces Variable', 'Fraunces', ui-serif, Georgia, serif;
 
   /* Brand orange. #FF740F for icons and accents; buttons with white text use the hover tone
      and bold, large text (see the report: white on #FF740F alone is below 3:1). */

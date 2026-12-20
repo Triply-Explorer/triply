@@ -26,6 +26,10 @@ export interface TripsContextValue {
   removeCity: (tripId: string, linkId: string) => Promise<void>
   /** Re-reads one trip from the server (and updates the list). */
   refresh: (tripId: string, signal?: AbortSignal) => Promise<Trip>
+  /** Puts a trip the server just returned into the list (e.g. after accepting an invitation). */
+  adopt: (trip: Trip) => void
+  /** Drops a trip the user no longer travels on (left it, or was removed). */
+  forget: (tripId: string) => void
   /** Opens the trip dialog; when signed out, asks to sign in first and opens it afterwards. */
   openPlanner: (request: PlannerRequest) => void
   /** After a successful create / save: closes the dialog, shows a toast, highlights the trip. */

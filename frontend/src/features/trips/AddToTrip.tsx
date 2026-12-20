@@ -4,7 +4,7 @@ import { toApiError } from '../../lib/api/client.ts'
 import { useAuth } from '../auth/authContext.ts'
 import { describeTripError } from './api.ts'
 import { useTrips } from './tripsContext.ts'
-import { formatTripDates } from './types.ts'
+import { canEditTrip, formatTripDates } from './types.ts'
 
 /** The "Plan a trip" part of the destination panel: a new trip with this city, or add it to one. */
 export function AddToTrip({ destination }: { destination: { id: string; name: string } }) {
@@ -12,7 +12,8 @@ export function AddToTrip({ destination }: { destination: { id: string; name: st
   const trips = useTrips()
   const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
-  const items = trips.items ?? []
+  // Trips shared as viewer cannot take new cities: they are not offered here.
+  const items = (trips.items ?? []).filter(canEditTrip)
 
   async function add(tripId: string, tripName: string) {
     if (busy !== null) return

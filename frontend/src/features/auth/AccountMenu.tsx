@@ -2,16 +2,18 @@ import { useEffect, useId, useRef, useState } from 'react'
 import {
   BookmarkIcon,
   ChevronDownIcon,
+  GlobeIcon,
   LogOutIcon,
   SuitcaseIcon,
   UserIcon,
 } from '../../components/icons.tsx'
+import type { DashboardSection } from '../../app/experience.ts'
 import type { NavVariant } from '../../components/layout/Navbar.tsx'
 import { initialsOf, useAuth } from './authContext.ts'
 
 interface AccountMenuProps {
   variant: NavVariant
-  onOpenSection: (section: 'trips' | 'saved') => void
+  onOpenSection: (section: DashboardSection) => void
 }
 
 /**
@@ -158,7 +160,17 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
                     onClick={() => choose(() => onOpenSection('trips'))}
                   >
                     <SuitcaseIcon className="size-5 text-brand" />
-                    My trips
+                    My Trips
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className={itemClass}
+                    onClick={() => choose(() => onOpenSection('world'))}
+                  >
+                    <GlobeIcon className="size-5 text-brand" />
+                    My World
                   </button>
                 </li>
                 <li>
@@ -168,7 +180,7 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
                     onClick={() => choose(() => onOpenSection('saved'))}
                   >
                     <BookmarkIcon className="size-5 text-brand" />
-                    Saved destinations
+                    Saved places
                   </button>
                 </li>
                 <li>

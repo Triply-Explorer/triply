@@ -1,6 +1,6 @@
 import { ApiError, apiGet, apiSend } from '../../lib/api/client.ts'
 import { isRecord } from '../../lib/api/guards.ts'
-import type { Trip, TripDestination, TripDraft } from './types.ts'
+import type { Trip, TripDestination, TripDraft, TripRole } from './types.ts'
 
 /** The backend allows at most 100 per page; a user's trips fit in one page here. */
 const TRIPS_LIMIT = 100
@@ -25,6 +25,9 @@ export function isTripDestination(value: unknown): value is TripDestination {
   )
 }
 
+const ROLES: readonly unknown[] = ['owner', 'editor', 'viewer'] satisfies TripRole[]
+
+/** Checks the shape; `role` may be missing (a backend from before shared trips: always owner). */
 export function isTrip(value: unknown): value is Trip {
   return (
     isRecord(value) &&
@@ -36,14 +39,16 @@ export function isTrip(value: unknown): value is Trip {
     Array.isArray(value.destinations) &&
     value.destinations.every(isTripDestination) &&
     isString(value.createdAt) &&
-    isString(value.updatedAt)
+    isString(value.updatedAt) &&
+    (value.role === undefined || ROLES.includes(value.role))
   )
 }
 
-function asTrip(data: unknown): Trip {
+/** A checked trip, with its role filled in. */
+export function asTrip(data: unknown): Trip {
   if (!isTrip(data))
     throw new ApiError('invalid-response', 'The server sent a trip in an unexpected format')
-  return data
+  return { ...data, role: data.role ?? 'owner' }
 }
 
 const tripPath = (tripId: string) => `/trips/${encodeURIComponent(tripId)}`
@@ -58,7 +63,7 @@ export async function fetchTrips(token: string, signal?: AbortSignal): Promise<T
   if (!Array.isArray(data) || !data.every(isTrip)) {
     throw new ApiError('invalid-response', 'The server sent trips in an unexpected format')
   }
-  return data
+  return data.map(asTrip)
 }
 
 /** GET /trips/:tripId */
@@ -128,9 +133,12 @@ export function describeTripError(error: ApiError): string {
   if (error.kind === 'network')
     return 'We could not reach TRIPLY. Check your connection and try again.'
   if (error.status === 401) return 'Your session has ended. Please sign in again.'
+  if (error.status === 403)
+    return 'Your role on this trip does not allow this. Ask the trip owner if you need it.'
   if (error.status === 404 && error.code === 'DESTINATION_NOT_FOUND')
     return 'That destination could not be found.'
-  if (error.status === 404) return 'This trip no longer exists. It may have been deleted.'
+  if (error.status === 404)
+    return 'This trip is no longer available. It may have been deleted, or it is no longer shared with you.'
   if (error.status === 409) return 'This destination is already in the trip.'
   if (error.status === 400) return 'Some details are not valid. Please check them and try again.'
   if (error.status !== null && error.status >= 500)

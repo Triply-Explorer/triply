@@ -43,6 +43,8 @@ import type { EarthPin } from '../features/earth/pinOverlay.ts'
 import type { TripRoute } from '../features/earth/tripRouteLayer.ts'
 import type { EarthHandle } from '../features/earth/types.ts'
 import { useFavorites } from '../features/favorites/favoritesContext.ts'
+import { SavedPlacesResults } from '../features/favorites/SavedPlacesResults.tsx'
+import { filterSaved, savedStatus } from '../features/favorites/savedFilter.ts'
 import CountryPanel from '../features/countries/CountryPanel.tsx'
 import { HomeHero } from '../features/home/HomeHero.tsx'
 import { usePassport } from '../features/passport/passportContext.ts'
@@ -141,6 +143,8 @@ function ExperiencePage() {
 
   const [query, setQuery] = useState('')
   const [countryCode, setCountryCode] = useState(ALL_COUNTRIES)
+  // Explore's "Saved places" filter: the results list shows the user's saved destinations.
+  const [savedOnly, setSavedOnly] = useState(false)
   // A page number belongs to one combination of filters: when they change, it is page 1 again.
   const [pageState, setPageState] = useState({ filterKey: '', page: 1 })
   // The destination the user picked (known at once, before its details arrive).
@@ -557,7 +561,7 @@ function ExperiencePage() {
         mode={mode}
         section={experience.section}
         onNavigate={handleNavigate}
-        midnight={mode === 'dashboard' && experience.trip !== null}
+        midnight={mode === 'dashboard' && experience.section !== 'saved'}
         renderAccount={(variant) => (
           <AccountMenu
             variant={variant}
@@ -596,6 +600,11 @@ function ExperiencePage() {
           onExplore={() => show({ mode: 'explore' })}
           onSelectTrip={setPickedTripId}
           countries={countryOptions}
+          invite={experience.invite === true}
+          onJoinedTrip={(tripId) =>
+            // Replaces the invitation page in the history: Back does not return to a used link.
+            go({ mode: 'dashboard', city: null, section: 'trips', trip: tripId }, { replace: true })
+          }
         />
       )}
 
@@ -617,9 +626,23 @@ function ExperiencePage() {
               countries.error !== null ? 'error' : countries.data !== null ? 'ready' : 'loading'
             }
             open={panelOpen}
-            heading={heading}
+            heading={savedOnly ? 'Saved places' : heading}
             headingRef={resultsHeadingRef}
-            status={describeResults(pageData, featured, isUpdating, destinations.error !== null)}
+            status={
+              savedOnly
+                ? savedStatus(
+                    favorites.items,
+                    favorites.items === null
+                      ? 0
+                      : filterSaved(favorites.items, query, countryCode).length,
+                  )
+                : describeResults(pageData, featured, isUpdating, destinations.error !== null)
+            }
+            scope={{
+              saved: savedOnly,
+              savedCount: favorites.items?.length ?? null,
+              onChange: setSavedOnly,
+            }}
             notice={
               isMockApiEnabled && (
                 <p className="rounded-lg bg-amber-200 px-3 py-2 text-sm text-amber-950">
@@ -633,15 +656,28 @@ function ExperiencePage() {
             onRetryCountries={countries.retry}
             onOpenChange={setPanelOpen}
           >
-            {results}
-            {destinations.error === null && pageData !== null && pageData.meta.totalPages > 1 && (
-              <DestinationPagination
-                page={pageData.meta.page}
-                totalPages={pageData.meta.totalPages}
-                isLoading={isUpdating}
-                onPageChange={handlePageChange}
+            {savedOnly ? (
+              <SavedPlacesResults
+                query={query}
+                countryCode={countryCode}
+                selectedId={selectedDestination?.id ?? null}
+                onSelect={(destination) => selectDestination(destination, 'list')}
+                onOpenCollection={() => show({ mode: 'dashboard', section: 'saved' })}
               />
+            ) : (
+              results
             )}
+            {!savedOnly &&
+              destinations.error === null &&
+              pageData !== null &&
+              pageData.meta.totalPages > 1 && (
+                <DestinationPagination
+                  page={pageData.meta.page}
+                  totalPages={pageData.meta.totalPages}
+                  isLoading={isUpdating}
+                  onPageChange={handlePageChange}
+                />
+              )}
           </SearchPanel>
         )}
       </div>

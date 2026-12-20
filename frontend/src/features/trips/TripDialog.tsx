@@ -28,6 +28,9 @@ import {
   MAX_TRIP_NAME_LENGTH,
   type Trip,
   type TripDraft,
+  ROLE_LABEL,
+  canEditTrip,
+  isTripOwner,
   tripStatus,
   validateDraft,
 } from './types.ts'
@@ -461,8 +464,10 @@ function ViewTrip({ tripId, onClose }: { tripId: string; onClose: () => void }) 
     )
   }
 
-  if (editing) return <EditTrip trip={trip} onDone={() => setEditing(false)} />
+  if (editing && canEditTrip(trip)) return <EditTrip trip={trip} onDone={() => setEditing(false)} />
 
+  const editable = canEditTrip(trip)
+  const owner = isTripOwner(trip)
   const existing = new Set(trip.destinations.map((item) => item.cityId))
   return (
     <div className="flex flex-col gap-4">
@@ -470,6 +475,11 @@ function ViewTrip({ tripId, onClose }: { tripId: string; onClose: () => void }) 
         <CalendarIcon className="size-4 text-brand" strokeWidth="2.2" />
         <span className="font-semibold text-navy">{formatTripDates(trip)}</span>
         <StatusBadge trip={trip} />
+        {!owner && (
+          <span className="rounded-full bg-navy/8 px-2.5 py-0.5 text-xs font-bold text-navy">
+            Shared · {ROLE_LABEL[trip.role]}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -481,7 +491,7 @@ function ViewTrip({ tripId, onClose }: { tripId: string; onClose: () => void }) 
         </p>
         {trip.destinations.length === 0 ? (
           <p className="rounded-2xl bg-sky-light/70 p-4 text-sm text-ink-muted">
-            No cities yet. Search below to add your first stop.
+            {editable ? 'No cities yet. Search below to add your first stop.' : 'No cities yet.'}
           </p>
         ) : (
           <ol className="flex max-h-[30vh] flex-col gap-1 overflow-y-auto overscroll-contain">
@@ -497,20 +507,22 @@ function ViewTrip({ tripId, onClose }: { tripId: string; onClose: () => void }) 
                   <span className="block truncate text-sm font-bold text-navy">{city.name}</span>
                   <span className="block truncate text-xs text-ink-muted">{city.country}</span>
                 </span>
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={() => void run(city.id, () => trips.removeCity(trip.id, city.id))}
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full text-slate hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
-                >
-                  <CloseIcon className="size-4" />
-                  <span className="sr-only">Remove {city.name}</span>
-                </button>
+                {editable && (
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() => void run(city.id, () => trips.removeCity(trip.id, city.id))}
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full text-slate hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
+                  >
+                    <CloseIcon className="size-4" />
+                    <span className="sr-only">Remove {city.name}</span>
+                  </button>
+                )}
               </li>
             ))}
           </ol>
         )}
-        {trip.destinations.length < MAX_TRIP_CITIES && (
+        {editable && trip.destinations.length < MAX_TRIP_CITIES && (
           <CitySearch
             exclude={existing}
             disabled={busy !== null}
@@ -521,7 +533,17 @@ function ViewTrip({ tripId, onClose }: { tripId: string; onClose: () => void }) 
 
       {error !== null && <ErrorNote>{error}</ErrorNote>}
 
-      {confirmDelete ? (
+      {!editable ? (
+        <p className="rounded-2xl bg-sky-light/70 p-4 text-sm leading-6 text-ink-muted">
+          You can view this trip. Only its owner and editors can change it.
+        </p>
+      ) : !owner ? (
+        <div className="flex justify-end">
+          <button type="button" onClick={() => setEditing(true)} className={secondaryButton}>
+            Edit name &amp; dates
+          </button>
+        </div>
+      ) : confirmDelete ? (
         <div
           role="group"
           aria-label="Confirm delete"

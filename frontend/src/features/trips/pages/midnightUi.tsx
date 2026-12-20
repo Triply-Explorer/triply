@@ -16,14 +16,23 @@ export const mjSmallGlassButton =
   'mj-btn-glass inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold text-[#F4F7FC] disabled:opacity-50'
 
 /** The dark, full-screen page under the floating glass navigation bar. */
-export function MidnightShell({ label, children }: { label: string; children: ReactNode }) {
+export function MidnightShell({
+  label,
+  children,
+  className = '',
+}: {
+  label: string
+  children: ReactNode
+  /** An extra class on the root (My Trips: the paper tone of the travel journal). */
+  className?: string
+}) {
   return (
-    <div className="mj-root mj-enter absolute inset-0 z-30 overflow-hidden">
+    <div className={`mj-root mj-enter absolute inset-0 z-30 overflow-hidden ${className}`}>
       <div aria-hidden="true" className="mj-ambient" />
       {/* Content scrolling up fades out under the floating navigation bar. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[5.5rem] bg-gradient-to-b from-[#080D19] from-70% to-transparent"
+        className="mj-topfade pointer-events-none absolute inset-x-0 top-0 z-10 h-[5.5rem] bg-gradient-to-b from-[#080D19] from-70% to-transparent"
       />
       <div
         role="region"

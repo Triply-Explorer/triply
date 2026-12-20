@@ -5,6 +5,7 @@ import { currencyRouter } from './currency.routes.js';
 import { destinationRouter } from './destination.routes.js';
 import { favoriteRouter } from './favorite.routes.js';
 import { healthRouter } from './health.routes.js';
+import { invitationRouter } from './invitation.routes.js';
 import { tripRouter } from './trip.routes.js';
 import { userRouter } from './user.routes.js';
 
@@ -20,3 +21,5 @@ v1Router.use('/auth', authRouter);
 v1Router.use('/users', userRouter);
 v1Router.use('/favorites', favoriteRouter);
 v1Router.use('/trips', tripRouter);
+// Preview is public, accept needs a Bearer token; both are rate limited.
+v1Router.use('/invitations', invitationRouter);

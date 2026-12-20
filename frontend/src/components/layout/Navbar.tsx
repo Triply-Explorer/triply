@@ -3,10 +3,10 @@ import type { DashboardSection, ExperienceMode } from '../../app/experience.ts'
 import { Logo } from '../brand/Logo.tsx'
 import { CloseIcon, MenuIcon } from '../icons.tsx'
 
-export type NavTarget = 'home' | 'explore' | 'trips' | 'saved'
-/** clear: on the light sky (HOME, dashboard); dark: over space (Explore); floating: a white
- * bar over the city view (destination); midnight: a floating dark glass bar over a trip's
- * details page. */
+export type NavTarget = 'home' | 'explore' | 'trips' | 'world' | 'games'
+/** clear: on the light sky (HOME, Saved); dark: over space (Explore); floating: a white bar
+ * over the city view (destination); midnight: a floating dark glass bar over the dark pages
+ * (My Trips, a trip's journey, My World). */
 export type NavVariant = 'clear' | 'dark' | 'floating' | 'midnight'
 
 interface NavbarProps {
@@ -15,14 +15,15 @@ interface NavbarProps {
   onNavigate: (target: NavTarget) => void
   /** The account control (sign-in menu or the signed-in user), styled for the variant. */
   renderAccount: (variant: NavVariant) => ReactNode
-  /** The trip details page asks for the dark glass bar; every other screen keeps its look. */
+  /** The dark pages (My Trips, a trip, My World) ask for the dark glass bar. */
   midnight?: boolean
 }
 
 const LINKS: { target: Exclude<NavTarget, 'home'>; label: string }[] = [
   { target: 'explore', label: 'Explore' },
-  { target: 'trips', label: 'My trips' },
-  { target: 'saved', label: 'Saved' },
+  { target: 'trips', label: 'My Trips' },
+  { target: 'world', label: 'My World' },
+  { target: 'games', label: 'Games' },
 ]
 
 function navVariant(mode: ExperienceMode): NavVariant {
@@ -33,7 +34,8 @@ function navVariant(mode: ExperienceMode): NavVariant {
 
 function activeTarget(mode: ExperienceMode, section: DashboardSection): NavTarget {
   if (mode === 'explore' || mode === 'destination') return 'explore'
-  if (mode === 'dashboard') return section
+  // Saved places are part of Explore now (its "Saved places" filter opens them).
+  if (mode === 'dashboard') return section === 'saved' ? 'explore' : section
   return 'home'
 }
 
@@ -134,7 +136,7 @@ export function Navbar({
                   href={
                     link.target === 'explore'
                       ? '?view=explore'
-                      : `?view=dashboard${link.target === 'saved' ? '&section=saved' : ''}`
+                      : `?view=dashboard${link.target === 'trips' ? '' : `&section=${link.target}`}`
                   }
                   aria-current={isActive ? 'page' : undefined}
                   onClick={(event) => {

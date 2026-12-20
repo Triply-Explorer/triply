@@ -69,6 +69,13 @@ const CATEGORY_INFO: Record<PlaceCategory, { label: string; plural: string; icon
   museum: { label: 'Museums', plural: 'Museums', icon: <MuseumIcon className="size-4" /> },
   restaurant: { label: 'Food', plural: 'Restaurants', icon: <ForkKnifeIcon className="size-4" /> },
   cafe: { label: 'Cafés', plural: 'Cafés', icon: <CoffeeIcon className="size-4" /> },
+  // Only requested by name (the trip journey); Explore keeps its four categories.
+  historic: {
+    label: 'Historic',
+    plural: 'Historic sites',
+    icon: <LandmarkIcon className="size-4" />,
+  },
+  nature: { label: 'Nature', plural: 'Nature', icon: <LandmarkIcon className="size-4" /> },
 }
 const CATEGORY_ORDER: PlaceCategory[] = ['attraction', 'museum', 'restaurant', 'cafe']
 const populationFormat = new Intl.NumberFormat('en-US', { notation: 'compact' })
@@ -319,7 +326,12 @@ function DestinationPanel({
 
         {guide.data !== null && <Credits items={guide.data.attribution} />}
 
-        <LocalFoods destinationId={destinationId} cityName={name} />
+        <LocalFoods
+          destinationId={destinationId}
+          cityName={name}
+          country={country}
+          countryCode={countryCode}
+        />
       </div>
     )
   }

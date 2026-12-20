@@ -162,7 +162,7 @@ describe('GET /destinations/:slug/places', () => {
     expect(u.origin + u.pathname).toBe('https://api.geoapify.com/v2/places');
     expect(Object.fromEntries(u.searchParams)).toMatchObject({
       categories: 'tourism.attraction,tourism.sights,catering.cafe,entertainment.museum,catering.restaurant',
-      filter: 'circle:27.13838,38.41273,5000', bias: 'proximity:27.13838,38.41273', conditions: 'named', limit: '20', lang: 'en',
+      filter: 'circle:27.13838,38.41273,5000', bias: 'proximity:27.13838,38.41273', conditions: 'named', limit: '28', lang: 'en', // 8 spare for merged chain branches
     });
   });
 
@@ -183,6 +183,47 @@ describe('GET /destinations/:slug/places', () => {
     const u = new URL(String(fetchMock.mock.calls[0]![0]));
     expect(u.searchParams.get('categories')).toBe('catering.cafe,entertainment.museum');
     expect(u.searchParams.get('filter')).toBe('circle:27.13838,38.41273,2000');
+  });
+
+  it('serves historic places only when asked for, museums first', async () => {
+    fetchMock.mockResolvedValue(
+      json({
+        type: 'FeatureCollection',
+        features: [
+          feature('Hagia Sophia', ['heritage', 'tourism.sights.place_of_worship.mosque', 'tourism.sights'], 300),
+          feature('Topkapı Palace Museum', ['heritage', 'entertainment.museum', 'building.historic'], 500),
+          feature('Galata Tower', ['tourism.sights.tower', 'tourism.attraction'], 800),
+        ],
+      }),
+    );
+    const res = await request(app).get('/api/v1/destinations/izmir/places?category=historic,museum');
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((p: { name: string; category: string }) => [p.name, p.category])).toEqual([
+      ['Hagia Sophia', 'historic'],
+      ['Topkapı Palace Museum', 'museum'],
+      ['Galata Tower', 'historic'],
+    ]);
+    expect(res.body.meta.categories).toEqual(['historic', 'museum']);
+    const keys = new URL(String(fetchMock.mock.calls[0]![0])).searchParams.get('categories')!.split(',');
+    expect(keys).toEqual(expect.arrayContaining(['heritage', 'building.historic', 'tourism.sights.ruines', 'entertainment.museum']));
+    expect(keys).not.toContain('tourism.sights');
+  });
+
+  it('category=nature asks Geoapify for natural places, national parks and beaches', async () => {
+    fetchMock.mockResolvedValueOnce(
+      json({
+        type: 'FeatureCollection',
+        features: [
+          feature('Uludağ', ['natural', 'natural.mountain'], 900),
+          feature('Kültürpark', ['leisure.park', 'tourism.attraction'], 400),
+        ],
+      }),
+    );
+    const res = await request(app).get('/api/v1/destinations/izmir/places?category=nature');
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((p: { name: string; category: string }) => [p.name, p.category])).toEqual([['Uludağ', 'nature']]);
+    const keys = new URL(String(fetchMock.mock.calls[0]![0])).searchParams.get('categories')!.split(',');
+    expect(keys).toEqual(['natural', 'national_park', 'beach']);
   });
 
   it.each([['category=hotel'], ['category='], ['limit=0'], ['limit=51'], ['radius=100'], ['radius=abc']])('rejects %s', async (qs) => {
@@ -209,6 +250,38 @@ describe('GET /destinations/:slug/places', () => {
     expect(res.status).toBe(502);
     expect(res.body.code).toBe('UPSTREAM_ERROR');
     expect(JSON.stringify(res.body) + JSON.stringify(warn.mock.calls)).not.toContain('test-geoapify-key');
+  });
+
+  it('keeps places whose name Geoapify sends as a number, and skips a malformed feature', async () => {
+    const numbered = feature('x', ['catering.restaurant'], 120, '320');
+    (numbered.properties as Record<string, unknown>).name = 320;
+    const broken = { type: 'Feature', properties: { place_id: 'id-bad', lat: 'x' } };
+    fetchMock.mockResolvedValue(json({ type: 'FeatureCollection', features: [numbered, broken, feature('Kordon Cafe', ['catering.cafe'], 90)] }));
+    const res = await request(app).get('/api/v1/destinations/izmir/places');
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((p: { name: string }) => p.name)).toEqual(['Kordon Cafe', '320']);
+  });
+
+  it('retries a 5xx from Geoapify once', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: 'busy' }, 503)).mockResolvedValueOnce(json(collection));
+    const res = await request(app).get('/api/v1/destinations/izmir/places?category=cafe');
+    expect(res.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives up after the one retry', async () => {
+    fetchMock.mockImplementation(async () => json({ error: 'down' }, 502));
+    const res = await request(app).get('/api/v1/destinations/izmir/places?category=museum');
+    expect(res.status).toBe(502);
+    expect(res.body.code).toBe('UPSTREAM_ERROR');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not retry a 429', async () => {
+    fetchMock.mockImplementation(async () => json({ error: 'quota' }, 429));
+    const res = await request(app).get('/api/v1/destinations/izmir/places?category=restaurant');
+    expect(res.status).toBe(502);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('caches identical queries', async () => {

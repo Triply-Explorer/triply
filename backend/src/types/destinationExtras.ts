@@ -33,11 +33,18 @@ export interface Place {
   source: { provider: 'openstreetmap'; attribution: string };
 }
 
+/** `expand=area` only: "pending" (searching the whole area; ask again), "complete", "unavailable". */
+export type PlacesAreaStatus = 'pending' | 'complete' | 'unavailable';
+
 export interface PlacesMeta {
   categories: SupportedPlaceCategory[];
   radius: number;
   limit: number;
   count: number;
+  /** Present with `expand=area` only. */
+  area?: PlacesAreaStatus;
+  /** The searched area's name ("Aydın") once the area search is merged in, otherwise null. */
+  areaName?: string | null;
   attribution: Attribution[];
 }
 
