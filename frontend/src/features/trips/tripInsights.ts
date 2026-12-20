@@ -190,3 +190,16 @@ export function isoDay(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0')
   return `${date.getFullYear()}-${month}-${day}`
 }
+
+/**
+ * The trip My Trips opens with: the one on the road now, otherwise the next to start.
+ * Null when every trip is over (the journal below still lists them).
+ */
+export function pickNextTrip(trips: readonly Trip[]): Trip | null {
+  const ongoing = trips.find((trip) => tripStatus(trip) === 'ongoing')
+  if (ongoing !== undefined) return ongoing
+  const upcoming = trips
+    .filter((trip) => tripStatus(trip) === 'upcoming')
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+  return upcoming[0] ?? null
+}

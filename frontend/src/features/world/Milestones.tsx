@@ -5,7 +5,9 @@ import {
   MapIcon,
   PinIcon,
   RouteIcon,
+  SparklesIcon,
   StampIcon,
+  StarIcon,
 } from '../../components/icons.tsx'
 import { Reveal } from '../trips/pages/midnightUi.tsx'
 
@@ -17,11 +19,22 @@ export interface AtlasCounts {
   journeys: number
 }
 
+/** The Road Trip record of this browser (features/games/roadTripRecord.ts). */
+export interface GameCounts {
+  rounds: number
+  best: number
+  mostCountries: number
+}
+
+type Counts = AtlasCounts & GameCounts
+
 interface Milestone {
   id: string
   title: string
-  measure: keyof AtlasCounts
+  measure: keyof Counts
   goal: number
+  /** Earned in Pit Stop (the game), not by travelling. */
+  game?: true
   unit: [string, string]
   Icon: ComponentType<SVGProps<SVGSVGElement>>
 }
@@ -75,21 +88,58 @@ const MILESTONES: Milestone[] = [
     unit: ['country', 'countries'],
     Icon: PinIcon,
   },
+  {
+    id: 'first-road-trip',
+    title: 'First Pit Stop drive',
+    measure: 'rounds',
+    goal: 1,
+    unit: ['round', 'rounds'],
+    Icon: SparklesIcon,
+    game: true,
+  },
+  {
+    id: 'four-countries-drive',
+    title: 'Four countries in one drive',
+    measure: 'mostCountries',
+    goal: 4,
+    unit: ['country', 'countries'],
+    Icon: RouteIcon,
+    game: true,
+  },
+  {
+    id: 'road-trip-1000',
+    title: '1,000 points on the road',
+    measure: 'best',
+    goal: 1000,
+    unit: ['point', 'points'],
+    Icon: StarIcon,
+    game: true,
+  },
+  {
+    id: 'road-trip-2500',
+    title: 'Road Trip legend: 2,500 points',
+    measure: 'best',
+    goal: 2500,
+    unit: ['point', 'points'],
+    Icon: StarIcon,
+    game: true,
+  },
 ]
 
 /**
- * Passport milestones: reached ones carry an amber seal, the others show how far along they
- * are ("2 of 5 countries") and never look reached. Counted only from the passport's stamps
- * and the completed trips: there is nothing stored for them.
+ * Badges: reached ones carry an amber seal, the others show how far along they are ("2 of 5
+ * countries") and never look reached. Travel badges are counted from the passport's stamps
+ * and the completed trips; Pit Stop badges from the game's record in this browser.
  */
-export function PassportMilestones({ counts }: { counts: AtlasCounts }) {
-  const reached = MILESTONES.filter((item) => counts[item.measure] >= item.goal).length
+export function PassportMilestones({ counts, game }: { counts: AtlasCounts; game: GameCounts }) {
+  const all: Counts = { ...counts, ...game }
+  const reached = MILESTONES.filter((item) => all[item.measure] >= item.goal).length
   return (
     <section aria-labelledby="world-milestones-title" className="flex flex-col gap-6">
       <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">
           <p className="text-[0.7rem] font-extrabold tracking-[0.3em] text-[#9AAAC0] uppercase">
-            Passport milestones
+            Badges · travel and Pit Stop
           </p>
           <h2
             id="world-milestones-title"
@@ -103,9 +153,9 @@ export function PassportMilestones({ counts }: { counts: AtlasCounts }) {
           reached
         </p>
       </Reveal>
-      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {MILESTONES.map((item, index) => {
-          const value = counts[item.measure]
+          const value = all[item.measure]
           const done = value >= item.goal
           const progress = Math.min(1, value / item.goal)
           return (
@@ -128,6 +178,11 @@ export function PassportMilestones({ counts }: { counts: AtlasCounts }) {
               <span className="mt-display text-[1.08rem] leading-snug text-[#F4F7FC]">
                 {item.title}
               </span>
+              {item.game === true && (
+                <span className="-mt-1.5 text-[0.62rem] font-extrabold tracking-[0.18em] text-[#9AAAC0] uppercase">
+                  Pit Stop
+                </span>
+              )}
               {done ? (
                 <span className="mt-auto text-[0.66rem] font-extrabold tracking-[0.2em] text-[#FFB27A] uppercase">
                   Reached
@@ -135,7 +190,8 @@ export function PassportMilestones({ counts }: { counts: AtlasCounts }) {
               ) : (
                 <span className="mt-auto flex flex-col gap-1.5">
                   <span className="text-xs font-semibold text-[#9AAAC0] tabular-nums">
-                    {value} of {item.goal} {item.goal === 1 ? item.unit[0] : item.unit[1]}
+                    {value.toLocaleString('en-US')} of {item.goal.toLocaleString('en-US')}{' '}
+                    {item.goal === 1 ? item.unit[0] : item.unit[1]}
                     <span className="sr-only"> · not reached yet</span>
                   </span>
                   <span aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-white/8">

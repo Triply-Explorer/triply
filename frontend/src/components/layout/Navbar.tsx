@@ -23,7 +23,7 @@ const LINKS: { target: Exclude<NavTarget, 'home'>; label: string }[] = [
   { target: 'explore', label: 'Explore' },
   { target: 'trips', label: 'My Trips' },
   { target: 'world', label: 'My World' },
-  { target: 'games', label: 'Games' },
+  { target: 'games', label: 'Pit Stop' },
 ]
 
 function navVariant(mode: ExperienceMode): NavVariant {

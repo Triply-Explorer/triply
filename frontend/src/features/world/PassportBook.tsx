@@ -1,10 +1,10 @@
 import { type ReactNode, useState } from 'react'
 import { CloseIcon, StampIcon } from '../../components/icons.tsx'
 import { describeApiError } from '../../lib/api/errorMessages.ts'
+import { useAuth } from '../auth/authContext.ts'
 import type { CountryOption } from '../destinations/types.ts'
 import { Stamp } from '../passport/Stamp.tsx'
 import { usePassport } from '../passport/passportContext.ts'
-import { mjGlassButton } from '../trips/pages/midnightUi.tsx'
 
 const todayLocal = () => {
   const now = new Date()
@@ -12,9 +12,9 @@ const todayLocal = () => {
 }
 
 /**
- * The passport of My World: the stamps on a cream page (GET /passport), a stamp picks its
- * country on the map, and a small form adds one (POST /passport/stamps). Same data and
- * actions as before, on the dark surface.
+ * The heart of My World: an open passport. The left page is the holder's page (name, the
+ * figures, adding a stamp by hand); the right page holds the stamps (GET /users/me/passport),
+ * those added by hand and those of finished trips. A stamp picks its country on the map below.
  */
 export function PassportBook({
   countries,
@@ -26,6 +26,7 @@ export function PassportBook({
   onSelect: (code: string | null) => void
 }) {
   const passport = usePassport()
+  const { user } = useAuth()
   const [code, setCode] = useState('')
   const [date, setDate] = useState('')
   const [message, setMessage] = useState<string | null>(null)
@@ -77,13 +78,13 @@ export function PassportBook({
   } else if (data.stamps.length === 0) {
     page = (
       <p className="mw-paper-ink p-7 text-[0.95rem] leading-7">
-        No stamps yet. Add the countries you have been to below, or press “Stamp my passport” on a
-        destination: they light up on your map.
+        No stamps yet. Add a country you have been to on the left, or finish a trip: its countries
+        are stamped by themselves and light up on your map.
       </p>
     )
   } else {
     page = (
-      <ul className="grid grid-cols-3 gap-x-1 gap-y-4 p-5 sm:grid-cols-4 sm:p-6 lg:grid-cols-3 xl:grid-cols-4">
+      <ul className="grid grid-cols-3 gap-x-1 gap-y-4 p-5 sm:grid-cols-4 sm:p-6 lg:grid-cols-4">
         {data.stamps.map((stamp) => {
           const active = selected === stamp.countryCode
           return (
@@ -97,19 +98,28 @@ export function PassportBook({
                 <Stamp stamp={stamp} size="sm" />
                 <span className="sr-only">
                   {stamp.country}
-                  {stamp.firstVisitedOn !== null ? `, first visited ${stamp.firstVisitedOn}` : ''}:
-                  show on the map
+                  {stamp.firstVisitedOn !== null ? `, first visited ${stamp.firstVisitedOn}` : ''}
+                  {stamp.source === 'TRIP' ? ', from a finished trip' : ''}: show on the map
                 </span>
               </button>
-              <button
-                type="button"
-                onClick={() => void removeStamp(stamp.countryCode)}
-                disabled={passport.pending.has(stamp.countryCode)}
-                className="absolute -top-1 right-0 flex size-6 items-center justify-center rounded-full bg-white text-[#6b5a40] opacity-0 shadow ring-1 ring-black/10 transition-opacity group-hover:opacity-100 hover:text-rose-700 focus:opacity-100"
-              >
-                <CloseIcon className="size-3.5" />
-                <span className="sr-only">Remove the stamp of {stamp.country}</span>
-              </button>
+              {stamp.source === 'TRIP' ? (
+                <span
+                  title="Stamped by a finished trip"
+                  className="absolute -top-1 right-0 rounded-full bg-[#1a2236] px-1.5 py-0.5 text-[0.55rem] font-extrabold tracking-[0.12em] text-[#FFD2AD] uppercase shadow"
+                >
+                  Trip
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void removeStamp(stamp.countryCode)}
+                  disabled={passport.pending.has(stamp.countryCode)}
+                  className="absolute -top-1 right-0 flex size-6 items-center justify-center rounded-full bg-white text-[#6b5a40] opacity-0 shadow ring-1 ring-black/10 transition-opacity group-hover:opacity-100 hover:text-rose-700 focus:opacity-100"
+                >
+                  <CloseIcon className="size-3.5" />
+                  <span className="sr-only">Remove the stamp of {stamp.country}</span>
+                </button>
+              )}
             </li>
           )
         })}
@@ -117,75 +127,147 @@ export function PassportBook({
     )
   }
 
+  const stats = data?.stats ?? null
+
   return (
     <section aria-labelledby="world-passport-title" className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className="flex flex-col gap-2">
-          <p className="text-[0.7rem] font-extrabold tracking-[0.3em] text-[#9AAAC0] uppercase">
-            Passport
-          </p>
-          <h2
-            id="world-passport-title"
-            className="mt-display text-[clamp(1.9rem,3.4vw,2.6rem)] leading-none font-medium text-[#F4F7FC]"
-          >
-            Your <span className="mt-italic text-[#FFB27A]">stamps</span>
-          </h2>
+      <div className="mw-book grid grid-cols-1 overflow-hidden rounded-[1.75rem] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+        {/* Left page: the holder's page. */}
+        <div className="mw-paper mw-page-left relative flex min-w-0 flex-col gap-6 p-6 sm:p-8">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <p className="mw-paper-ink text-[0.62rem] font-extrabold tracking-[0.32em] uppercase opacity-70">
+                Passport · Passeport · Pasaport
+              </p>
+              <h2
+                id="world-passport-title"
+                className="mt-display text-[clamp(1.9rem,3.2vw,2.5rem)] leading-none font-medium text-[#2b2114]"
+              >
+                Your <span className="mt-italic text-[#b4541b]">passport</span>
+              </h2>
+            </div>
+            <span
+              aria-hidden="true"
+              className="mt-display rounded-md border border-[#5b4a31]/30 px-2 py-1 text-xs tracking-[0.2em] text-[#5b4a31]"
+            >
+              TRIPLY
+            </span>
+          </div>
+
+          <dl className="mw-paper-ink grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+            <div className="col-span-2 flex flex-col">
+              <dt className="text-[0.6rem] font-extrabold tracking-[0.24em] uppercase opacity-60">
+                Holder
+              </dt>
+              <dd className="mt-display text-xl text-[#2b2114]">{user?.displayName ?? '—'}</dd>
+            </div>
+            <div className="flex flex-col">
+              <dt className="text-[0.6rem] font-extrabold tracking-[0.24em] uppercase opacity-60">
+                Countries
+              </dt>
+              <dd className="mt-display text-3xl text-[#2b2114] tabular-nums">
+                {stats?.countries ?? 0}
+                <span className="ml-1 text-sm opacity-60">/ {stats?.totalCountries ?? 0}</span>
+              </dd>
+            </div>
+            <div className="flex flex-col">
+              <dt className="text-[0.6rem] font-extrabold tracking-[0.24em] uppercase opacity-60">
+                Continents
+              </dt>
+              <dd className="mt-display text-3xl text-[#2b2114] tabular-nums">
+                {stats?.continents ?? 0}
+                <span className="ml-1 text-sm opacity-60">/ 7</span>
+              </dd>
+            </div>
+            <div className="col-span-2 flex flex-col gap-1.5">
+              <dt className="text-[0.6rem] font-extrabold tracking-[0.24em] uppercase opacity-60">
+                Of the world
+              </dt>
+              <dd className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#5b4a31]/15"
+                >
+                  <span
+                    className="block h-full origin-left rounded-full bg-[#b4541b]"
+                    style={{
+                      transform: `scaleX(${Math.min(1, (stats?.percentOfWorld ?? 0) / 100)})`,
+                    }}
+                  />
+                </span>
+                <span className="font-bold tabular-nums">{stats?.percentOfWorld ?? 0}%</span>
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-auto flex flex-col gap-2">
+            <p className="mw-paper-ink text-xs font-semibold opacity-70">
+              Been somewhere without a trip in TRIPLY? Stamp it by hand.
+            </p>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault()
+                void addStamp()
+              }}
+              className="flex flex-col gap-2"
+            >
+              <label className="sr-only" htmlFor="world-passport-country">
+                Country
+              </label>
+              <select
+                id="world-passport-country"
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+                className="mw-field-paper h-11 w-full min-w-0 rounded-full px-4 text-sm"
+              >
+                <option value="">Add a country…</option>
+                {choices.map((option) => (
+                  <option key={option.code} value={option.code}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+              <label className="sr-only" htmlFor="world-passport-date">
+                First visit (optional)
+              </label>
+              <input
+                id="world-passport-date"
+                type="date"
+                value={date}
+                max={todayLocal()}
+                onChange={(event) => setDate(event.target.value)}
+                className="mw-field-paper h-11 rounded-full px-4 text-sm"
+              />
+              <button
+                type="submit"
+                disabled={code === '' || busy}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1a2236] px-5 text-sm font-bold text-white disabled:opacity-50"
+              >
+                <StampIcon className="size-4" strokeWidth="2.2" />
+                Stamp it
+              </button>
+            </form>
+            {message !== null && (
+              <p role="alert" className="text-sm text-[#9b2c12]">
+                {message}
+              </p>
+            )}
+          </div>
         </div>
-        {data !== null && data.stamps.length > 0 && (
-          <p className="text-sm text-[#9AAAC0]">Pick a stamp to open its page on the map</p>
-        )}
+
+        {/* Right page: the stamps. */}
+        <div className="mw-paper mw-page-right relative flex min-w-0 flex-col">
+          <div className="flex items-center justify-between gap-3 px-6 pt-5 sm:px-7">
+            <p className="mw-paper-ink text-[0.62rem] font-extrabold tracking-[0.28em] uppercase opacity-70">
+              Visas · Stamps
+            </p>
+            {data !== null && data.stamps.length > 0 && (
+              <p className="mw-paper-ink text-xs opacity-70">Pick a stamp to see it on the map</p>
+            )}
+          </div>
+          {page}
+        </div>
       </div>
-
-      <div className="mw-paper relative overflow-hidden rounded-[1.5rem]">{page}</div>
-
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          void addStamp()
-        }}
-        className="flex flex-col gap-2 sm:flex-row"
-      >
-        <label className="sr-only" htmlFor="world-passport-country">
-          Country
-        </label>
-        <select
-          id="world-passport-country"
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          className="mw-field h-12 min-w-0 flex-1 rounded-full px-4 text-sm"
-        >
-          <option value="">Add a country…</option>
-          {choices.map((option) => (
-            <option key={option.code} value={option.code}>
-              {option.name}
-            </option>
-          ))}
-        </select>
-        <label className="sr-only" htmlFor="world-passport-date">
-          First visit (optional)
-        </label>
-        <input
-          id="world-passport-date"
-          type="date"
-          value={date}
-          max={todayLocal()}
-          onChange={(event) => setDate(event.target.value)}
-          className="mw-field h-12 rounded-full px-4 text-sm sm:w-[11rem]"
-        />
-        <button
-          type="submit"
-          disabled={code === '' || busy}
-          className={`${mjGlassButton} shrink-0`}
-        >
-          <StampIcon className="size-4" strokeWidth="2.2" />
-          Stamp it
-        </button>
-      </form>
-      {message !== null && (
-        <p role="alert" className="text-sm text-rose-300">
-          {message}
-        </p>
-      )}
     </section>
   )
 }

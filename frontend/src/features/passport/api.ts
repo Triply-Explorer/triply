@@ -24,6 +24,8 @@ function toStamp(value: unknown): PassportStamp {
     continent: stringOrNull(value.continent),
     firstVisitedOn: stringOrNull(value.firstVisitedOn),
     stampedAt: value.stampedAt,
+    source: value.source === 'TRIP' ? 'TRIP' : 'MANUAL',
+    tripId: stringOrNull(value.tripId),
   }
 }
 

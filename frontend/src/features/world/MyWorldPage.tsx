@@ -1,12 +1,18 @@
-import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { ArrowRightIcon, PlusIcon } from '../../components/icons.tsx'
-import { PhotoCredit } from '../dashboard/DestinationPhoto.tsx'
 import { useAuth } from '../auth/authContext.ts'
 import type { CountryOption } from '../destinations/types.ts'
-import { useDestinationPhotos } from '../destinations/media.ts'
 import { usePassport } from '../passport/passportContext.ts'
 import { useTrips } from '../trips/tripsContext.ts'
-import { type Trip, type TripDestination, formatTripDates, tripStatus } from '../trips/types.ts'
+import { type Trip, formatTripDates, tripStatus } from '../trips/types.ts'
 import { tripDays } from '../trips/tripInsights.ts'
 import {
   MidnightShell,
@@ -18,6 +24,7 @@ import {
 import { usePageIntro } from '../trips/pages/midnightMotion.ts'
 import { RouteLine, TripPhoto } from '../trips/pages/TripCard.tsx'
 import '../trips/pages/myTrips.css'
+import { readRoadTripRecord } from '../games/roadTripRecord.ts'
 import { CountryPanel } from './CountryPanel.tsx'
 import { DescentToEarth } from './DescentToEarth.tsx'
 import { PassportMilestones } from './Milestones.tsx'
@@ -41,69 +48,8 @@ function readableDate(value: string): string {
   return `${Number(day)} ${MONTHS[Number(month) - 1] ?? ''} ${year}`
 }
 
-/** One figure of the atlas, as a small glass label on the map. */
-function AtlasFigure({ value, label, detail }: { value: number; label: string; detail?: string }) {
-  return (
-    <div className="mw-stat flex shrink-0 items-baseline gap-2 rounded-2xl px-3.5 py-2">
-      <dd className="mt-display order-1 text-[1.65rem] leading-none font-light text-[#F4F7FC] tabular-nums">
-        {value}
-      </dd>
-      <dt className="order-2 flex flex-col text-[0.62rem] leading-tight font-extrabold tracking-[0.18em] text-[#C9D3E1] uppercase">
-        {label}
-        {detail !== undefined && (
-          <span className="font-semibold tracking-normal text-[#9AAAC0] normal-case">{detail}</span>
-        )}
-      </dt>
-    </div>
-  )
-}
-
-/** A photo of a place from a completed trip, with the credit its licence asks for. */
-function PlacePhoto({ city, className = '' }: { city: TripDestination; className?: string }) {
-  const photos = useDestinationPhotos(city.cityId, city.name)
-  const photo = photos.data?.[0] ?? null
-  if (photo === null && !photos.isLoading) return null
-  return (
-    <figure
-      className={`mw-photo group relative isolate overflow-hidden rounded-[1.4rem] ${className}`}
-      style={photo?.color ? { backgroundColor: photo.color } : undefined}
-    >
-      {photo !== null && (
-        <img
-          src={photo.url}
-          alt={photo.altText || `${city.name}, ${city.country}`}
-          loading="lazy"
-          decoding="async"
-          className="mt-card-img absolute inset-0 -z-10 size-full object-cover"
-          style={photo.position === null ? undefined : { objectPosition: photo.position }}
-        />
-      )}
-      {photos.isLoading && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-white/[0.04] motion-safe:animate-pulse"
-        />
-      )}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/5 to-transparent"
-      />
-      <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
-        <span className="mt-display text-xl leading-tight text-white">
-          {city.name}
-          <span className="block font-sans text-xs font-bold tracking-[0.18em] text-white/65 uppercase">
-            {city.country}
-          </span>
-        </span>
-        {photo !== null && (
-          <span className="max-w-[55%] text-right text-white/70">
-            <PhotoCredit photo={photo} className="truncate" />
-          </span>
-        )}
-      </figcaption>
-    </figure>
-  )
-}
+const plural = (n: number, one: string, many: string) =>
+  `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`
 
 /** Completed trips, newest first, under the year they ended. */
 function Timeline({ trips, onOpenTrip }: { trips: Trip[]; onOpenTrip: (tripId: string) => void }) {
@@ -167,9 +113,10 @@ function Timeline({ trips, onOpenTrip }: { trips: Trip[]; onOpenTrip: (tripId: s
 }
 
 /**
- * My World: the user's own atlas. Countries come from the passport (GET /passport), cities,
- * the timeline and the photos from the trips that have ended (GET /trips). Nothing else is
- * counted, so every figure can be traced back to a stamp or a trip.
+ * My World: where the user has been, looking back (My Trips looks ahead). The passport comes
+ * first (stamps by hand and from finished trips, GET /users/me/passport), then the scratch
+ * map, the timeline of finished trips and the badges (travel, and Pit Stop's game record).
+ * Every figure can be traced back to a stamp, a trip or a game round.
  */
 export function MyWorldPage({
   countries,
@@ -187,6 +134,13 @@ export function MyWorldPage({
   const selected = picked?.code ?? null
   const mapRef = useRef<HTMLDivElement>(null)
   const stamps = passport.passport?.stamps ?? null
+  // Stamps of finished trips follow the trips: read the passport again on every visit.
+  const refreshPassport = useEffectEvent(() => {
+    if (status === 'signed-in') passport.retry()
+  })
+  useEffect(() => refreshPassport(), [])
+  // Pit Stop's record (this browser), for its badges.
+  const [game] = useState(readRoadTripRecord)
 
   // Descent to Earth: plays on every entry of the page (each one mounts it). The scene waits
   // among the stars until the map has its data (the atlas is mounted once the passport and
@@ -259,19 +213,6 @@ export function MyWorldPage({
     [completed],
   )
 
-  const photoCities = useMemo(() => {
-    const seen = new Set<string>()
-    const list: TripDestination[] = []
-    for (const trip of completed) {
-      for (const stop of trip.destinations) {
-        if (seen.has(stop.cityId)) continue
-        seen.add(stop.cityId)
-        list.push(stop)
-      }
-    }
-    return list.slice(0, 7)
-  }, [completed])
-
   const stampedLines = useMemo(
     () =>
       new Map(
@@ -293,27 +234,7 @@ export function MyWorldPage({
       trips.error === null)
   const blank = stamps !== null && stamps.length === 0 && completed.length === 0
 
-  const figures =
-    status === 'signed-in' && stats !== null && trips.items !== null ? (
-      <dl className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        <AtlasFigure
-          value={stats.countries}
-          label={stats.countries === 1 ? 'Country' : 'Countries'}
-          detail={`${stats.percentOfWorld}% of the world`}
-        />
-        <AtlasFigure value={cities.length} label={cities.length === 1 ? 'City' : 'Cities'} />
-        <AtlasFigure
-          value={stats.continents}
-          label={stats.continents === 1 ? 'Continent' : 'Continents'}
-        />
-        <AtlasFigure
-          value={completed.length}
-          label={completed.length === 1 ? 'Journey' : 'Journeys'}
-          detail="completed"
-        />
-      </dl>
-    ) : null
-
+  let lead: ReactNode = null
   let atlas: ReactNode = null
   let body: ReactNode
   if (status === 'signed-out') {
@@ -357,10 +278,17 @@ export function MyWorldPage({
         } ${awakening ? 'mw-awakening' : ''} ${mapReady ? 'mw-awakening-ready' : ''}`}
         style={intro ? { ['--mw-t0' as string]: '1800ms' } : { animationDelay: '80ms' }}
       >
-        <h2 id="world-map-title" className="sr-only">
-          Your map
-        </h2>
-        {figures !== null && <div className="mw-intro-late lg:hidden">{figures}</div>}
+        <div className="flex flex-col gap-2">
+          <p className="text-[0.7rem] font-extrabold tracking-[0.3em] text-[#9AAAC0] uppercase">
+            Scratch map
+          </p>
+          <h2
+            id="world-map-title"
+            className="mt-display text-[clamp(1.9rem,3.4vw,2.6rem)] leading-none font-medium text-[#F4F7FC]"
+          >
+            Your world, <span className="mt-italic text-[#FFB27A]">uncovered</span>
+          </h2>
+        </div>
         <div className="lg:relative">
           <div className="@container relative">
             <WorldMap
@@ -374,11 +302,6 @@ export function MyWorldPage({
               onReady={onMapReady}
               className={MAP_FRAME}
             />
-            {figures !== null && (
-              <div className="mw-intro-late pointer-events-none absolute top-5 left-5 hidden max-w-[calc(100%-27rem)] lg:block">
-                {figures}
-              </div>
-            )}
             <div className="mw-intro-late pointer-events-none absolute bottom-3 left-3 flex flex-col items-start gap-1.5 sm:bottom-5 sm:left-5 sm:flex-row">
               <span className="mw-stat inline-flex h-8 items-center gap-2 rounded-full px-3 text-[0.7rem] font-bold text-white/90">
                 <span
@@ -461,8 +384,55 @@ export function MyWorldPage({
         )}
       </section>
     )
+    lead = (
+      <>
+        <header className="mt-rise flex flex-col gap-3">
+          <p className="text-[0.7rem] font-extrabold tracking-[0.3em] text-[#9AAAC0] uppercase">
+            My World
+          </p>
+          <h2 className="mt-display text-[clamp(2.3rem,5vw,3.8rem)] leading-[0.98] font-medium text-[#F4F7FC]">
+            Everywhere you have <span className="mt-italic text-[#FFB27A]">been</span>
+          </h2>
+          {stats !== null && trips.items !== null && (
+            <p className="text-base text-[#C9D3E1] sm:text-lg">
+              {[
+                plural(stats.countries, 'country', 'countries'),
+                plural(cities.length, 'city', 'cities'),
+                plural(stats.continents, 'continent', 'continents'),
+                plural(completed.length, 'journey', 'journeys'),
+              ].join(' · ')}
+            </p>
+          )}
+        </header>
+        <Reveal>
+          <PassportBook countries={countries} selected={selected} onSelect={pickInPassport} />
+        </Reveal>
+      </>
+    )
     body = (
       <>
+        <section aria-labelledby="world-timeline-title" className="flex flex-col gap-5">
+          <Reveal className="flex flex-col gap-2">
+            <p className="text-[0.7rem] font-extrabold tracking-[0.3em] text-[#9AAAC0] uppercase">
+              Timeline
+            </p>
+            <h2
+              id="world-timeline-title"
+              className="mt-display text-[clamp(1.9rem,3.4vw,2.6rem)] leading-none font-medium text-[#F4F7FC]"
+            >
+              Journeys <span className="mt-italic text-[#FFB27A]">behind you</span>
+            </h2>
+          </Reveal>
+          {completed.length === 0 ? (
+            <p className="mj-glass rounded-[1.5rem] p-6 text-[0.95rem] leading-7 text-[#9AAAC0]">
+              No completed trips yet. A trip joins your timeline, and stamps your passport, the day
+              after it ends.
+            </p>
+          ) : (
+            <Timeline trips={completed} onOpenTrip={onOpenTrip} />
+          )}
+        </section>
+
         {stats !== null && trips.items !== null && (
           <PassportMilestones
             counts={{
@@ -471,56 +441,8 @@ export function MyWorldPage({
               continents: stats.continents,
               journeys: completed.length,
             }}
+            game={game}
           />
-        )}
-        <div className="grid grid-cols-1 gap-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
-          <Reveal className="lg:sticky lg:top-28 lg:self-start">
-            <PassportBook countries={countries} selected={selected} onSelect={pickInPassport} />
-          </Reveal>
-          <Reveal index={1} className="flex flex-col gap-5">
-            <div className="flex flex-col gap-2">
-              <p className="text-[0.7rem] font-extrabold tracking-[0.3em] text-[#9AAAC0] uppercase">
-                Timeline
-              </p>
-              <h2 className="mt-display text-[clamp(1.9rem,3.4vw,2.6rem)] leading-none font-medium text-[#F4F7FC]">
-                Journeys <span className="mt-italic text-[#FFB27A]">behind you</span>
-              </h2>
-            </div>
-            {completed.length === 0 ? (
-              <p className="mj-glass rounded-[1.5rem] p-6 text-[0.95rem] leading-7 text-[#9AAAC0]">
-                No completed trips yet. A trip joins your timeline the day after it ends.
-              </p>
-            ) : (
-              <Timeline trips={completed} onOpenTrip={onOpenTrip} />
-            )}
-          </Reveal>
-        </div>
-
-        {photoCities.length > 0 && (
-          <section aria-labelledby="world-photos-title" className="flex flex-col gap-6">
-            <Reveal className="flex flex-col gap-2">
-              <p className="text-[0.7rem] font-extrabold tracking-[0.3em] text-[#9AAAC0] uppercase">
-                Through the lens
-              </p>
-              <h2
-                id="world-photos-title"
-                className="mt-display text-[clamp(1.9rem,3.4vw,2.6rem)] leading-none font-medium text-[#F4F7FC]"
-              >
-                Places you have <span className="mt-italic text-[#FFB27A]">been</span>
-              </h2>
-              <p className="max-w-xl text-sm leading-6 text-[#9AAAC0]">
-                Photos of the cities on your completed trips, by Unsplash and Wikimedia Commons
-                photographers. Your own photos are not stored in TRIPLY.
-              </p>
-            </Reveal>
-            <div className="mw-photos grid grid-cols-1 gap-4 sm:grid-cols-2 lg:auto-rows-[9rem] lg:grid-cols-12">
-              {photoCities.map((city, index) => (
-                <Reveal key={city.cityId} index={index % 3} className={`mw-photo-${index % 7}`}>
-                  <PlacePhoto city={city} className="size-full min-h-[16rem] lg:min-h-0" />
-                </Reveal>
-              ))}
-            </div>
-          </section>
         )}
       </>
     )
@@ -537,6 +459,7 @@ export function MyWorldPage({
       {/* The same column as the floating navigation bar (Navbar: px-3 sm:px-4, 78rem). */}
       <div className="relative px-3 pt-24 pb-28 sm:px-4 sm:pt-28">
         <div className="mx-auto flex w-full max-w-[78rem] flex-col gap-14 sm:gap-20">
+          {lead}
           {atlas}
           {body}
         </div>

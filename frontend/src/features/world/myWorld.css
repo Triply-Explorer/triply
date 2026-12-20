@@ -881,3 +881,42 @@ select.mw-field {
     transform: none;
   }
 }
+
+/* The open passport: two cream pages around a stitched fold. */
+.mw-book {
+  box-shadow: 0 50px 90px -45px rgb(0 0 0 / 0.95);
+}
+
+.mw-book .mw-paper {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.45),
+    inset 0 0 60px rgb(150 110 50 / 0.16);
+}
+
+@media (min-width: 64rem) {
+  .mw-page-left {
+    background-image:
+      linear-gradient(to left, rgb(90 60 20 / 0.22), transparent 2.2rem),
+      radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.6), transparent 60%),
+      repeating-linear-gradient(0deg, rgb(120 90 40 / 0.05) 0 1px, transparent 1px 28px);
+  }
+
+  .mw-page-right {
+    background-image:
+      linear-gradient(to right, rgb(90 60 20 / 0.22), transparent 2.2rem),
+      repeating-linear-gradient(0deg, rgb(120 90 40 / 0.05) 0 1px, transparent 1px 28px);
+    border-left: 1px dashed rgb(91 74 49 / 0.35);
+  }
+}
+
+.mw-field-paper {
+  color: #2b2114;
+  background: rgb(255 255 255 / 0.55);
+  border: 1px solid rgb(91 74 49 / 0.28);
+  color-scheme: light;
+}
+
+.mw-field-paper:focus {
+  outline: 2px solid #b4541b;
+  outline-offset: 2px;
+}

@@ -814,8 +814,14 @@ token's user.
 
 `:countryCode` is ISO 3166-1 alpha-2, any case. Without `firstVisitedOn` an existing stamp keeps
 its date. Deleting the user deletes the stamps; a stamped country cannot be deleted from the
-catalog. `source` is always `MANUAL` for now (`TRIP` and `tripId` are reserved for stamps made
-from finished trips).
+catalog.
+
+**Stamps from finished trips** (`source: 'TRIP'`): every country of a trip the user owns or
+travels on (§7.8) whose `endDate` is before today (UTC) is in the passport, unless the user
+stamped it by hand (`MANUAL` wins). Its `firstVisitedOn` is the start date of that country's
+first finished trip, `tripId` that trip, `stampedAt` the day after it ended. These stamps are
+derived when the passport is read (nothing is stored), so they follow the trips: deleting the
+trip or its city removes them, and `DELETE /users/me/passport/:countryCode` does not.
 
 ```ts
 interface Passport {

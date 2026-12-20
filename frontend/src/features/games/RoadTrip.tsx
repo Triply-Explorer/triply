@@ -14,25 +14,9 @@ import {
   type RoundResult,
   createRoadTrip,
 } from './roadTripEngine.ts'
+import { readRoadTripRecord, saveRoadTripRound } from './roadTripRecord.ts'
 
-const BEST_KEY = 'triply.roadTrip.best'
-
-function readBest(): number {
-  try {
-    const value = Number(window.localStorage.getItem(BEST_KEY))
-    return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0
-  } catch {
-    return 0
-  }
-}
-
-function saveBest(score: number) {
-  try {
-    window.localStorage.setItem(BEST_KEY, String(score))
-  } catch {
-    // Private mode or storage full: the best score lasts for this visit only.
-  }
-}
+const readBest = () => readRoadTripRecord().best
 
 type Phase = 'ready' | 'playing' | 'paused' | 'over'
 
@@ -55,7 +39,8 @@ const FIRST_HUD: Hud = {
  * TRIPLY Road Trip: drive through four countries, collect passport stamps, stars and travel
  * points, pick up fuel and shields, dodge what is on the road. Keyboard (← → or A D, Space to
  * start, P or Esc to pause) and touch (hold either half of the road, or the two buttons). The
- * best score stays in this browser only; nothing here touches the real passport.
+ * best score and the badges' record stay in this browser only (roadTripRecord.ts); nothing here
+ * touches the real passport.
  */
 export function RoadTrip() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -78,9 +63,8 @@ export function RoadTrip() {
         {
           onHud: setHud,
           onOver: (round) => {
-            const previous = readBest()
+            const previous = saveRoadTripRound(round).best
             const record = round.score > previous
-            if (record) saveBest(round.score)
             setBest(Math.max(previous, round.score))
             setResult({ ...round, record })
             setPhase('over')

@@ -2,10 +2,13 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { PlusIcon } from '../../../components/icons.tsx'
 import { useAuth } from '../../auth/authContext.ts'
 import { describeTripError } from '../api.ts'
+import { pickNextTrip } from '../tripInsights.ts'
 import { useTrips } from '../tripsContext.ts'
 import { type Trip, type TripStatus, canEditTrip, tripStatus } from '../types.ts'
 import { MidnightShell, MjNotice, mjGlassButton } from './midnightUi.tsx'
 import { InvitationsCard } from '../InvitationsCard.tsx'
+import { TripPlanner } from '../TripPlanner.tsx'
+import { NextTripHero } from './NextTripHero.tsx'
 import { TravelCircle } from './TravelCircle.tsx'
 import { AddCityDialog } from '../atlas/AddCityDialog.tsx'
 import { AtlasCover } from '../atlas/AtlasCover.tsx'
@@ -105,6 +108,9 @@ export function MyTripsPage({
   }, [sorted])
   const shown = filter === 'all' ? sorted : sorted.filter((trip) => tripStatus(trip) === filter)
   const mapped = sorted.some((trip) => trip.destinations.length > 0)
+  const nextTrip = useMemo(() => pickNextTrip(sorted), [sorted])
+  // The day-by-day planner, opened from the next-journey card.
+  const [planningId, setPlanningId] = useState<string | null>(null)
 
   // A trip just created or saved scrolls into view.
   const highlightId = trips.highlightId
@@ -225,39 +231,12 @@ export function MyTripsPage({
   } else {
     body = (
       <>
-        {mapped ? (
-          <TravelAtlas
-            trips={sorted}
-            onOpenTrip={(trip) => open(trip, 'atlas', null)}
-            onAddCity={() => addCity()}
-            focus={focus}
+        {nextTrip !== null && (
+          <NextTripHero
+            trip={nextTrip}
+            onOpen={(trip, cover) => open(trip, 'card', cover)}
+            onPlan={(trip) => setPlanningId(trip.id)}
           />
-        ) : (
-          <AtlasCover
-            eyebrow="Your atlas is ready"
-            title={
-              <>
-                Add a <em>city</em>
-              </>
-            }
-            actions={
-              <>
-                <button
-                  type="button"
-                  onClick={() => addCity(emptyTrip?.id ?? null)}
-                  className="ja-button-gold"
-                >
-                  + Add a City{emptyTrip !== undefined ? ` to ${emptyTrip.name}` : ''}
-                </button>
-                <button type="button" onClick={create} className="ja-button-ghost">
-                  Plan a new trip
-                </button>
-              </>
-            }
-          >
-            Your trips have no cities yet. Add one and it appears on your atlas, with its route as
-            the journey grows.
-          </AtlasCover>
         )}
 
         <section aria-labelledby="memories-title" className="flex flex-col gap-7">
@@ -310,6 +289,41 @@ export function MyTripsPage({
           )}
         </section>
 
+        {mapped ? (
+          <TravelAtlas
+            trips={sorted}
+            onOpenTrip={(trip) => open(trip, 'atlas', null)}
+            onAddCity={() => addCity()}
+            focus={focus}
+          />
+        ) : (
+          <AtlasCover
+            eyebrow="Your atlas is ready"
+            title={
+              <>
+                Add a <em>city</em>
+              </>
+            }
+            actions={
+              <>
+                <button
+                  type="button"
+                  onClick={() => addCity(emptyTrip?.id ?? null)}
+                  className="ja-button-gold"
+                >
+                  + Add a City{emptyTrip !== undefined ? ` to ${emptyTrip.name}` : ''}
+                </button>
+                <button type="button" onClick={create} className="ja-button-ghost">
+                  Plan a new trip
+                </button>
+              </>
+            }
+          >
+            Your trips have no cities yet. Add one and it appears on your atlas, with its route as
+            the journey grows.
+          </AtlasCover>
+        )}
+
         <div className="ja-circle-band">
           <TravelCircle trips={sorted} onCreate={create} />
         </div>
@@ -328,6 +342,9 @@ export function MyTripsPage({
         <InvitationsCard onOpenTrip={onOpenTrip} />
         {body}
       </div>
+      {planningId !== null && (
+        <TripPlanner tripId={planningId} onClose={() => setPlanningId(null)} />
+      )}
       {adding !== null && (
         <AddCityDialog
           tripId={adding.tripId}

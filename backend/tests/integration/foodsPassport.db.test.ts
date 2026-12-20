@@ -322,6 +322,37 @@ describe('local foods and passport against PostgreSQL', () => {
       expect(res.body.data.stamps.map((stamp: { countryCode: string }) => stamp.countryCode)).toEqual(['HU', 'FR']);
     });
 
+    it('stamps the countries of finished trips by itself, never one stamped by hand', async () => {
+      const past = await request(app)
+        .post('/api/v1/trips')
+        .set(authed(bob))
+        .send({ name: 'Rome & Paris', startDate: '2025-05-01', endDate: '2025-05-06', cityIds: ['rome', 'paris'] });
+      expect(past.status).toBe(201);
+      const future = await request(app)
+        .post('/api/v1/trips')
+        .set(authed(bob))
+        .send({ name: 'Tokyo', startDate: '2999-01-01', endDate: '2999-01-05', cityIds: ['tokyo'] });
+      expect(future.status).toBe(201);
+
+      const auto = await request(app).get('/api/v1/users/me/passport').set(authed(bob));
+      expect(auto.body.data.stamps).toEqual([
+        expect.objectContaining({ countryCode: 'FR', source: 'TRIP', tripId: past.body.data.id, firstVisitedOn: '2025-05-01', stampedAt: '2025-05-07T00:00:00.000Z' }),
+        expect.objectContaining({ countryCode: 'IT', source: 'TRIP', tripId: past.body.data.id, firstVisitedOn: '2025-05-01' }),
+      ]);
+      expect(auto.body.data.stats).toMatchObject({ countries: 2, continents: 1 });
+      expect(Number((await client.query<{ n: string }>('SELECT count(*) AS n FROM country_visits WHERE trip_id IS NOT NULL')).rows[0]!.n)).toBe(0);
+
+      const manual = await request(app).put('/api/v1/users/me/passport/FR').set(authed(bob)).send({ firstVisitedOn: '2010-01-01' });
+      const fr = manual.body.data.stamps.filter((stamp: { countryCode: string }) => stamp.countryCode === 'FR');
+      expect(fr).toEqual([expect.objectContaining({ source: 'MANUAL', firstVisitedOn: '2010-01-01', tripId: null })]);
+
+      expect((await request(app).delete(`/api/v1/trips/${past.body.data.id}`).set(authed(bob))).status).toBe(204);
+      const after = await request(app).get('/api/v1/users/me/passport').set(authed(bob));
+      expect(after.body.data.stamps.map((stamp: { countryCode: string }) => stamp.countryCode)).toEqual(['FR']);
+      await request(app).delete('/api/v1/users/me/passport/FR').set(authed(bob));
+      await request(app).delete(`/api/v1/trips/${future.body.data.id}`).set(authed(bob));
+    });
+
     it('protects stamped countries and removes stamps with their user', async () => {
       await expect(client.query(`DELETE FROM countries WHERE code = 'HU'`)).rejects.toThrow(/foreign key/i);
       await client.query(`DELETE FROM users WHERE email = 'alice.passport@example.com'`);

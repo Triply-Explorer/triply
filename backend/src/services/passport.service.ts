@@ -35,15 +35,35 @@ function toStamp(row: StampRow): PassportStamp {
 }
 
 export async function getPassport(userId: string): Promise<Passport> {
+  // Stamps the user added, then (api-contract §7.5) one stamp per country of a finished trip
+  // the user owns or travels on, for countries not stamped by hand: dated from that country's
+  // first finished trip, "stamped" the day after it ended. Read-only: nothing is written.
   const [rows, totals] = await Promise.all([
     prisma.$queryRaw<StampRow[]>`
-      SELECT v.country_code, co.name AS country_name, co.continent::text AS continent,
-             to_char(v.first_visited_on, 'YYYY-MM-DD') AS first_visited_on, v.source::text AS source,
-             v.trip_id, to_char(v.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS stamped_at
-      FROM country_visits v
-      JOIN countries co ON co.code = v.country_code
-      WHERE v.user_id = ${userId}::uuid
-      ORDER BY v.created_at, v.country_code`,
+      SELECT * FROM (
+        SELECT v.country_code, co.name AS country_name, co.continent::text AS continent,
+               to_char(v.first_visited_on, 'YYYY-MM-DD') AS first_visited_on, v.source::text AS source,
+               v.trip_id, to_char(v.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS stamped_at
+        FROM country_visits v
+        JOIN countries co ON co.code = v.country_code
+        WHERE v.user_id = ${userId}::uuid
+        UNION ALL
+        (SELECT DISTINCT ON (c.country_code)
+               c.country_code, co.name, co.continent::text,
+               to_char(t.start_date, 'YYYY-MM-DD'), 'TRIP',
+               t.id, to_char(t.end_date + 1, 'YYYY-MM-DD"T"00:00:00.000"Z"')
+        FROM trips t
+        JOIN trip_destinations d ON d.trip_id = t.id
+        JOIN cities c ON c.id = d.city_id
+        JOIN countries co ON co.code = c.country_code
+        WHERE t.end_date < CURRENT_DATE
+          AND (t.user_id = ${userId}::uuid
+               OR EXISTS (SELECT 1 FROM trip_members m WHERE m.trip_id = t.id AND m.user_id = ${userId}::uuid))
+          AND NOT EXISTS (SELECT 1 FROM country_visits v
+                          WHERE v.user_id = ${userId}::uuid AND v.country_code = c.country_code)
+        ORDER BY c.country_code, t.start_date, t.id)
+      ) stamps
+      ORDER BY stamped_at, country_code`,
     prisma.$queryRaw<{ total: number }[]>`SELECT count(*)::int AS total FROM countries`,
   ]);
   const stamps = rows.map(toStamp);
