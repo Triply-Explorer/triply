@@ -31,6 +31,7 @@ import {
   useGuide,
 } from '../media.ts'
 import type { Destination, DestinationDetail } from '../types.ts'
+import { CityNow } from './CityNow.tsx'
 import { LocalFoods } from './LocalFoods.tsx'
 
 export type PanelTab = 'overview' | 'places'
@@ -325,6 +326,14 @@ function DestinationPanel({
         )}
 
         {guide.data !== null && <Credits items={guide.data.attribution} />}
+
+        <CityNow
+          Credits={Credits}
+          key={destinationId}
+          destinationId={destinationId}
+          cityName={name}
+          countryCode={countryCode}
+        />
 
         <LocalFoods
           destinationId={destinationId}

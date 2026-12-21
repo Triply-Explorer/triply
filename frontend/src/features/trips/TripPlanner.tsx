@@ -11,6 +11,7 @@ import { describePlanError } from './planErrors.ts'
 import { useAuth } from '../auth/authContext.ts'
 import { type ItineraryActions, ItineraryView } from './ItineraryView.tsx'
 import { PeoplePanel } from './PeoplePanel.tsx'
+import { RouteSuggestion } from './RouteSuggestion.tsx'
 import {
   type TripDay,
   type TripPlan,
@@ -480,6 +481,13 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
                     ))}
                   </ol>
                 )}
+                <RouteSuggestion
+                  tripId={tripId}
+                  cities={plan.destinations}
+                  canEdit={canEdit}
+                  busy={busy}
+                  onApply={(order) => run((token) => reorderCities(token, tripId, order))}
+                />
               </section>
 
               {!canEdit && (

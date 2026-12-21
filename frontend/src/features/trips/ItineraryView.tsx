@@ -2,6 +2,7 @@ import { type FormEvent, useId, useRef, useState } from 'react'
 import { ArrowLeftIcon, CloseIcon, PinSolidIcon, PlusIcon } from '../../components/icons.tsx'
 import type { StopInput, TripDay, TripPlanCity, TripStop } from './planApi.ts'
 import { type PhotoSource, StopPhotoImage } from './photos.tsx'
+import { PlaceSearchField } from './PlaceSearchField.tsx'
 
 const DAY_FORMAT = new Intl.DateTimeFormat('en-GB', {
   weekday: 'short',
@@ -58,7 +59,27 @@ function StopForm({
   const [note, setNote] = useState(initial.note ?? '')
   const [destinationId, setDestinationId] = useState(initial.destinationId ?? '')
   const [dayNumber, setDayNumber] = useState(initial.dayNumber)
+  const [location, setLocation] = useState<{
+    address: string | null
+    latitude: number
+    longitude: number
+  } | null>(
+    initial.latitude !== undefined &&
+      initial.latitude !== null &&
+      initial.longitude !== undefined &&
+      initial.longitude !== null
+      ? {
+          address: initial.address ?? null,
+          latitude: initial.latitude,
+          longitude: initial.longitude,
+        }
+      : null,
+  )
   const [saving, setSaving] = useState(false)
+  const nearSlug =
+    destinations.find((city) => city.id === destinationId)?.cityId ??
+    destinations[0]?.cityId ??
+    null
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -70,6 +91,11 @@ function StopForm({
       startTime: startTime === '' ? null : startTime,
       note: note.trim() === '' ? null : note.trim(),
       destinationId: destinationId === '' ? null : destinationId,
+      ...(location === null && initial.latitude == null
+        ? {}
+        : { address: location?.address ?? null }),
+      latitude: location?.latitude ?? null,
+      longitude: location?.longitude ?? null,
     })
     setSaving(false)
     if (ok) onCancel()
@@ -80,6 +106,34 @@ function StopForm({
       onSubmit={(event) => void submit(event)}
       className="flex flex-col gap-2.5 rounded-2xl bg-sky-light/70 p-3 ring-1 ring-sky"
     >
+      <PlaceSearchField
+        key={nearSlug}
+        near={nearSlug}
+        onPick={(place) => {
+          setName(place.name.slice(0, 120))
+          setLocation({
+            address: place.address?.slice(0, 300) ?? null,
+            latitude: place.latitude,
+            longitude: place.longitude,
+          })
+        }}
+      />
+      {location !== null && (
+        <p className="-mt-1 flex items-center gap-1.5 text-xs text-ink-muted">
+          <PinSolidIcon className="size-3.5 text-brand" />
+          <span className="min-w-0 truncate">
+            {location.address ??
+              `${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)}`}
+          </span>
+          <button
+            type="button"
+            onClick={() => setLocation(null)}
+            className="ml-auto shrink-0 font-bold text-navy underline"
+          >
+            clear
+          </button>
+        </p>
+      )}
       <div className="grid grid-cols-[1fr_7rem] gap-2">
         <label className="flex flex-col gap-1">
           <span className="text-xs font-bold text-navy">Place or activity</span>
