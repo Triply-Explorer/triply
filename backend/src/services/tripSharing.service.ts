@@ -8,7 +8,7 @@
  * - An invitation is pending until it expires (7 days by default), is revoked by the owner or
  *   is accepted once. Accepting locks the invitation row, so of two concurrent accepts exactly
  *   one succeeds, and membership plus "accepted" are written in one transaction.
- * - Someone who already travels on the trip cannot accept (409) and the invitation stays usable.
+ * - Owners and existing members get 409 without consuming or revoking the shared link.
  * - Tokens are never logged or echoed: errors carry fixed messages only.
  */
 import { createHash, randomBytes } from 'node:crypto';
@@ -25,8 +25,8 @@ import type {
 import { AppError } from '../utils/AppError.js';
 import type { CreateInvitationBody } from '../validators/tripSharing.validators.js';
 import { findTripFor } from './trip.service.js';
-import { removeMember } from './collaboration.service.js';
-import { requireTripRole, touchTrip } from './tripAccess.js';
+import { joinInvitedMember, removeMember } from './collaboration.service.js';
+import { requireTripRole } from './tripAccess.js';
 
 /** Pending invitations one trip may have at a time. */
 export const MAX_PENDING_INVITATIONS = 20;
@@ -199,11 +199,11 @@ export async function previewInvitation(token: string): Promise<InvitationPrevie
  * POST /invitations/accept: joins the trip with the invitation's role, atomically.
  * Locks the trip row, then the invitation row (the order every other trip change uses), and
  * checks the invitation again under the lock: of two concurrent accepts, or an accept and a
- * revoke, exactly one wins. Already on the trip → 409 and the invitation stays pending.
+ * revoke, exactly one wins.
  */
-export function acceptInvitation(userId: string, token: string): Promise<Trip> {
+export async function acceptInvitation(userId: string, token: string): Promise<Trip> {
   const hash = hashInvitationToken(token);
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const found = await tx.$queryRaw<{ trip_id: string }[]>`SELECT trip_id FROM trip_invites WHERE token_hash = ${hash}`;
     if (found[0] === undefined) throw invitationNotFound();
     const tripId = found[0].trip_id;
@@ -219,18 +219,15 @@ export function acceptInvitation(userId: string, token: string): Promise<Trip> {
     const error = notPending(invitation.status);
     if (error !== undefined) throw error;
 
-    if (owners[0].user_id === userId) throw new AppError('You already travel on this trip', 409, 'CONFLICT');
-    const joined = await tx.$queryRaw<{ user_id: string }[]>`
-      INSERT INTO trip_members (trip_id, user_id, role, invite_id)
-      VALUES (${tripId}::uuid, ${userId}::uuid, ${invitation.role}::trip_role, ${invitation.id}::uuid)
-      ON CONFLICT (trip_id, user_id) DO NOTHING
-      RETURNING user_id`;
-    if (joined.length === 0) throw new AppError('You already travel on this trip', 409, 'CONFLICT');
+    if (!(await joinInvitedMember(tx, tripId, owners[0].user_id, userId, invitation.role, invitation.id))) {
+      return null;
+    }
     await tx.$executeRaw`
       UPDATE trip_invites SET accepted_at = now(), accepted_by = ${userId}::uuid WHERE id = ${invitation.id}::uuid`;
-    await touchTrip(tx, tripId);
     return findTripFor(tx, userId, tripId);
   });
+  if (!result) throw new AppError('You already travel on this trip', 409, 'CONFLICT');
+  return result;
 }
 
 /** POST /trips/:tripId/leave: a member leaves; the owner cannot (403), they delete the trip instead. */

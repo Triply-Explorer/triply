@@ -919,10 +919,21 @@ No access → `404 RESOURCE_NOT_FOUND` (as if the trip did not exist); access wi
 | `PATCH /trips/:tripId/members/:userId` | owner | `{ role }` | `204` |
 | `DELETE /trips/:tripId/members/:userId` | owner, or the member themselves (leave) | — | `204` |
 | `GET /users/me/invitations` | 🔐 | — | `200` `MyInvitation[]` (pending, to my e-mail) |
-| `POST /users/me/invitations/:invitationId/accept` · `/decline` | 🔐 | — | `200` `{ tripId }`; `404` if not mine or not pending |
+| `POST /users/me/invitations/:invitationId/accept` · `/decline` | 🔐 | — | `200` `{ tripId }`; `404` if not mine or not pending; acceptance returns `409 CONFLICT` for an existing member, the owner or a full trip |
 
 No e-mail is sent: the invited person sees the invitation after signing in (or registering)
 with that address. `GET /trips` lists own **and** shared trips.
+
+The 20 places per trip count members and pending e-mail invitations to non-members.
+The owner takes no place. A matching invitation reserves one place, which acceptance
+through either channel converts to membership. The separate limit of 20 open invitation
+links (section 7.13) does not reserve places. Both channels lock the trip before joining.
+
+Acceptance never changes an existing role. If the owner or a member tries to accept a
+pending e-mail invitation, the server revokes that invitation before returning `409`.
+Joining by link or removing a member also revokes their pending e-mail invitation.
+A conflicting link attempt leaves the shared link available to others. Removing a member
+does not block them from using a still-valid, unused link. The owner can revoke the link.
 
 ### 7.9 Share link and PDF
 
@@ -988,9 +999,9 @@ signs in joins the trip with that role. Members, roles, removing and leaving are
 | `POST /trips/:tripId/invite-links` | 🔐 owner | `{ role: 'editor' \| 'viewer', expiresInDays?: 1–30 }` (default 7) | `201` `TripInvitation & { token }`; the token is shown **only here** | `400`, `401`, `403`, `404`, `409 CONFLICT` (20 open links), `429` |
 | `GET /trips/:tripId/invite-links` | 🔐 owner | — | `200` `TripInvitation[]`, newest first, never a token | `400`, `401`, `403`, `404` |
 | `DELETE /trips/:tripId/invite-links/:invitationId` | 🔐 owner | — | `204`; revoking twice is fine | `400`, `401`, `403`, `404`, `409 CONFLICT` (already accepted) |
-| `POST /trips/:tripId/leave` | 🔐 editor/viewer | — | `204`; same as `DELETE /trips/:tripId/members/<me>` | `400`, `401`, `404` (also for the owner: delete the trip instead) |
+| `POST /trips/:tripId/leave` | 🔐 editor/viewer | — | `204`; same as `DELETE /trips/:tripId/members/<me>` | `400`, `401`, `403` (owner), `404` |
 | `POST /invitations/preview` | 🔓 | `{ token }` | `200` `InvitationPreview` | `400`, `404 RESOURCE_NOT_FOUND`, `410 INVITATION_EXPIRED`, `410 INVITATION_NOT_PENDING` (used or revoked), `429` |
-| `POST /invitations/accept` | 🔐 | `{ token }` | `200` `Trip` (with the new `role`) | `400`, `401`, `404`, `409 CONFLICT` (already on the trip; the link stays usable), `410` as above, `429` |
+| `POST /invitations/accept` | 🔐 | `{ token }` | `200` `Trip` (with the new `role`) | `400`, `401`, `404`, `409 CONFLICT` (already on the trip or no seat available; the link stays usable), `410` as above, `429` |
 
 **Security**
 

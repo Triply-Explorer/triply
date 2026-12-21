@@ -19,6 +19,51 @@ import { requireTripRole, touchTrip } from './tripAccess.js';
 /** Members plus pending invitations of one trip. */
 export const MAX_TRIP_PEOPLE = 20;
 
+const reservedPlaces = (tripId: string) => Prisma.sql`
+  (SELECT count(*)::int FROM trip_members WHERE trip_id = ${tripId}::uuid)
+  + (SELECT count(*)::int FROM trip_invitations i
+     WHERE i.trip_id = ${tripId}::uuid AND i.status = 'PENDING'
+       AND NOT EXISTS (
+         SELECT 1 FROM users u JOIN trips t ON t.id = i.trip_id
+         WHERE u.email = i.email AND (u.id = t.user_id OR EXISTS (
+           SELECT 1 FROM trip_members m WHERE m.trip_id = i.trip_id AND m.user_id = u.id
+         ))
+       ))`;
+
+function requireSpace(people: number): void {
+  if (people >= MAX_TRIP_PEOPLE) {
+    throw new AppError(`A trip can have at most ${MAX_TRIP_PEOPLE} members and invitations`, 409, 'CONFLICT');
+  }
+}
+
+async function revokePendingEmail(tx: Prisma.TransactionClient, tripId: string, userId: string): Promise<void> {
+  await tx.$executeRaw`
+    UPDATE trip_invitations SET status = 'REVOKED', responded_at = now()
+    WHERE trip_id = ${tripId}::uuid AND status = 'PENDING'
+      AND email = (SELECT email FROM users WHERE id = ${userId}::uuid)`;
+}
+
+/** Caller holds the trip lock. Return a conflict so stale invitations can be revoked before commit. */
+export async function joinInvitedMember(
+  tx: Prisma.TransactionClient, tripId: string, ownerId: string, userId: string, role: MemberRole, linkId: string | null,
+): Promise<boolean> {
+  const [member] = await tx.$queryRaw<{ present: boolean }[]>`
+    SELECT EXISTS (SELECT 1 FROM trip_members WHERE trip_id = ${tripId}::uuid AND user_id = ${userId}::uuid) AS present`;
+  // A named invitation reserves a seat. Joining by link replaces that reservation and
+  // prevents the old invitation granting access again after removal.
+  if (linkId !== null) await revokePendingEmail(tx, tripId, userId);
+  if (ownerId === userId || member!.present) return false;
+  const [state] = await tx.$queryRaw<{ people: number }[]>`SELECT ${reservedPlaces(tripId)} AS people`;
+  requireSpace(state!.people);
+  const inserted = await tx.$executeRaw`
+    INSERT INTO trip_members (trip_id, user_id, role, invite_id)
+    VALUES (${tripId}::uuid, ${userId}::uuid, ${role}::trip_role, ${linkId}::uuid)
+    ON CONFLICT (trip_id, user_id) DO NOTHING`;
+  if (inserted === 0) return false;
+  await touchTrip(tx, tripId);
+  return true;
+}
+
 const iso = (column: Prisma.Sql) =>
   Prisma.sql`to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
 
@@ -73,14 +118,11 @@ export function inviteToTrip(userId: string, tripId: string, body: InviteBody): 
                 WHERE m.trip_id = ${tripId}::uuid AND u.email = ${body.email}) AS is_member,
         EXISTS (SELECT 1 FROM trip_invitations
                 WHERE trip_id = ${tripId}::uuid AND email = ${body.email} AND status = 'PENDING') AS is_pending,
-        (SELECT count(*)::int FROM trip_members WHERE trip_id = ${tripId}::uuid)
-          + (SELECT count(*)::int FROM trip_invitations WHERE trip_id = ${tripId}::uuid AND status = 'PENDING') AS people`;
+        ${reservedPlaces(tripId)} AS people`;
     if (state!.is_owner) throw new AppError('You already own this trip', 409, 'CONFLICT');
     if (state!.is_member) throw new AppError('This person is already a member of the trip', 409, 'CONFLICT');
     if (state!.is_pending) throw new AppError('This e-mail already has a pending invitation', 409, 'CONFLICT');
-    if (state!.people >= MAX_TRIP_PEOPLE) {
-      throw new AppError(`A trip can have at most ${MAX_TRIP_PEOPLE} members and invitations`, 409, 'CONFLICT');
-    }
+    requireSpace(state!.people);
     const rows = await tx.$queryRaw<{ id: string; created_at: string }[]>`
       INSERT INTO trip_invitations (trip_id, email, role, invited_by)
       VALUES (${tripId}::uuid, ${body.email}, ${body.role}::trip_role, ${userId}::uuid)
@@ -122,6 +164,7 @@ export function removeMember(userId: string, tripId: string, memberId: string): 
     const deleted = await tx.$executeRaw`
       DELETE FROM trip_members WHERE trip_id = ${tripId}::uuid AND user_id = ${memberId}::uuid`;
     if (deleted === 0) throw memberNotFound();
+    await revokePendingEmail(tx, tripId, memberId);
     await touchTrip(tx, tripId);
   });
 }
@@ -166,26 +209,29 @@ export async function listMyInvitations(userId: string): Promise<MyInvitation[]>
  * Accepts or declines an invitation to the signed-in user's e-mail. 404 for an invitation to
  * someone else or one that is no longer pending. Accepting twice in parallel makes one member.
  */
-export function respondToInvitation(userId: string, invitationId: string, accept: boolean): Promise<{ tripId: string }> {
-  return prisma.$transaction(async (tx) => {
-    const rows = await tx.$queryRaw<{ trip_id: string; role: MemberRole }[]>`
-      SELECT i.trip_id, i.role::text AS role
+export async function respondToInvitation(userId: string, invitationId: string, accept: boolean): Promise<{ tripId: string }> {
+  const result = await prisma.$transaction(async (tx) => {
+    // Lock the trip first, just like link acceptance and owner changes. Recheck pending
+    // status in a new statement after waiting for another transaction.
+    const [trip] = await tx.$queryRaw<{ trip_id: string; owner_id: string }[]>`
+      SELECT t.id AS trip_id, t.user_id AS owner_id
       FROM trip_invitations i JOIN users me ON me.email = i.email
+      JOIN trips t ON t.id = i.trip_id
       WHERE i.id = ${invitationId}::uuid AND me.id = ${userId}::uuid AND i.status = 'PENDING'
-      FOR UPDATE OF i`;
-    const invitation = rows[0];
-    if (invitation === undefined) throw invitationNotFound();
-    await tx.$executeRaw`
+      FOR UPDATE OF t`;
+    if (!trip) throw invitationNotFound();
+    const [invitation] = await tx.$queryRaw<{ role: MemberRole }[]>`
       UPDATE trip_invitations SET status = ${accept ? 'ACCEPTED' : 'DECLINED'}::invitation_status, responded_at = now()
-      WHERE id = ${invitationId}::uuid`;
-    if (accept) {
-      await tx.$executeRaw`
-        INSERT INTO trip_members (trip_id, user_id, role)
-        SELECT ${invitation.trip_id}::uuid, ${userId}::uuid, ${invitation.role}::trip_role
-        WHERE NOT EXISTS (SELECT 1 FROM trips WHERE id = ${invitation.trip_id}::uuid AND user_id = ${userId}::uuid)
-        ON CONFLICT (trip_id, user_id) DO UPDATE SET role = EXCLUDED.role`;
-      await touchTrip(tx, invitation.trip_id);
+      WHERE id = ${invitationId}::uuid AND trip_id = ${trip.trip_id}::uuid AND status = 'PENDING'
+        AND email = (SELECT email FROM users WHERE id = ${userId}::uuid)
+      RETURNING role::text AS role`;
+    if (!invitation) throw invitationNotFound();
+    if (accept && !(await joinInvitedMember(tx, trip.trip_id, trip.owner_id, userId, invitation.role, null))) {
+      await tx.$executeRaw`UPDATE trip_invitations SET status = 'REVOKED' WHERE id = ${invitationId}::uuid`;
+      return null;
     }
-    return { tripId: invitation.trip_id };
+    return { tripId: trip.trip_id };
   });
+  if (!result) throw new AppError('You already travel on this trip', 409, 'CONFLICT');
+  return result;
 }
