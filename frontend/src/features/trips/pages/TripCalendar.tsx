@@ -1,4 +1,4 @@
-import { useEffect, useState, type AnimationEvent, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
+import { useState, type AnimationEvent, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
 import { ArrowRightIcon } from '../../../components/icons.tsx'
 import { useReducedMotion } from './midnightMotion.ts'
 import type { Trip } from '../types.ts'
@@ -222,12 +222,12 @@ export function TripCalendar({ trips, onOpenTrip }: { trips: Trip[]; onOpenTrip:
   const [selected, setSelected] = useState<{ date: string; trips: Trip[] } | null>(null)
   const todayKey = today()
 
-  useEffect(() => {
-    if (reducedMotion && turn !== null) {
-      setMonth(turn.target)
-      setTurn(null)
-    }
-  }, [reducedMotion, turn])
+  // Reduced motion switched on halfway through a page turn: land on the target month at once.
+  // Adjusted during render rather than in an effect, so no frame shows the stale month.
+  if (reducedMotion && turn !== null) {
+    setMonth(turn.target)
+    setTurn(null)
+  }
 
   function changeMonth(direction: 'next' | 'previous') {
     if (turn !== null) return
@@ -239,7 +239,7 @@ export function TripCalendar({ trips, onOpenTrip }: { trips: Trip[]; onOpenTrip:
 
   function chooseDate(date: string, dateTrips: Trip[]) {
     if (dateTrips.length === 1) {
-      onOpenTrip(dateTrips[0]!.id)
+      onOpenTrip(dateTrips[0].id)
       return
     }
     setSelected({ date, trips: dateTrips })
@@ -286,7 +286,7 @@ export function TripCalendar({ trips, onOpenTrip }: { trips: Trip[]; onOpenTrip:
           <div className="tc-selection-list">
             {selected.trips.map((trip) => (
               <button key={trip.id} type="button" onClick={() => onOpenTrip(trip.id)}>
-                <i aria-hidden="true" style={{ backgroundColor: colorForTrip(trip.id) } as CSSProperties} />
+                <i aria-hidden="true" style={{ backgroundColor: colorForTrip(trip.id) }} />
                 <span><strong>{trip.name}</strong><small>{formatTripDates(trip)}</small></span>
                 <ArrowRightIcon className="size-4" />
               </button>

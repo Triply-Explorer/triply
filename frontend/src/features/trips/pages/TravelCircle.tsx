@@ -244,13 +244,13 @@ export function TravelCircle({ trips, onCreate }: { trips: Trip[]; onCreate: () 
       : null
   const shared = trips.length - trips.filter(isTripOwner).length
 
+  // Without motion, or without IntersectionObserver, the section is revealed at once. Set during
+  // render rather than in an effect; once revealed it stays revealed (ready never goes back).
+  if (!ready && (reducedMotion || typeof IntersectionObserver === 'undefined')) setReady(true)
+
   useEffect(() => {
     const section = sectionRef.current
     if (section === null || ready) return
-    if (reducedMotion || typeof IntersectionObserver === 'undefined') {
-      setReady(true)
-      return
-    }
 
     let observer: IntersectionObserver | null = null
     try {
@@ -266,7 +266,8 @@ export function TravelCircle({ trips, onCreate }: { trips: Trip[]; onCreate: () 
       observer.observe(section)
     } catch {
       observer?.disconnect()
-      setReady(true)
+      // The observer could not start: reveal anyway (queued, as the effect body may not set state).
+      queueMicrotask(() => setReady(true))
     }
     return () => observer?.disconnect()
   }, [ready, reducedMotion])

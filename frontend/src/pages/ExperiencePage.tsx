@@ -7,7 +7,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useLayoutEffect,
 } from 'react'
 import { type DashboardSection, type ExperienceState, useExperience } from '../app/experience.ts'
 import ErrorBoundary from '../components/ErrorBoundary.tsx'
@@ -149,7 +148,6 @@ function ExperiencePage() {
   const mode = experience.mode
   const reducedMotion = useReducedMotion()
   const initialTripsScreen = useRef(isMyTripsScreen(experience))
-  const wasMyTripsScreen = useRef(initialTripsScreen.current)
 
   const [query, setQuery] = useState('')
   const [countryCode, setCountryCode] = useState(ALL_COUNTRIES)
@@ -181,13 +179,15 @@ function ExperiencePage() {
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null)
   const earthRef = useRef<EarthHandle>(null)
 
-  useLayoutEffect(() => {
-    const isTrips = isMyTripsScreen(experience)
-    if (reducedMotion) setSpaceTransition(false)
-    else if (isTrips && !wasMyTripsScreen.current) setSpaceTransition(true)
-    else if (!isTrips) setSpaceTransition(false)
-    wasMyTripsScreen.current = isTrips
-  }, [experience, reducedMotion])
+  // Arriving on My Trips plays the space transition; leaving it, or reduced motion, ends it.
+  // Adjusted during render (React's pattern for state that follows other state), not in an effect.
+  const onMyTripsScreen = isMyTripsScreen(experience)
+  const [wasMyTripsScreen, setWasMyTripsScreen] = useState(onMyTripsScreen)
+  if (onMyTripsScreen !== wasMyTripsScreen) {
+    setWasMyTripsScreen(onMyTripsScreen)
+    setSpaceTransition(onMyTripsScreen && !reducedMotion)
+  }
+  if (reducedMotion && spaceTransition) setSpaceTransition(false)
   // The globe is loaded lazily: a destination opened by a link waits until it exists.
   const [earthReady, setEarthReady] = useState(false)
   const attachEarth = useCallback((handle: EarthHandle | null) => {
