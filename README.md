@@ -9,24 +9,31 @@ We built it as the final project of SE 3355 Web Programming.
 
 ## What you can do
 
-- **Explore** – a 3D Earth (CesiumJS) that turns into a street map when you zoom in. Search
-  for any of the cities in the catalog, or press _Spin the globe_ for a random one.
-- **City pages** – a short Wikipedia guide, photos, places to see and local dishes.
-- **Trips** – pick dates and cities, then plan each day with stops, times, notes and
-  photos. The route is drawn on the globe as a glowing arc. The API can also
-  suggest a shorter order for the cities.
-- **Planning together** – invite someone by e-mail as an editor or a viewer.
-- **Sharing** – a read-only public link and a printable PDF.
-- **Passport** – stamp the countries you have been to; they are painted gold on the globe.
-- **Account** – register, log in, saved destinations, delete the account.
+- **Explore** — Spin the 3D globe, search the city catalog, or choose a country
+  to see its facts and cities.
+- **City pages** — Read a short Wikipedia guide, browse photos and places to see,
+  and discover local dishes. City Now shows local time, weather and exchange rates.
+  Open the country guide for more facts and destinations.
+- **My Trips** — Set dates and cities, then plan each day with stops, times, notes
+  and photos. Place search can fill a stop's name, address and coordinates.
+  Ask the planner to suggest a shorter city order. Open trips as individual pages
+  and see routes on the globe and travel atlas.
+- **Travelling together** — Invite people by e-mail or a single-use invitation link
+  as an editor or viewer.
+- **Sharing** — Create a read-only public trip link or print a trip as a PDF.
+- **My World** — Completed-trip countries are stamped automatically, and you can add
+  stamps by hand. Explore the scratch map, journey timeline and badges.
+- **Pit Stop** — Play Road Trip between journeys and earn My World badges with good rounds.
+- **Account** — Register or log in, save places, edit your profile or password,
+  sign out everywhere, or delete your account.
 
 ## How it is built
 
-```
-frontend/   React 19 + Vite + Tailwind CSS 4, CesiumJS and MapLibre for the maps
-backend/    Node.js 24 + Express 5 + TypeScript, Prisma 7, Zod
-database    PostgreSQL on Supabase
-```
+| Area | Technology |
+| --- | --- |
+| Frontend | React 19, Vite, Tailwind CSS 4, CesiumJS and MapLibre for maps |
+| Backend | Node.js 24, Express 5, TypeScript, Prisma 7 and Zod |
+| Database | PostgreSQL on Supabase |
 
 The frontend only talks to our own REST API under `/api/v1`. The backend reads and writes
 PostgreSQL through Prisma and calls the outside services (Wikipedia, Open-Meteo,
@@ -40,7 +47,9 @@ Some decisions worth knowing:
   if the trip did not exist.
 - Every change to a trip locks the trip row first (`SELECT … FOR UPDATE`), so two people
   editing at the same time cannot break the order of cities or stops.
-- Share links and refresh tokens are stored only as SHA-256 hashes.
+- Share links, invitation links and refresh tokens are stored only as SHA-256 hashes.
+  Invitation links carry their token in the URL fragment. The frontend removes it from the
+  address bar and sends it in the request body when previewing or accepting an invitation.
 - The database enforces its own rules with foreign keys, `CHECK` constraints and unique
   indexes, not only the API.
 
@@ -134,11 +143,11 @@ docs/               deployment guide
 
 ## Team
 
-|                    |                                                                                                                                                 |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ayfernaz Baygın    | backend foundation: catalog, outside APIs, authentication, favorites, database setup                                                            |
-| Aycan Kurt         | frontend: React app, 3D globe, explore and destination screens, API integration                                                                 |
-| Beril Filibelioğlu | backend: trips, day-by-day planning, sharing, PDF, place search, route suggestion; trip planner screens, local foods, passport and globe extras |
+| Team member | Contribution |
+| --- | --- |
+| Ayfernaz Baygın | backend foundation: catalog, outside APIs, authentication, favorites, database setup; invitation links; My Trips atlas, trip pages, My World, Road Trip game, saved places |
+| Aycan Kurt | frontend: React app, 3D globe, explore and destination screens, API integration |
+| Beril Filibelioğlu | backend: trips, day-by-day planning, collaboration, sharing, PDF, place search, route suggestion, passport stamps from trips; trip planner, account settings and city screens, integration of the branches |
 
 ## Data and credits
 

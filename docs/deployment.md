@@ -1,7 +1,7 @@
 # Deploying Triply
 
-The frontend goes to **Vercel**, the API to **Render**, and the database stays on
-**Supabase**. Vercel forwards every `/api/...` request to Render, so for the browser the
+The intended deployment uses **Vercel** for the frontend, **Render** for the API and
+**Supabase** for PostgreSQL. The Vercel rewrite forwards `/api/...` to Render, so for the browser the
 whole app lives on one address. That keeps the login cookie simple (no cross-site cookie
 settings) and means the frontend needs no API address of its own.
 
@@ -10,28 +10,31 @@ browser ──> triply.vercel.app ──┬── static files (React build)
                                 └── /api/*  ──> triply-api.onrender.com ──> Supabase
 ```
 
-Everything below uses the free plans.
+The addresses above are examples. Verify them against the target environment.
 
 ## 1. Database (Supabase)
 
-The schema has to be up to date before the API starts. From `backend/`, with a `.env`
-that points at the Supabase project:
+For an existing database, compare the applied migration history, checksums and schema
+with the release before starting the API. If they match, skip migrations and seeding.
+Stop on unexpected differences and investigate before deploying.
 
-```bash
-npx prisma migrate status
-npx prisma migrate deploy
-npm run db:seed:dry-run
-npm run db:seed -- --apply
-```
+For a new database or an approved schema upgrade, plan migrations separately from
+the application rollout. Review the target, backup and recovery plan first.
 
-`migrate status` should list only migrations that are not applied yet. The seed only
-inserts or updates rows; it never deletes anything.
+Catalog seeding is optional. The dry run covers countries and cities only. Applying
+the seed can overwrite edited catalog data. Countries and cities commit together,
+then local foods and their city links commit separately. A failure in the second
+transaction leaves the first committed.
 
 ## 2. API (Render)
 
-1. On [render.com](https://render.com), choose **New → Blueprint** and select the
-   repository. Render reads `render.yaml` from the repository root and creates the
-   `triply-api` web service.
+For an existing service, verify its branch, auto-deploy setting and any pre-deploy
+command before merging. The repository Blueprint uses `backend` as its root, builds
+with `npm ci --include=dev && npm run build` and starts with `npm start`. These scripts
+generate the Prisma client without applying migrations or seeding the database.
+
+1. For a new service, choose **New > Blueprint** on Render and select the repository.
+   Review the proposed `triply-api` service in `render.yaml` before creating it.
 2. Fill in the values it asks for:
 
    | Variable | Value |
@@ -45,11 +48,10 @@ inserts or updates rows; it never deletes anything.
 
    Use the two pooler URLs, not the "direct connection" one: the pooler works over IPv4,
    which every host supports.
-3. When the deploy is green, open `https://triply-api.onrender.com/api/v1/health/db`.
-   It should answer `"success": true`.
-
-If the name `triply-api` is taken, Render adds a suffix. Then change the address in
-`frontend/vercel.json` to match.
+3. Verify the actual service URL against the API rewrite in `frontend/vercel.json`.
+   The Blueprint checks `/api/v1/health`, which can succeed while the database is offline.
+   After an approved deployment, also check `/api/v1/health/db` on that service for
+   HTTP 200 and `"success": true`.
 
 A free Render service sleeps after 15 minutes without traffic. The first request after
 that takes up to a minute; open the site a few minutes before a demo.
