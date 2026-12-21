@@ -22,9 +22,11 @@
     "db:check": "tsx scripts/check-db.ts",
     "db:seed:build-data": "tsx scripts/build-seed-data.ts",
     "db:seed:dry-run": "tsx scripts/seed-catalog.ts",
-    "db:seed": "tsx scripts/seed-catalog.ts"
+    "db:seed": "tsx scripts/seed-catalog.ts",
+    "ai:smoke": "tsx scripts/ai-smoke.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "argon2": "^0.45.3",

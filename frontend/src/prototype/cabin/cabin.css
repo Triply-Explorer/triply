@@ -1,0 +1,386 @@
+/*
+ * TRIPLY · Cabin prototype. Photographs do the realism (the cabin, the sky, the city); CSS
+ * only adds camera movement, light and the window bezels. Every animation is a transform,
+ * an opacity or a one-off filter, and all of it stops for prefers-reduced-motion.
+ */
+
+.cw-root {
+  --cw-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --cw-slow: cubic-bezier(0.16, 1, 0.3, 1);
+  --cw-w: clamp(132px, 12.5vw, 205px);
+  --cw-gap: clamp(28px, 3.4vw, 64px);
+  --cw-pitch: calc(var(--cw-w) + var(--cw-gap));
+}
+
+@media (max-width: 767px) {
+  .cw-root {
+    --cw-w: 60vw;
+    --cw-gap: 7vw;
+  }
+}
+
+/* ----------------------------------------------------------------- the camera */
+
+.cw-camera {
+  transform-origin: 50% 46%;
+  transition:
+    transform 1.6s var(--cw-slow),
+    filter 1.4s ease;
+}
+
+/* Boarding: from the galley door, slowly down the aisle, the lens finding focus. */
+.cw-camera[data-stage='opening'] {
+  animation: cw-dolly 3.6s var(--cw-slow) both;
+}
+
+/* Then the head turns to the windows: the aisle slides away and softens. */
+.cw-camera[data-stage='cabin'] {
+  transform: scale(1.16) translate3d(-3.5%, -2%, 0);
+  filter: blur(6px) brightness(0.42) saturate(0.85);
+}
+
+@keyframes cw-dolly {
+  from {
+    transform: scale(1.42) translate3d(0, 3%, 0);
+    filter: blur(12px) brightness(0.25) saturate(0.7);
+  }
+
+  to {
+    transform: scale(1.04);
+    filter: blur(0) brightness(0.78) saturate(0.95);
+  }
+}
+
+/* The cabin's own purple mood light, pulled toward the Midnight navy. */
+.cw-grade {
+  background:
+    linear-gradient(180deg, rgb(8 13 25 / 0.55), rgb(8 13 25 / 0.05) 38%, rgb(8 13 25 / 0.92)),
+    radial-gradient(140% 90% at 50% 40%, transparent 45%, rgb(4 7 14 / 0.85));
+}
+
+.cw-tint {
+  background: #1b2c52;
+  mix-blend-mode: color;
+  opacity: 0.38;
+}
+
+/* Cabin lights coming up along the ceiling once boarding starts. */
+.cw-lights {
+  background:
+    radial-gradient(60% 22% at 50% 4%, rgb(255 214 170 / 0.28), transparent 70%),
+    radial-gradient(30% 40% at 12% 30%, rgb(120 150 255 / 0.12), transparent 70%),
+    radial-gradient(30% 40% at 88% 30%, rgb(120 150 255 / 0.12), transparent 70%);
+  animation: cw-lights 2.6s ease 0.6s both;
+}
+
+@keyframes cw-lights {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Text rising into place, one line after another. */
+.cw-rise {
+  animation: cw-rise 1.2s var(--cw-ease) both;
+  animation-delay: var(--cw-delay, 0ms);
+}
+
+@keyframes cw-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    filter: blur(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+.cw-title-block {
+  transform-origin: 50% 0;
+  transition:
+    transform 1.3s var(--cw-slow),
+    opacity 0.8s ease;
+}
+
+.cw-title-block[data-stage='cabin'] {
+  transform: translate3d(0, -14svh, 0) scale(0.7);
+}
+
+@media (max-width: 767px) {
+  .cw-title-block[data-stage='cabin'] {
+    transform: translate3d(0, -17svh, 0) scale(0.74);
+  }
+}
+
+/* ------------------------------------------------------------------- the wall */
+
+.cw-wall {
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgb(255 255 255 / 0.05), transparent 70%),
+    linear-gradient(90deg, rgb(0 0 0 / 0.45), transparent 14%, transparent 86%, rgb(0 0 0 / 0.45)),
+    linear-gradient(180deg, #1d2739 0%, #151e2f 34%, #0b111d 100%);
+  box-shadow:
+    inset 0 38px 60px -34px rgb(0 0 0 / 0.75),
+    0 -30px 80px -20px rgb(0 0 0 / 0.6);
+  transform: translate3d(0, 105%, 0);
+  transition: transform 1.25s var(--cw-slow) 0.25s;
+}
+
+.cw-wall[data-shown] {
+  transform: none;
+}
+
+/* The LED strip along the top of the side wall. */
+.cw-wall::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 205 160 / 0.85) 20%,
+    rgb(255 205 160 / 0.85) 80%,
+    transparent
+  );
+  box-shadow: 0 0 26px 4px rgb(255 170 110 / 0.35);
+}
+
+/* Panel seams between the window modules. */
+.cw-seams {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(var(--cw-pitch) - 1px),
+    rgb(255 255 255 / 0.045) calc(var(--cw-pitch) - 1px) var(--cw-pitch)
+  );
+  background-position: calc(50% + var(--cw-pitch) / 2) 0;
+}
+
+/* --------------------------------------------------------------- the windows */
+
+.cw-window {
+  width: var(--cw-w);
+  aspect-ratio: 0.72;
+  border-radius: 44% / 33%;
+  transition: transform 0.7s var(--cw-ease);
+}
+
+.cw-window:focus-visible {
+  outline: 2px solid #f47721;
+  outline-offset: 8px;
+}
+
+/* The moulded bezel: light from the LED strip above, shadow below. */
+.cw-bezel {
+  border-radius: inherit;
+  background: linear-gradient(165deg, #56627a 0%, #323c50 42%, #1a2232 100%);
+  box-shadow:
+    inset 0 2px 1px rgb(255 255 255 / 0.22),
+    inset 0 -10px 22px rgb(0 0 0 / 0.55),
+    0 24px 44px -22px rgb(0 0 0 / 0.9),
+    0 0 0 1px rgb(0 0 0 / 0.35);
+}
+
+.cw-recess {
+  position: absolute;
+  inset: 9% 10%;
+  border-radius: 46% / 34%;
+  background: #070b14;
+  box-shadow:
+    inset 0 12px 26px rgb(0 0 0 / 0.8),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  overflow: hidden;
+}
+
+.cw-glass {
+  position: absolute;
+  inset: 6%;
+  border-radius: 48% / 35%;
+  overflow: hidden;
+  background: #9fb8d6;
+  box-shadow: inset 0 0 18px rgb(0 0 0 / 0.55);
+}
+
+/* The sky: one photo shared by every window, so the clouds continue from one to the next. */
+.cw-sky {
+  position: absolute;
+  top: -12%;
+  bottom: -12%;
+  left: calc(var(--cw-i) * -1 * var(--cw-pitch) - 30%);
+  width: calc(var(--cw-pitch) * 7);
+  background-size: cover;
+  background-position: 30% 28%;
+  animation: cw-drift 80s linear infinite alternate;
+}
+
+@keyframes cw-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(calc(var(--cw-pitch) * -1.4), 0, 0);
+  }
+}
+
+/* The city below, fading up out of the cloud layer. */
+.cw-view {
+  mask-image: linear-gradient(to bottom, transparent 4%, black 46%);
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 1.2s ease,
+    transform 1.8s var(--cw-slow);
+}
+
+.cw-view[data-loaded] {
+  opacity: 1;
+}
+
+.cw-wisps {
+  mix-blend-mode: screen;
+  opacity: 0.45;
+  background-size: 260% auto;
+  background-position: 20% 30%;
+  animation: cw-wisps 46s linear infinite alternate;
+  transition: opacity 0.9s ease;
+}
+
+@keyframes cw-wisps {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+
+  to {
+    transform: translate3d(-18%, 0, 0) scale(1.1);
+  }
+}
+
+/* Light on the glass. */
+.cw-reflection {
+  background:
+    linear-gradient(
+      118deg,
+      rgb(255 255 255 / 0.2) 0%,
+      rgb(255 255 255 / 0.04) 30%,
+      transparent 46%
+    ),
+    radial-gradient(70% 40% at 50% 100%, rgb(0 0 0 / 0.25), transparent);
+}
+
+/* The pull-down blind: half down at rest, up when the window is chosen. */
+.cw-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.03) 0 3px, transparent 3px 9px),
+    linear-gradient(180deg, #6e788b, #4d5668 92%, #2c3342 92%, #3a4254);
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.45);
+  transform: translate3d(0, -56%, 0);
+  transition: transform 0.9s var(--cw-ease);
+}
+
+/* Light falling from the window onto the wall below it. */
+.cw-spill {
+  background: radial-gradient(50% 50% at 50% 0%, rgb(190 215 255 / 0.16), transparent 70%);
+  opacity: 0.7;
+  transition: opacity 0.8s ease;
+}
+
+.cw-window[data-open] .cw-shade {
+  transform: translate3d(0, -101%, 0);
+}
+
+.cw-window[data-open] .cw-view {
+  transform: scale(1);
+}
+
+.cw-window[data-open] .cw-wisps {
+  opacity: 0.18;
+}
+
+.cw-window[data-open] + .cw-spill {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cw-window:hover,
+  .cw-window:focus-visible {
+    transform: translate3d(0, -6px, 0);
+  }
+
+  .cw-window:hover .cw-shade,
+  .cw-window:focus-visible .cw-shade {
+    transform: translate3d(0, -101%, 0);
+  }
+
+  .cw-window:hover .cw-view,
+  .cw-window:focus-visible .cw-view {
+    transform: scale(1);
+  }
+
+  .cw-window:hover .cw-wisps,
+  .cw-window:focus-visible .cw-wisps {
+    opacity: 0.15;
+  }
+}
+
+/* Phones: one window at a time, swiped like looking along the row. */
+.cw-row {
+  scrollbar-width: none;
+}
+
+.cw-row::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .cw-row {
+    scroll-snap-type: x mandatory;
+    padding-inline: calc(50vw - var(--cw-w) / 2);
+  }
+
+  .cw-row > * {
+    scroll-snap-align: center;
+  }
+}
+
+/* The window opening into its category (View Transitions API, where supported). */
+::view-transition-group(*) {
+  animation-duration: 0.95s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw-camera,
+  .cw-camera[data-stage='opening'],
+  .cw-lights,
+  .cw-rise,
+  .cw-title-block,
+  .cw-wall,
+  .cw-sky,
+  .cw-wisps,
+  .cw-view,
+  .cw-shade,
+  .cw-window {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .cw-camera[data-stage='opening'] {
+    transform: scale(1.04);
+    filter: brightness(0.78);
+  }
+
+  .cw-shade {
+    transform: translate3d(0, -101%, 0);
+  }
+}

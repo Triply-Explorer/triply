@@ -96,3 +96,18 @@ export function useExperience() {
 
   return { state, go }
 }
+
+/**
+ * Opens another destination from deep inside a screen (e.g. a city link in the country
+ * guide) without passing `go` down: it adds a history entry and lets useExperience pick it up
+ * exactly as it does for the back button.
+ */
+export function openDestination(slug: string): void {
+  if (!SLUG_PATTERN.test(slug)) return
+  window.history.pushState(
+    null,
+    '',
+    experienceSearch({ mode: 'destination', city: slug, section: 'trips', trip: null }),
+  )
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}

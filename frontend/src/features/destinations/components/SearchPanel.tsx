@@ -122,7 +122,7 @@ function SearchPanel({
           event.preventDefault()
           onOpenChange(true)
         }}
-        className="enter-fade-up pointer-events-auto flex h-13 w-full max-w-[36rem] items-center gap-2 rounded-full bg-white pr-2 pl-6 text-navy shadow-[0_14px_36px_-10px_rgb(0_0_0/0.55)] ring-1 ring-white/60 backdrop-blur-md focus-within:ring-2 focus-within:ring-brand sm:w-[min(36rem,38vw)] sm:min-w-[24rem]"
+        className="explore-glass-search enter-fade-up pointer-events-auto flex h-13 w-full max-w-[36rem] items-center gap-2 rounded-full pr-2 pl-6 text-navy transition-colors focus-within:ring-2 focus-within:ring-brand sm:w-[min(36rem,38vw)] sm:min-w-[24rem]"
       >
         <label htmlFor={SEARCH_INPUT_ID} className="sr-only">
           Search countries and cities

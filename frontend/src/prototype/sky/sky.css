@@ -1,0 +1,630 @@
+/*
+ * TRIPLY · Journey above the clouds (prototype). One real air-to-air photograph carries the
+ * aircraft; CSS only moves the camera over it, streams generated cloud wisps past it at two
+ * depths and magnifies five of its real windows. Animations are transforms and opacity (plus
+ * a one-off blur while the intro clears), and all of it stops for prefers-reduced-motion.
+ */
+
+.sky-root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --slow: cubic-bezier(0.45, 0, 0.15, 1);
+  /* The photo at "cover" size, whatever the screen (1800 × 1415 → ratio 1.2721). */
+  --plate-w: max(100vw, 100svh * 1.2721);
+  --sky-z-wide: 1;
+  --sky-z-fuse: 1.62;
+  /* How far below the centre the window band sits once the camera is alongside. */
+  --sky-fuse-y: 8svh;
+  --lens-w: 150px;
+}
+
+@media (max-width: 767px) {
+  .sky-root {
+    --sky-z-wide: 1.1;
+    --sky-z-fuse: 1.15;
+    --sky-fuse-y: 1svh;
+    --lens-w: 128px;
+  }
+}
+
+.sky-scene {
+  background: linear-gradient(180deg, #6f8db3, #c4d3e3 60%, #e7edf4);
+  --sky-t1: 0ms;
+  --sky-t2: 0ms;
+  --sky-t3: 0ms;
+}
+
+.sky-scene[data-intro='full'] {
+  --sky-t1: 2300ms;
+  --sky-t2: 2650ms;
+  --sky-t3: 3000ms;
+}
+
+.sky-scene[data-intro='short'] {
+  --sky-t1: 150ms;
+  --sky-t2: 300ms;
+  --sky-t3: 450ms;
+}
+
+/* ----------------------------------------------------------------- the camera */
+
+/* Each layer carries its own perspective() and stays flat (no preserve-3d), so the window
+   buttons inside are hit-tested exactly where they are drawn. */
+.sky-camera {
+  overflow: hidden;
+}
+
+.sky-camera,
+.sky-rig,
+.sky-float {
+  pointer-events: none;
+}
+
+/* The pointer leans the camera a little (desktop): depth without a 3D engine. */
+.sky-rig {
+  transform: perspective(1400px)
+    translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -9px), 0)
+    rotateY(calc(var(--px, 0) * -1.4deg)) rotateX(calc(var(--py, 0) * 0.9deg)) scale(1.035);
+  transition: transform 1.4s var(--ease);
+}
+
+/* Flying in formation: the aircraft rises and settles, the horizon breathes. */
+.sky-float {
+  animation: sky-float 13s ease-in-out infinite alternate;
+}
+
+@keyframes sky-float {
+  from {
+    transform: perspective(1400px) translate3d(0, -6px, 0) rotateZ(-0.35deg) rotateY(1deg);
+  }
+
+  to {
+    transform: perspective(1400px) translate3d(0, 7px, 0) rotateZ(0.3deg) rotateY(-1deg);
+  }
+}
+
+/* The photo: its point (cx, cy) sits in the middle of the screen, magnified by z. */
+.sky-plate {
+  --zs: var(--sky-z-fuse);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--plate-w);
+  aspect-ratio: 1800 / 1415;
+  transform-origin: 0 0;
+  transform: translate3d(0, var(--sky-fuse-y), 0) scale(var(--z))
+    translate(calc(var(--cx) * -100%), calc(var(--cy) * -100%));
+  transition: transform 3.6s var(--slow);
+}
+
+/* Into the window: the camera accelerates at the glass. */
+.sky-scene[data-stage='dive'] .sky-plate {
+  transform: translate3d(0, 0, 0) scale(var(--z))
+    translate(calc(var(--cx) * -100%), calc(var(--cy) * -100%));
+  transition: transform 0.78s cubic-bezier(0.6, 0, 0.85, 0.35);
+}
+
+.sky-plate-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+/* The aircraft coming out of the cloud: soft and bright, then sharp. */
+.sky-scene[data-stage='intro'][data-intro='full'] .sky-plate-photo {
+  animation: sky-focus 2.8s ease 0.3s both;
+}
+
+@keyframes sky-focus {
+  from {
+    filter: blur(14px) brightness(1.18) saturate(0.55);
+  }
+
+  to {
+    filter: blur(0) brightness(1) saturate(1);
+  }
+}
+
+/* ------------------------------------------------------------------ the air */
+
+.sky-wisps {
+  --tile: max(140vw, 900px);
+  position: absolute;
+  left: 0;
+  width: calc(var(--tile) * 2);
+  background-image: var(--tex);
+  background-size: var(--tile) 100%;
+  background-repeat: repeat-x;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent, black 30%, black 72%, transparent);
+  transition: opacity 0.8s ease;
+}
+
+.sky-wisps-far {
+  top: 34%;
+  height: 70%;
+  opacity: 0.32;
+  translate: calc(var(--px, 0) * -10px) 0;
+  animation: sky-stream 90s linear infinite;
+}
+
+.sky-wisps-near {
+  top: 66%;
+  height: 52%;
+  opacity: 0.55;
+  translate: calc(var(--px, 0) * -34px) 0;
+  animation: sky-stream 34s linear infinite;
+}
+
+@keyframes sky-stream {
+  to {
+    transform: translate3d(calc(var(--tile) * -1), 0, 0);
+  }
+}
+
+.sky-grade {
+  background:
+    radial-gradient(70% 55% at 10% 0%, rgb(255 222 186 / 0.22), transparent 70%),
+    linear-gradient(180deg, rgb(8 13 25 / 0.58), rgb(8 13 25 / 0.12) 34%, transparent 55%),
+    linear-gradient(0deg, rgb(8 13 25 / 0.5), transparent 26%),
+    radial-gradient(130% 95% at 50% 50%, transparent 55%, rgb(8 13 25 / 0.45));
+  transition: opacity 0.6s ease;
+}
+
+.sky-scene[data-stage='dive'] .sky-grade,
+.sky-scene[data-stage='dive'] .sky-wisps,
+.sky-scene[data-stage='dive'] .sky-title,
+.sky-scene[data-stage='dive'] .sky-dock {
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------- the intro */
+
+.sky-whiteout {
+  z-index: 5;
+  transform-origin: 50% 56%;
+}
+
+.sky-whiteout-photo {
+  /* The cloud sea only: the crop keeps the photographer's wing out of frame. */
+  background-size: auto max(113vw, 150svh);
+  background-position: 0% 25%;
+  filter: brightness(1.08) saturate(0.85);
+}
+
+.sky-whiteout-mist {
+  background-size: max(140vw, 900px) auto;
+  opacity: 0.9;
+}
+
+.sky-whiteout::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 50% at 50% 56%, rgb(255 255 255 / 0.75), transparent 70%);
+}
+
+/* Through the cloud bank: it rushes past the camera and opens on the aircraft. */
+.sky-scene[data-stage='intro'][data-intro='full'] .sky-whiteout {
+  animation: sky-through 2.7s cubic-bezier(0.55, 0, 0.25, 1) 0.15s both;
+}
+
+.sky-scene[data-stage='intro'][data-intro='short'] .sky-whiteout {
+  animation: sky-through 0.95s ease both;
+}
+
+.sky-scene[data-stage='sky'] .sky-whiteout,
+.sky-scene[data-stage='dive'] .sky-whiteout {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@keyframes sky-through {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  35% {
+    opacity: 0.96;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.sky-scene[data-stage='loading'] .sky-title {
+  opacity: 0;
+}
+
+.sky-title {
+  z-index: 6;
+  transition: opacity 0.5s ease;
+}
+
+/* Text rising into place, one line after another. */
+.sky-rise {
+  animation: sky-rise 1.2s var(--ease) both;
+  animation-delay: var(--sky-delay, 0ms);
+}
+
+.sky-scene:not([data-stage='intro']) .sky-rise {
+  animation: none;
+}
+
+@keyframes sky-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    filter: blur(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* --------------------------------------------------------------- the windows */
+
+.sky-spots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sky-spot {
+  position: absolute;
+  width: calc(54px / var(--zs));
+  height: calc(54px / var(--zs));
+  translate: -50% -50%;
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  transition-delay: calc(var(--sky-i) * 110ms);
+}
+
+.sky-spots[data-shown] .sky-spot {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sky-spot:focus-visible {
+  outline: none;
+}
+
+/* A halo around the real window. */
+.sky-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(17px / var(--zs));
+  height: calc(23px / var(--zs));
+  translate: -50% -50%;
+  border-radius: 46% / 36%;
+  box-shadow:
+    0 0 0 calc(1.5px / var(--zs)) rgb(255 255 255 / 0.9),
+    0 0 calc(14px / var(--zs)) calc(3px / var(--zs)) rgb(255 160 90 / 0.55);
+  animation: sky-pulse 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--sky-i) * -0.45s);
+  transition: opacity 0.4s ease;
+}
+
+.sky-spot[data-active] .sky-ring,
+.sky-spot:focus-visible .sky-ring {
+  animation: none;
+  box-shadow:
+    0 0 0 calc(2px / var(--zs)) #ff9a52,
+    0 0 calc(18px / var(--zs)) calc(4px / var(--zs)) rgb(255 140 60 / 0.75);
+}
+
+@keyframes sky-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+
+  50% {
+    transform: scale(1.4);
+    opacity: 0.45;
+  }
+}
+
+/* The label on the fuselage below each window. */
+.sky-label {
+  position: absolute;
+  top: calc(50% + 30px / var(--zs));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: baseline;
+  gap: calc(6px / var(--zs));
+  padding: calc(4px / var(--zs)) calc(10px / var(--zs));
+  border-radius: 999px;
+  background: rgb(8 13 25 / 0.72);
+  box-shadow: 0 0 0 calc(1px / var(--zs)) rgb(255 255 255 / 0.14);
+  font-size: calc(11.5px / var(--zs));
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: #f4f7fc;
+  transition:
+    opacity 0.4s ease,
+    background-color 0.3s ease;
+}
+
+.sky-label::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: calc(1px / var(--zs));
+  height: calc(13px / var(--zs));
+  background: linear-gradient(to top, rgb(255 255 255 / 0.55), transparent);
+}
+
+.sky-label-num {
+  font-size: 0.8em;
+  font-weight: 800;
+  color: #ff9a52;
+}
+
+.sky-spot[data-active] .sky-label {
+  background: #f47721;
+}
+
+.sky-spot[data-active] .sky-label-num {
+  color: #fff;
+}
+
+@media (max-width: 767px) {
+  .sky-label-name {
+    display: none;
+  }
+
+  .sky-spot .sky-lens-caption {
+    bottom: calc(100% + 12px / var(--zs));
+    left: 50%;
+    translate: -50% 0;
+    text-align: center;
+  }
+}
+
+/* Phones: the camera glides between windows. */
+.sky-scene[data-stage='sky'] .sky-plate {
+  transition-duration: 1.2s;
+  transition-timing-function: var(--ease);
+}
+
+/* The window magnified out of the fuselage, the city on the other side of the glass. */
+.sky-lens {
+  position: absolute;
+  bottom: calc(50% + 20px / var(--zs));
+  left: 50%;
+  width: calc(var(--lens-w) / var(--zs));
+  translate: -50% 0;
+  transform-origin: 50% calc(100% + 20px / var(--zs));
+  transform: scale(0.06);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.6s var(--ease),
+    opacity 0.3s ease;
+}
+
+.sky-spot[data-active] .sky-lens {
+  transform: none;
+  opacity: 1;
+}
+
+.sky-lens-glass {
+  position: relative;
+  display: block;
+  aspect-ratio: 0.7;
+  border-radius: 46% / 34%;
+  overflow: hidden;
+  background: #9fb8d6;
+  box-shadow:
+    0 0 0 calc(6px / var(--zs)) #eef1f5,
+    0 0 0 calc(7px / var(--zs)) rgb(8 13 25 / 0.18),
+    0 calc(24px / var(--zs)) calc(44px / var(--zs)) calc(-14px / var(--zs)) rgb(4 7 14 / 0.7),
+    inset 0 0 calc(16px / var(--zs)) rgb(0 0 0 / 0.45);
+}
+
+.sky-lens-sky {
+  position: absolute;
+  inset: 0;
+  background-size: auto 260%;
+  background-position: 12% 45%;
+}
+
+.sky-lens-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.sky-lens-view[data-loaded] {
+  opacity: 1;
+}
+
+.sky-lens-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    122deg,
+    rgb(255 255 255 / 0.34) 0%,
+    rgb(255 255 255 / 0.06) 30%,
+    transparent 46%
+  );
+  box-shadow: inset 0 0 0 calc(1px / var(--zs)) rgb(255 255 255 / 0.25);
+}
+
+/* Beside the glass (desktop), so it never runs into the trip title above. */
+.sky-lens-caption {
+  position: absolute;
+  bottom: 14%;
+  left: calc(100% + 16px / var(--zs));
+  display: grid;
+  width: max-content;
+  max-width: calc(200px / var(--zs));
+  text-align: left;
+  text-shadow: 0 2px 14px rgb(4 7 14 / 0.8);
+}
+
+.sky-lens-title {
+  font-family: var(--font-display, serif);
+  font-size: calc(18px / var(--zs));
+  font-weight: 600;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.sky-lens-sub {
+  overflow: hidden;
+  font-size: calc(11px / var(--zs));
+  color: #e3e9f2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sky-scene[data-stage='dive'] .sky-label,
+.sky-scene[data-stage='dive'] .sky-ring,
+.sky-scene[data-stage='dive'] .sky-lens-caption {
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------- the dock */
+
+.sky-dock {
+  opacity: 0;
+  translate: 0 16px;
+  pointer-events: none;
+  transition:
+    opacity 0.6s ease 0.5s,
+    translate 0.6s var(--ease) 0.5s;
+}
+
+.sky-scene[data-stage='dive'] .sky-dock {
+  transition-delay: 0s;
+}
+
+.sky-dock[data-shown] {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+.sky-chips {
+  scrollbar-width: none;
+}
+
+.sky-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.sky-chip {
+  background: rgb(8 13 25 / 0.6);
+  color: #e3e9f2;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(10px);
+}
+
+.sky-chip[aria-pressed='true'] {
+  background: #f4f7fc;
+  color: #080d19;
+}
+
+/* -------------------------------------------------------- the category scene */
+
+/* The cloud sea crop again (no wing), behind a window with no photo yet. */
+.sky-hero-sky {
+  background-size: auto max(113vw, 150svh);
+  background-position: 0% 25%;
+}
+
+/* Through the glass: reflected light flashes and sweeps off. */
+.sky-glass-pass {
+  background: radial-gradient(70% 60% at 50% 50%, rgb(255 255 255 / 0.8), transparent 75%);
+  animation: sky-glass 1.1s ease-out both;
+}
+
+.sky-glass-pass::after {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgb(255 255 255 / 0.55) 48%,
+    transparent 58%
+  );
+  animation: sky-sheen 1.1s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+@keyframes sky-glass {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sky-sheen {
+  from {
+    transform: translate3d(-35%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(35%, 0, 0);
+  }
+}
+
+/* The window opening into its category (View Transitions API, where supported). */
+::view-transition-group(*) {
+  animation-duration: 0.9s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-rig,
+  .sky-float,
+  .sky-plate,
+  .sky-plate-photo,
+  .sky-wisps,
+  .sky-whiteout,
+  .sky-rise,
+  .sky-ring,
+  .sky-spot,
+  .sky-lens,
+  .sky-dock,
+  .sky-glass-pass,
+  .sky-glass-pass::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .sky-rig {
+    transform: scale(1.035);
+  }
+
+  .sky-lens {
+    transform: none;
+  }
+
+  .sky-glass-pass {
+    opacity: 0;
+  }
+}

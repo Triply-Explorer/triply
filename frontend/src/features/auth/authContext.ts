@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { UserProfile } from './api.ts'
+import type { ProfileChanges, UserProfile } from './api.ts'
 
 export type AuthStatus = 'checking' | 'signed-out' | 'signed-in'
 export type AuthDialogMode = 'sign-in' | 'register'
@@ -10,6 +10,12 @@ export interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<void>
   register: (email: string, password: string, displayName: string) => Promise<void>
   signOut: () => Promise<void>
+  /** Saves profile changes; the user on screen updates at once. */
+  updateProfile: (changes: ProfileChanges) => Promise<void>
+  /** Changes the password; every session ends, so the user is signed out afterwards. */
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>
+  /** Ends every session on every device, this one included. */
+  signOutEverywhere: () => Promise<void>
   /** Deletes the account (password check on the server) and signs out. */
   deleteAccount: (password: string) => Promise<void>
   /**

@@ -7,6 +7,11 @@ export interface UserProfile {
   email: string
   displayName: string
   avatarUrl: string | null
+  bio: string | null
+  /** ISO 3166-1 alpha-2, e.g. "TR". */
+  homeCountryCode: string | null
+  /** ISO 4217, e.g. "EUR": the currency prices are compared with. */
+  preferredCurrency: string | null
 }
 
 /** POST /auth/login, /auth/register and /auth/refresh. */
@@ -19,11 +24,20 @@ export interface AuthSession {
 
 function toUser(value: unknown): UserProfile | null {
   if (!isRecord(value)) return null
-  const { id, email, displayName, avatarUrl } = value
+  const { id, email, displayName, avatarUrl, bio, homeCountryCode, preferredCurrency } = value
   if (typeof id !== 'string' || typeof email !== 'string' || typeof displayName !== 'string') {
     return null
   }
-  return { id, email, displayName, avatarUrl: typeof avatarUrl === 'string' ? avatarUrl : null }
+  const text = (field: unknown) => (typeof field === 'string' ? field : null)
+  return {
+    id,
+    email,
+    displayName,
+    avatarUrl: text(avatarUrl),
+    bio: text(bio),
+    homeCountryCode: text(homeCountryCode),
+    preferredCurrency: text(preferredCurrency),
+  }
 }
 
 function toSession(value: unknown): AuthSession {
@@ -90,4 +104,33 @@ export function describeAuthError(error: unknown, mode: 'sign-in' | 'register'):
 /** DELETE /users/me: deletes the account; the current password confirms it. */
 export async function deleteAccount(token: string, password: string): Promise<void> {
   await apiSend('DELETE', '/users/me', { token, body: { password } })
+}
+
+export interface ProfileChanges {
+  displayName?: string
+  bio?: string | null
+  homeCountryCode?: string | null
+  preferredCurrency?: string | null
+}
+
+/** PATCH /users/me: changes the fields sent and returns the whole profile. */
+export async function updateProfile(token: string, changes: ProfileChanges): Promise<UserProfile> {
+  const { data } = await apiSend('PATCH', '/users/me', { token, body: changes })
+  const user = toUser(data)
+  if (user === null) throw new ApiError('invalid-response', 'The server sent an unexpected profile')
+  return user
+}
+
+/** PATCH /users/me/password: every session ends, so the user signs in again afterwards. */
+export async function changePassword(
+  token: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  await apiSend('PATCH', '/users/me/password', { token, body: { currentPassword, newPassword } })
+}
+
+/** POST /auth/logout-all: signs out on every device, this one included. */
+export async function logoutEverywhere(token: string): Promise<void> {
+  await apiSend('POST', '/auth/logout-all', { token })
 }

@@ -28,16 +28,16 @@ function Person({
   children?: React.ReactNode
 }) {
   return (
-    <li className="flex items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-ink/10">
+    <li className="tp-person flex items-center gap-3 rounded-2xl p-3">
       <span
         aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-extrabold text-navy"
+        className="tp-avatar flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold"
       >
         {initialsOf(name)}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-bold text-navy">{name}</span>
-        <span className="block truncate text-xs text-ink-muted">{detail}</span>
+        <span className="tp-strong block truncate font-bold">{name}</span>
+        <span className="tp-muted block truncate text-xs">{detail}</span>
       </span>
       {children}
     </li>
@@ -118,27 +118,27 @@ export function PeoplePanel({
 
   if (error !== null) {
     return (
-      <p role="alert" className="text-sm text-rose-900">
+      <p role="alert" className="tp-error text-sm">
         {describePlanError(error)}
       </p>
     )
   }
-  if (people === null)
-    return <p className="animate-pulse text-sm text-ink-muted">Loading people…</p>
+  if (people === null) return <p className="tp-loading animate-pulse text-sm">Loading people…</p>
 
   return (
     <div className="flex flex-col gap-4">
       {message !== null && (
         <p
           role={message.tone === 'error' ? 'alert' : 'status'}
-          className={`rounded-xl px-3 py-2 text-sm font-semibold ${message.tone === 'error' ? 'bg-rose-50 text-rose-900 ring-1 ring-rose-200' : 'bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200'}`}
+          data-tone={message.tone}
+          className="tp-msg rounded-xl px-3 py-2 text-sm font-semibold"
         >
           {message.text}
         </p>
       )}
 
       <section aria-labelledby="people-members" className="flex flex-col gap-2">
-        <h3 id="people-members" className="text-sm font-black tracking-wide uppercase">
+        <h3 id="people-members" className="tp-heading text-sm font-black tracking-wide uppercase">
           On this trip
         </h3>
         <ul className="flex flex-col gap-2">
@@ -171,7 +171,7 @@ export function PeoplePanel({
                         ),
                       )
                     }
-                    className="h-9 rounded-xl border border-ink/15 bg-white px-2 text-sm"
+                    className="tp-field h-9 rounded-xl border px-2 text-sm"
                   >
                     <option value="EDITOR">Editor</option>
                     <option value="VIEWER">Viewer</option>
@@ -184,7 +184,7 @@ export function PeoplePanel({
                         void run((token) => removeMember(token, tripId, member.userId))
                       }
                     }}
-                    className="h-9 rounded-full px-3 text-sm font-bold text-rose-800 hover:bg-rose-50"
+                    className="tp-btn-danger h-9 rounded-full px-3 text-sm font-bold"
                   >
                     Remove
                   </button>
@@ -194,7 +194,7 @@ export function PeoplePanel({
                 <button
                   type="button"
                   onClick={onLeave}
-                  className="h-9 rounded-full px-3 text-sm font-bold text-rose-800 hover:bg-rose-50"
+                  className="tp-btn-danger h-9 rounded-full px-3 text-sm font-bold"
                 >
                   Leave
                 </button>
@@ -203,7 +203,7 @@ export function PeoplePanel({
           ))}
         </ul>
         {people.members.length === 0 && (
-          <p className="text-sm text-ink-muted">
+          <p className="tp-muted text-sm">
             {isOwner ? 'Invite friends to plan this trip together.' : 'No other members yet.'}
           </p>
         )}
@@ -213,9 +213,12 @@ export function PeoplePanel({
         <>
           <section
             aria-labelledby="people-invite"
-            className="flex flex-col gap-2 rounded-3xl bg-white/70 p-4 ring-1 ring-ink/10"
+            className="tp-surface flex flex-col gap-2 rounded-3xl p-4"
           >
-            <h3 id="people-invite" className="text-sm font-black tracking-wide uppercase">
+            <h3
+              id="people-invite"
+              className="tp-heading text-sm font-black tracking-wide uppercase"
+            >
               Invite someone
             </h3>
             <form
@@ -232,7 +235,7 @@ export function PeoplePanel({
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="friend@example.com"
-                className="h-10 rounded-xl border border-ink/15 bg-white px-3 text-sm focus:border-navy focus:outline-none"
+                className="tp-field h-10 rounded-xl border px-3 text-sm focus:outline-none"
               />
               <label className="sr-only" htmlFor="invite-role">
                 Role
@@ -241,7 +244,7 @@ export function PeoplePanel({
                 id="invite-role"
                 value={inviteRole}
                 onChange={(event) => setInviteRole(event.target.value as MemberRole)}
-                className="h-10 rounded-xl border border-ink/15 bg-white px-2 text-sm"
+                className="tp-field h-10 rounded-xl border px-2 text-sm"
               >
                 <option value="EDITOR">Editor</option>
                 <option value="VIEWER">Viewer</option>
@@ -249,19 +252,22 @@ export function PeoplePanel({
               <button
                 type="submit"
                 disabled={busy}
-                className="h-10 rounded-full bg-accent px-5 text-sm font-bold text-white hover:bg-accent-strong disabled:opacity-50"
+                className="tp-btn-gold h-10 rounded-full px-5 text-sm font-bold disabled:opacity-50"
               >
                 Invite
               </button>
             </form>
-            <p className="text-xs text-ink-muted">
+            <p className="tp-muted text-xs">
               Editors can add stops, notes and photos. Viewers can only look and download the PDF.
             </p>
           </section>
 
           {people.invitations.length > 0 && (
             <section aria-labelledby="people-pending" className="flex flex-col gap-2">
-              <h3 id="people-pending" className="text-sm font-black tracking-wide uppercase">
+              <h3
+                id="people-pending"
+                className="tp-heading text-sm font-black tracking-wide uppercase"
+              >
                 Waiting for an answer
               </h3>
               <ul className="flex flex-col gap-2">
@@ -277,7 +283,7 @@ export function PeoplePanel({
                       onClick={() =>
                         void run((token) => revokeInvitation(token, tripId, invitation.id))
                       }
-                      className="h-9 rounded-full px-3 text-sm font-bold text-rose-800 hover:bg-rose-50"
+                      className="tp-btn-danger h-9 rounded-full px-3 text-sm font-bold"
                     >
                       Cancel invitation
                     </button>

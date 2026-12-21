@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyCatalogSeed } from '../../src/seed/catalogSeed.js';
 import { loadCatalogSeed } from '../../src/seed/catalogSeedData.js';
 import { TEST_DATABASE_URL_VARIABLE, readLocalTestDatabaseUrl } from './localTestDatabase.js';
@@ -230,7 +230,7 @@ describe('shared trips against PostgreSQL', () => {
       expect(await count(`SELECT count(*) AS n FROM trip_members WHERE trip_id = $1 AND user_id = $2 AND role = 'VIEWER'`, [tripId, viewer.id])).toBe(1);
     });
 
-    it('a traveller accepting another link gets 409, keeps their role, and the link stays usable', async () => {
+    it('a member gets 409, keeps their role, and leaves the link pending', async () => {
       const res = await invite('editor');
       const token = res.body.data.token;
       const again = await accept(token, viewer);
@@ -238,11 +238,10 @@ describe('shared trips against PostgreSQL', () => {
       expect(again.body.code).toBe('CONFLICT');
       expect(await count(`SELECT count(*) AS n FROM trip_members WHERE trip_id = $1 AND user_id = $2`, [tripId, viewer.id])).toBe(1);
       expect((await preview(token)).status).toBe(200);
+      expect((await request(app).delete(`/api/v1/trips/${tripId}/invite-links/${res.body.data.id}`).set(authed(owner.token))).status).toBe(204);
       await expect(
         client.query(`INSERT INTO trip_members (trip_id, user_id, role) VALUES ($1, $2, 'EDITOR')`, [tripId, viewer.id]),
       ).rejects.toThrow(/trip_members_pkey/);
-      // Tidy: revoke it so later counts are clear.
-      expect((await request(app).delete(`/api/v1/trips/${tripId}/invite-links/${res.body.data.id}`).set(authed(owner.token))).status).toBe(204);
     });
 
     it('lists the owner and the members (joined by link), without e-mail addresses to a viewer', async () => {
@@ -411,6 +410,165 @@ describe('shared trips against PostgreSQL', () => {
       expect(await count('SELECT count(*) AS n FROM trip_members WHERE trip_id = $1', [tripId])).toBe(0);
       expect(await count('SELECT count(*) AS n FROM trip_invites WHERE trip_id = $1', [tripId])).toBe(0);
       expect(await count('SELECT count(*) AS n FROM users')).toBe(4);
+    });
+  });
+
+  describe('shared capacity and roles across invitation channels', () => {
+    let id: string;
+    const email = 'viewer.sharing@example.test';
+    const respond = (invitation: string, as = viewer) =>
+      request(app).post(`/api/v1/users/me/invitations/${invitation}/accept`).set(authed(as.token));
+    const sendMail = (role: 'EDITOR' | 'VIEWER') =>
+      request(app).post(`/api/v1/trips/${id}/invitations`).set(authed(owner.token)).send({ email, role });
+    async function link(role: 'editor' | 'viewer') {
+      const res = await request(app).post(`/api/v1/trips/${id}/invite-links`).set(authed(owner.token)).send({ role });
+      expect(res.status).toBe(201);
+      tokens.push(res.body.data.token);
+      return res.body.data.token as string;
+    }
+    async function reserve(n: number) {
+      await client.query(
+        `INSERT INTO trip_invitations (trip_id, email, role, invited_by)
+         SELECT $1, 'reserved' || i || '@example.test', 'VIEWER', $2 FROM generate_series(1, $3::int) i`,
+        [id, owner.id, n],
+      );
+    }
+    async function roleOf(as: Account) {
+      const res = await request(app).get(`/api/v1/trips/${id}`).set(authed(as.token));
+      expect(res.status).toBe(200);
+      return res.body.data.role;
+    }
+    beforeEach(async () => {
+      const res = await request(app).post('/api/v1/trips').set(authed(owner.token))
+        .send({ name: 'Mixed invitations', startDate: '2027-05-06', endDate: '2027-05-12', cityIds: ['rome'] });
+      expect(res.status).toBe(201);
+      id = res.body.data.id;
+    });
+
+    // Hold only the first link row. Its acceptance must acquire the trip lock before
+    // blocking here. Observe both edges in PostgreSQL before releasing the link.
+    async function waitForBlocker(blocker: number, query: string): Promise<number> {
+      const deadline = Date.now() + 3000;
+      do {
+        const { rows } = await client.query<{ pid: number }>(
+          `SELECT pid FROM pg_stat_activity
+           WHERE datname = current_database() AND wait_event_type = 'Lock'
+             AND $1 = ANY(pg_blocking_pids(pid)) AND query ILIKE $2`,
+          [blocker, query],
+        );
+        if (rows[0]) return rows[0].pid;
+      } while (Date.now() < deadline);
+      throw new Error(`No PostgreSQL lock wait on ${query} blocked by PID ${blocker}`);
+    }
+
+    async function race(first: string, as: Account, second: () => request.Test, tripQuery: string) {
+      const gate = new pg.Client({ connectionString });
+      await gate.connect();
+      const attempts: Promise<number>[] = [];
+      try {
+        await gate.query('BEGIN');
+        const { rows } = await gate.query<{ pid: number }>(
+          'SELECT pg_backend_pid() AS pid FROM trip_invites WHERE token_hash = $1 FOR UPDATE', [sha256(first)],
+        );
+        attempts.push(accept(first, as).then((res) => res.status));
+        const holder = await waitForBlocker(rows[0]!.pid, '%FROM trip_invites%FOR UPDATE%');
+        attempts.push(second().then((res) => res.status));
+        const waiter = await waitForBlocker(holder, tripQuery);
+        expect(waiter).not.toBe(holder);
+      } finally {
+        await gate.query('ROLLBACK');
+        await gate.end();
+        await Promise.allSettled(attempts);
+      }
+      return Promise.all(attempts);
+    }
+
+    it('rejects legacy pending email and link attempts without changing owner, editor or viewer roles', async () => {
+      expect((await accept(await link('editor'), editor)).status).toBe(200);
+      expect((await accept(await link('viewer'), viewer)).status).toBe(200);
+      for (const [account, role] of [[owner, 'OWNER'], [editor, 'EDITOR'], [viewer, 'VIEWER']] as const) {
+        const other = role === 'EDITOR' ? 'VIEWER' : 'EDITOR';
+        const pending = await client.query(
+          `INSERT INTO trip_invitations (trip_id, email, role, invited_by)
+           SELECT $1, email, $2::trip_role, $3 FROM users WHERE id = $4 RETURNING id`,
+          [id, other, owner.id, account.id],
+        );
+        expect((await respond(pending.rows[0].id, account)).status).toBe(409);
+        const token = await link(other === 'EDITOR' ? 'editor' : 'viewer');
+        expect((await accept(token, account)).status).toBe(409);
+        expect((await preview(token)).status).toBe(200);
+        expect(await roleOf(account)).toBe(role);
+        if (account !== owner) {
+          expect((await accept(token, outsider)).status).toBe(200);
+          expect(await roleOf(outsider)).toBe(other);
+          expect((await request(app).post(`/api/v1/trips/${id}/leave`).set(authed(outsider.token))).status).toBe(204);
+          expect((await request(app).delete(`/api/v1/trips/${id}/members/${account.id}`).set(authed(owner.token))).status).toBe(204);
+          expect((await respond(pending.rows[0].id, account)).status).toBe(404);
+          expect((await accept(token, account)).status).toBe(410);
+        }
+      }
+      expect(await count("SELECT count(*) n FROM trip_invitations WHERE trip_id=$1 AND status='REVOKED'", [id])).toBe(3);
+    });
+
+    it('counts legacy duplicates once and revokes unattempted emails on removal', async () => {
+      expect((await accept(await link('viewer'), viewer)).status).toBe(200);
+      const { rows } = await client.query(
+        `INSERT INTO trip_invitations (trip_id, email, role, invited_by)
+         VALUES ($1, $2, 'EDITOR', $3) RETURNING id`, [id, email, owner.id],
+      );
+      await reserve(18);
+      expect((await accept(await link('editor'), editor)).status).toBe(200);
+      expect((await accept(await link('viewer'), outsider)).status).toBe(409);
+      expect((await request(app).delete(`/api/v1/trips/${id}/members/${viewer.id}`).set(authed(owner.token))).status).toBe(204);
+      expect((await respond(rows[0].id)).status).toBe(404);
+    });
+
+    it('uses the matching email reservation at capacity and invalidates it even after removal', async () => {
+      await reserve(19);
+      const mail = await sendMail('EDITOR');
+      expect(mail.status).toBe(201);
+      const token = await link('viewer');
+      expect((await accept(token, outsider)).status).toBe(409);
+      expect((await accept(token, viewer)).status).toBe(200);
+      expect((await respond(mail.body.data.id)).status).toBe(404);
+      expect(await roleOf(viewer)).toBe('VIEWER');
+      expect((await request(app).delete(`/api/v1/trips/${id}/members/${viewer.id}`).set(authed(owner.token))).status).toBe(204);
+      expect((await respond(mail.body.data.id)).status).toBe(404);
+    });
+
+    it('accepts a reserved email once at capacity and leaves a conflicting link pending', async () => {
+      const token = await link('viewer');
+      await reserve(19);
+      const mail = await sendMail('EDITOR');
+      const results = await Promise.all([respond(mail.body.data.id), respond(mail.body.data.id)]);
+      expect(results.map((r) => r.status).sort()).toEqual([200, 404]);
+      expect((await accept(token, outsider)).status).toBe(409);
+      expect((await preview(token)).status).toBe(200);
+      expect((await accept(token, viewer)).status).toBe(409);
+      expect((await preview(token)).status).toBe(200);
+      expect(await roleOf(viewer)).toBe('EDITOR');
+    });
+
+    it('serializes competing email and link acceptance for the same traveller', async () => {
+      const mail = await sendMail('EDITOR');
+      const token = await link('viewer');
+      expect(await race(token, viewer, () => respond(mail.body.data.id), '%JOIN trips t%FOR UPDATE OF t%')).toEqual([200, 404]);
+      expect(await roleOf(viewer)).toBe('VIEWER');
+      expect(await count("SELECT count(*) n FROM trip_invitations WHERE id=$1 AND status='REVOKED'", [mail.body.data.id])).toBe(1);
+      expect(await count('SELECT count(*) n FROM trip_invites WHERE trip_id=$1 AND accepted_by=$2', [id, viewer.id])).toBe(1);
+      expect(await count('SELECT count(*) n FROM trip_members WHERE trip_id=$1', [id])).toBe(1);
+    });
+
+    it('allows only one of two independent links to take the final seat', async () => {
+      await reserve(19);
+      const first = await link('editor');
+      const second = await link('viewer');
+      expect(await race(first, editor, () => accept(second, viewer), '%FROM trips%FOR UPDATE%')).toEqual([200, 409]);
+      expect(await roleOf(editor)).toBe('EDITOR');
+      expect((await preview(second)).status).toBe(200);
+      expect(await count("SELECT count(*) n FROM trip_invitations WHERE trip_id=$1 AND status='PENDING'", [id])).toBe(19);
+      expect(await count('SELECT count(*) n FROM trip_members WHERE trip_id=$1', [id])).toBe(1);
+      expect(await count('SELECT count(*) n FROM trip_invites WHERE trip_id=$1 AND accepted_at IS NOT NULL', [id])).toBe(1);
     });
   });
 

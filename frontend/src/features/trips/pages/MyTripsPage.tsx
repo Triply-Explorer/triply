@@ -1,21 +1,24 @@
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
-import { PlusIcon } from '../../../components/icons.tsx'
+import { PlusIcon, SparklesIcon } from '../../../components/icons.tsx'
+import { TriplyAi } from '../../ai/LazyTriplyAi.tsx'
+import type { AiWorkspaceStart } from '../../ai/TriplyAiWorkspace.tsx'
 import { useAuth } from '../../auth/authContext.ts'
 import { describeTripError } from '../api.ts'
 import { pickNextTrip } from '../tripInsights.ts'
 import { useTrips } from '../tripsContext.ts'
-import { type Trip, type TripStatus, canEditTrip, tripStatus } from '../types.ts'
+import { type Trip, type TripStatus, tripStatus } from '../types.ts'
 import { MidnightShell, MjNotice, mjGlassButton } from './midnightUi.tsx'
 import { InvitationsCard } from '../InvitationsCard.tsx'
 import { TripPlanner } from '../TripPlanner.tsx'
-import { NextTripHero } from './NextTripHero.tsx'
+import { NextTripEmpty, NextTripHero } from './NextTripHero.tsx'
 import { TravelCircle } from './TravelCircle.tsx'
 import { AddCityDialog } from '../atlas/AddCityDialog.tsx'
 import { AtlasCover } from '../atlas/AtlasCover.tsx'
-import { type AtlasFocus, TravelAtlas } from '../atlas/TravelAtlas.tsx'
 import { TravelMemories } from '../atlas/TravelMemories.tsx'
+import { TripCalendar } from './TripCalendar.tsx'
 import './myTrips.css'
 import '../atlas/atlas.css'
+import './myTripsJournal.css'
 
 type Filter = 'all' | TripStatus
 
@@ -28,44 +31,59 @@ const STATS: { status: TripStatus; label: string }[] = [
 /** Ongoing first, then upcoming by start date, then completed (most recent first). */
 const ORDER: Record<TripStatus, number> = { ongoing: 0, upcoming: 1, completed: 2 }
 
+function countByStatus(trips: readonly Trip[]): Record<TripStatus, number> {
+  const result: Record<TripStatus, number> = { upcoming: 0, ongoing: 0, completed: 0 }
+  for (const trip of trips) result[tripStatus(trip)] += 1
+  return result
+}
+
 /**
  * Which element carried the photo into a trip, so the same one takes it back on the way out
  * (a view-transition name must be unique on the page). Kept across mounts of this page.
  */
-let lastCover: { tripId: string; origin: 'card' | 'atlas' } | null = null
+let lastCover: { tripId: string } | null = null
 
-/** The journal's title page: a short header, the counts and the main action. */
+/** Compact dashboard controls; the page name remains available to assistive technology. */
 function JournalHeader({
   counts,
   onCreate,
+  onPlanWithAi,
 }: {
   counts: Record<TripStatus, number> | null
   onCreate: () => void
+  onPlanWithAi: () => void
 }) {
   return (
-    <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-      <div className="flex flex-col gap-3">
-        <p className="ja-eyebrow">Travel journal</p>
-        <h1
-          id="dashboard-trips-title"
-          tabIndex={-1}
-          className="ja-serif text-[clamp(2.6rem,6vw,4.6rem)] leading-[0.95] outline-none"
-        >
-          My <em>Trips</em>
-        </h1>
-      </div>
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end lg:gap-9">
+    <header className="mt-dashboard-head flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <h1 id="dashboard-trips-title" tabIndex={-1} className="sr-only">
+        My Trips
+      </h1>
+      <div className="flex flex-wrap items-center gap-3 sm:gap-5">
         {counts !== null && (
-          <dl className="flex gap-7">
+          <dl className="mt-dashboard-stats flex flex-wrap items-center gap-2 sm:gap-3">
             {STATS.map((item) => (
-              <div key={item.status} className="ja-stat flex flex-col gap-1">
-                <dt className="order-2">{item.label}</dt>
-                <dd className="order-1 tabular-nums">{counts[item.status]}</dd>
+              <div key={item.status} className="mt-dashboard-stat flex items-baseline gap-2">
+                <dt>{item.label}</dt>
+                <dd className="tabular-nums">{counts[item.status]}</dd>
               </div>
             ))}
           </dl>
         )}
-        <button type="button" onClick={onCreate} className="ja-button-gold h-12 px-6">
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={onPlanWithAi}
+          className="ja-button-ghost mt-ai-button h-11 px-5"
+        >
+          <SparklesIcon className="size-5" />
+          Plan with Triply AI
+        </button>
+        <button
+          type="button"
+          onClick={onCreate}
+          className="ja-button-gold mt-plan-button h-11 px-5"
+        >
           <PlusIcon className="size-5" strokeWidth="2.6" />
           Plan a new trip
         </button>
@@ -78,9 +96,11 @@ function JournalHeader({
 export function MyTripsPage({
   onOpenTrip,
   onExplore,
+  transitionComplete,
 }: {
   onOpenTrip: (tripId: string) => void
   onExplore: () => void
+  transitionComplete: boolean
 }) {
   const { status, openDialog } = useAuth()
   const trips = useTrips()
@@ -101,16 +121,26 @@ export function MyTripsPage({
       }),
     [items],
   )
-  const counts = useMemo(() => {
-    const result: Record<TripStatus, number> = { upcoming: 0, ongoing: 0, completed: 0 }
-    for (const trip of sorted) result[tripStatus(trip)] += 1
-    return result
-  }, [sorted])
-  const shown = filter === 'all' ? sorted : sorted.filter((trip) => tripStatus(trip) === filter)
-  const mapped = sorted.some((trip) => trip.destinations.length > 0)
+  const counts = useMemo(() => countByStatus(sorted), [sorted])
   const nextTrip = useMemo(() => pickNextTrip(sorted), [sorted])
+  // The featured trip sits beside the calendar; the cards below are the other trips.
+  const rest = useMemo(
+    () => (nextTrip === null ? sorted : sorted.filter((trip) => trip.id !== nextTrip.id)),
+    [sorted, nextTrip],
+  )
+  const restCounts = useMemo(() => countByStatus(rest), [rest])
+  const shown = filter === 'all' ? rest : rest.filter((trip) => tripStatus(trip) === filter)
   // The day-by-day planner, opened from the next-journey card.
   const [planningId, setPlanningId] = useState<string | null>(null)
+  // Triply AI: a new plan, or one trip with the assistant.
+  const [aiStart, setAiStart] = useState<AiWorkspaceStart | null>(null)
+  const openAi = (start: AiWorkspaceStart) => {
+    if (status !== 'signed-in') {
+      openDialog('sign-in', 'Sign in to plan trips with Triply AI.')
+      return
+    }
+    setAiStart(start)
+  }
 
   // A trip just created or saved scrolls into view.
   const highlightId = trips.highlightId
@@ -126,7 +156,6 @@ export function MyTripsPage({
   const create = () => trips.openPlanner({ kind: 'create' })
   // "+ Add a City": closed, open (optionally for one trip); the city added is shown on the map.
   const [adding, setAdding] = useState<{ tripId: string | null } | null>(null)
-  const [focus, setFocus] = useState<AtlasFocus | null>(null)
   const addCity = (tripId: string | null = null) => {
     if (status !== 'signed-in') {
       openDialog('sign-in', 'Sign in to add cities to your trips.')
@@ -134,16 +163,15 @@ export function MyTripsPage({
     }
     setAdding({ tripId })
   }
-  const emptyTrip = sorted.find((trip) => trip.destinations.length === 0 && canEditTrip(trip))
   const edit = (trip: Trip) => trips.openPlanner({ kind: 'view', tripId: trip.id })
 
   /** Names the photo the trip opens from, so it grows into the journey's opening. */
-  function open(trip: Trip, origin: 'card' | 'atlas', cover: HTMLElement | null) {
+  function open(trip: Trip, cover: HTMLElement | null) {
     for (const element of document.querySelectorAll<HTMLElement>('[data-trip-cover]')) {
       element.style.viewTransitionName = ''
     }
     if (cover !== null) cover.style.viewTransitionName = `trip-${trip.id}`
-    lastCover = { tripId: trip.id, origin }
+    lastCover = { tripId: trip.id }
     onOpenTrip(trip.id)
   }
 
@@ -151,8 +179,11 @@ export function MyTripsPage({
   if (status === 'checking' || (status === 'signed-in' && trips.isLoading && items === null)) {
     body = (
       <div aria-hidden="true" className="flex flex-col gap-10">
-        <div className="ja-skeleton h-[min(44rem,72svh)]! rounded-[1.4rem]!" />
-        <div className="ja-skeleton h-80! rounded-[1.2rem]!" />
+        <div className="mt-feature-row">
+          <div className="ja-skeleton h-[min(32rem,70svh)]! rounded-[1.6rem]!" />
+          <div className="ja-skeleton h-[min(32rem,70svh)]! rounded-[1.6rem]!" />
+        </div>
+        <div className="ja-skeleton h-80! rounded-[1.4rem]!" />
       </div>
     )
   } else if (status === 'signed-out') {
@@ -199,156 +230,108 @@ export function MyTripsPage({
         </MjNotice>
       </div>
     )
-  } else if (sorted.length === 0) {
-    body = (
-      <>
-        <AtlasCover
-          eyebrow="A new travel journal"
-          title={
-            <>
-              Start your <em>journey</em>
-            </>
-          }
-          actions={
-            <>
-              <button type="button" onClick={() => addCity()} className="ja-button-gold">
-                + Add your first city
-              </button>
-              <button type="button" onClick={create} className="ja-button-ghost">
-                Plan a new trip
-              </button>
-            </>
-          }
-        >
-          Pick a city you are dreaming of, and it becomes the first mark on your atlas. Add more,
-          and your routes draw themselves.
-        </AtlasCover>
-        <div className="ja-circle-band">
-          <TravelCircle trips={sorted} onCreate={create} />
-        </div>
-      </>
-    )
   } else {
     body = (
       <>
-        {nextTrip !== null && (
-          <NextTripHero
-            trip={nextTrip}
-            onOpen={(trip, cover) => open(trip, 'card', cover)}
-            onPlan={(trip) => setPlanningId(trip.id)}
-          />
-        )}
-
-        <section aria-labelledby="memories-title" className="flex flex-col gap-7">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex flex-col gap-1.5">
-              <p className="ja-eyebrow">Travel memories</p>
-              <h2
-                id="memories-title"
-                className="ja-serif text-[clamp(1.7rem,3vw,2.4rem)] leading-none"
-              >
-                Every <em>journey</em>
-              </h2>
-            </div>
-            <div
-              role="group"
-              aria-label="Show trips"
-              className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1"
-            >
-              {(['all', ...STATS.map((item) => item.status)] as Filter[]).map((value) => {
-                const count = value === 'all' ? sorted.length : counts[value]
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={filter === value}
-                    onClick={() => setFilter(value)}
-                    className="ja-filter shrink-0"
-                  >
-                    {value === 'all' ? 'All' : STATS.find((item) => item.status === value)?.label}
-                    <span className="ml-1.5 tabular-nums opacity-60">{count}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {shown.length === 0 ? (
-            <p className="ja-muted rounded-[1.2rem] border border-dashed border-[var(--ja-line)] px-6 py-12 text-center">
-              No {filter} trips yet.
-            </p>
+        {/* The journal calendar on the left, the featured journey on the right. */}
+        <div className="mt-feature-row">
+          <TripCalendar trips={sorted} onOpenTrip={onOpenTrip} />
+          {nextTrip !== null ? (
+            <NextTripHero
+              trip={nextTrip}
+              animationReady={transitionComplete}
+              onOpen={(trip, cover) => open(trip, cover)}
+              onPlan={(trip) => setPlanningId(trip.id)}
+            />
           ) : (
-            <TravelMemories
-              trips={shown}
-              highlightId={trips.highlightId}
-              namedId={lastCover?.origin === 'card' ? lastCover.tripId : null}
-              onOpen={(trip, cover) => open(trip, 'card', cover)}
-              onEdit={edit}
-              onAddCity={(trip) => addCity(trip.id)}
+            <NextTripEmpty
+              hasTrips={sorted.length > 0}
+              animationReady={transitionComplete}
+              onCreate={create}
+              onAddCity={() => addCity()}
             />
           )}
-        </section>
+        </div>
 
-        {mapped ? (
-          <TravelAtlas
-            trips={sorted}
-            onOpenTrip={(trip) => open(trip, 'atlas', null)}
-            onAddCity={() => addCity()}
-            focus={focus}
-          />
-        ) : (
-          <AtlasCover
-            eyebrow="Your atlas is ready"
-            title={
-              <>
-                Add a <em>city</em>
-              </>
-            }
-            actions={
-              <>
-                <button
-                  type="button"
-                  onClick={() => addCity(emptyTrip?.id ?? null)}
-                  className="ja-button-gold"
-                >
-                  + Add a City{emptyTrip !== undefined ? ` to ${emptyTrip.name}` : ''}
-                </button>
-                <button type="button" onClick={create} className="ja-button-ghost">
-                  Plan a new trip
-                </button>
-              </>
-            }
-          >
-            Your trips have no cities yet. Add one and it appears on your atlas, with its route as
-            the journey grows.
-          </AtlasCover>
+        {rest.length > 0 && (
+          <section aria-labelledby="memories-title" className="mt-memories-section">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <h2 id="memories-title" className="mt-memories-title">
+                {nextTrip === null ? 'Your trips' : 'More journeys'}
+              </h2>
+              <div
+                role="group"
+                aria-label="Show trips"
+                className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1"
+              >
+                {(['all', ...STATS.map((item) => item.status)] as Filter[]).map((value) => {
+                  const count = value === 'all' ? rest.length : restCounts[value]
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={filter === value}
+                      onClick={() => setFilter(value)}
+                      className="ja-filter shrink-0"
+                    >
+                      {value === 'all' ? 'All' : STATS.find((item) => item.status === value)?.label}
+                      <span className="ml-1.5 tabular-nums opacity-60">{count}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {shown.length === 0 ? (
+              <p className="ja-muted rounded-[1.2rem] border border-dashed border-[var(--ja-line)] px-6 py-12 text-center">
+                No {filter} trips yet.
+              </p>
+            ) : (
+              <TravelMemories
+                trips={shown}
+                highlightId={trips.highlightId}
+                namedId={lastCover?.tripId ?? null}
+                transitionComplete={transitionComplete}
+                onOpen={(trip, cover) => open(trip, cover)}
+                onEdit={edit}
+                onAddCity={(trip) => addCity(trip.id)}
+              />
+            )}
+          </section>
         )}
 
-        <div className="ja-circle-band">
-          <TravelCircle trips={sorted} onCreate={create} />
-        </div>
+        <TravelCircle trips={sorted} onCreate={create} />
       </>
     )
   }
 
   return (
-    <MidnightShell label="My Trips" className="ja-paper sky">
-      <div className="ja-page relative mx-auto flex w-full max-w-[84rem] flex-col gap-12 px-4 pt-28 pb-28 sm:gap-16 sm:px-8 sm:pt-32 lg:px-12">
+    <MidnightShell label="My Trips" className="ja-paper">
+      <div className="ja-page mt-dashboard-page relative mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-4 pt-24 pb-20 sm:gap-10 sm:px-8 sm:pt-28 lg:px-12">
         <JournalHeader
           counts={status === 'signed-in' && items !== null ? counts : null}
           onCreate={create}
+          onPlanWithAi={() => openAi({ kind: 'new' })}
         />
         {/* E-mail invitations waiting for an answer (api-contract §7.8); nothing when none. */}
         <InvitationsCard onOpenTrip={onOpenTrip} />
         {body}
       </div>
       {planningId !== null && (
-        <TripPlanner tripId={planningId} onClose={() => setPlanningId(null)} />
+        <TripPlanner
+          tripId={planningId}
+          onClose={() => setPlanningId(null)}
+          onOpenAi={() => {
+            setPlanningId(null)
+            openAi({ kind: 'trip', tripId: planningId })
+          }}
+        />
       )}
+      {aiStart !== null && <TriplyAi start={aiStart} onClose={() => setAiStart(null)} />}
       {adding !== null && (
         <AddCityDialog
           tripId={adding.tripId}
-          onAdded={(city) => setFocus({ city, at: Date.now() })}
+          onAdded={() => undefined}
           onClose={() => setAdding(null)}
         />
       )}

@@ -7,8 +7,9 @@ import {
   useMemo,
   useRef,
   useState,
+  useLayoutEffect,
 } from 'react'
-import { type ExperienceState, useExperience } from '../app/experience.ts'
+import { type DashboardSection, type ExperienceState, useExperience } from '../app/experience.ts'
 import ErrorBoundary from '../components/ErrorBoundary.tsx'
 import { type NavTarget, Navbar } from '../components/layout/Navbar.tsx'
 import AccountMenu from '../features/auth/AccountMenu.tsx'
@@ -48,6 +49,8 @@ import { filterSaved, savedStatus } from '../features/favorites/savedFilter.ts'
 import CountryPanel from '../features/countries/CountryPanel.tsx'
 import { HomeHero } from '../features/home/HomeHero.tsx'
 import { usePassport } from '../features/passport/passportContext.ts'
+import { useReducedMotion } from '../features/trips/pages/midnightMotion.ts'
+import { SpaceTransition } from '../features/trips/pages/SpaceTransition.tsx'
 import { useTrips } from '../features/trips/tripsContext.ts'
 import { tripStatus } from '../features/trips/types.ts'
 import { useDebouncedValue } from '../hooks/useDebouncedValue.ts'
@@ -68,6 +71,10 @@ const NO_ROUTES: TripRoute[] = []
 const OVERVIEW: PlacesView = { tab: 'overview', category: null, placeId: null }
 
 const countFormat = new Intl.NumberFormat('en-US')
+
+function isMyTripsScreen(state: ExperienceState): boolean {
+  return state.mode === 'dashboard' && state.section === 'trips' && state.trip === null && state.invite !== true
+}
 
 /** "  New   York " → "New York": the text that is actually sent to the API. */
 function cleanQuery(text: string): string {
@@ -140,6 +147,9 @@ function StatusPill({ message }: { message: string }) {
 function ExperiencePage() {
   const { state: experience, go } = useExperience()
   const mode = experience.mode
+  const reducedMotion = useReducedMotion()
+  const initialTripsScreen = useRef(isMyTripsScreen(experience))
+  const wasMyTripsScreen = useRef(initialTripsScreen.current)
 
   const [query, setQuery] = useState('')
   const [countryCode, setCountryCode] = useState(ALL_COUNTRIES)
@@ -154,6 +164,9 @@ function ExperiencePage() {
   const [tilesLoading, setTilesLoading] = useState(false)
   const [rotation, setRotation] = useState<RotationState>('waiting')
   const [searchFocused, setSearchFocused] = useState(false)
+  const [spaceTransition, setSpaceTransition] = useState(
+    () => initialTripsScreen.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
   // The map under the destination view: the 3D Earth (satellite) or the street map.
   const [mapView, setMapView] = useState<MapView>('satellite')
   // The country card opened by a click on the globe (Explore only).
@@ -167,6 +180,14 @@ function ExperiencePage() {
   const selectionSourceRef = useRef<'list' | 'globe' | 'other'>('list')
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null)
   const earthRef = useRef<EarthHandle>(null)
+
+  useLayoutEffect(() => {
+    const isTrips = isMyTripsScreen(experience)
+    if (reducedMotion) setSpaceTransition(false)
+    else if (isTrips && !wasMyTripsScreen.current) setSpaceTransition(true)
+    else if (!isTrips) setSpaceTransition(false)
+    wasMyTripsScreen.current = isTrips
+  }, [experience, reducedMotion])
   // The globe is loaded lazily: a destination opened by a link waits until it exists.
   const [earthReady, setEarthReady] = useState(false)
   const attachEarth = useCallback((handle: EarthHandle | null) => {
@@ -331,7 +352,11 @@ function ExperiencePage() {
     else if (target === 'explore') {
       if (mode === 'explore') earthRef.current?.flyHome()
       show({ mode: 'explore' })
-    } else show({ mode: 'dashboard', section: target })
+    } else navigateDashboard(target)
+  }
+
+  function navigateDashboard(section: DashboardSection) {
+    show({ mode: 'dashboard', section })
   }
 
   /** HOME search: Explore opens with the results of that search. */
@@ -561,17 +586,18 @@ function ExperiencePage() {
         mode={mode}
         section={experience.section}
         onNavigate={handleNavigate}
-        // A trip's own page stays dark (cinematic); My Trips, My World and Pit Stop are light.
-        midnight={
-          mode === 'dashboard' && experience.section === 'trips' && experience.trip !== null
-        }
+        midnight={mode === 'dashboard' && experience.section !== 'saved'}
         renderAccount={(variant) => (
           <AccountMenu
             variant={variant}
-            onOpenSection={(section) => show({ mode: 'dashboard', section })}
+            onOpenSection={navigateDashboard}
           />
         )}
       />
+
+      {spaceTransition && isMyTripsScreen(experience) && (
+        <SpaceTransition onComplete={() => setSpaceTransition(false)} />
+      )}
 
       {mode === 'home' && (
         <HomeHero
@@ -604,6 +630,7 @@ function ExperiencePage() {
           onSelectTrip={setPickedTripId}
           countries={countryOptions}
           invite={experience.invite === true}
+          transitionComplete={!spaceTransition}
           onJoinedTrip={(tripId) =>
             // Replaces the invitation page in the history: Back does not return to a used link.
             go({ mode: 'dashboard', city: null, section: 'trips', trip: tripId }, { replace: true })

@@ -116,6 +116,49 @@
   }
 }
 
+/* Explore controls: warm frosted glass above the dark space scene. */
+[data-mode='explore'] .explore-glass-search,
+[data-mode='explore'] .explore-glass-control,
+[data-mode='explore'] .explore-glass-control-group,
+[data-mode='explore'] .explore-glass-avatar,
+[data-mode='explore'] .explore-glass-menu {
+  background-color: rgb(246 245 241 / 0.82);
+  border: 1px solid rgb(255 255 255 / 0.58);
+  -webkit-backdrop-filter: blur(16px) saturate(1.18);
+  backdrop-filter: blur(16px) saturate(1.18);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.72), 0 10px 28px -12px rgb(0 0 0 / 0.5);
+}
+
+[data-mode='explore'] .explore-glass-search:hover,
+[data-mode='explore'] .explore-glass-control:hover,
+[data-mode='explore'] .explore-glass-avatar:hover {
+  background-color: rgb(255 254 250 / 0.9);
+}
+
+[data-mode='explore'] .explore-glass-control:active,
+[data-mode='explore'] .explore-glass-avatar:active {
+  background-color: rgb(232 230 223 / 0.9);
+}
+
+[data-mode='explore'] .explore-glass-control:focus-visible,
+[data-mode='explore'] .explore-glass-avatar:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.95);
+  outline-offset: 3px;
+}
+
+[data-mode='explore'] .explore-glass-control-group {
+  border-radius: 9999px;
+}
+
+[data-mode='explore'] .explore-glass-divider {
+  background-color: rgb(7 29 64 / 0.16);
+}
+
+[data-mode='explore'] .explore-glass-menu {
+  background-color: rgb(246 245 241 / 0.9);
+  border-color: rgb(255 255 255 / 0.68);
+}
+
 /* Mode transitions: short fades and slides, switched off for reduced motion. */
 @keyframes triply-fade-up {
   from {

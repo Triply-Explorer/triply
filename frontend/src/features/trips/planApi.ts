@@ -92,6 +92,10 @@ export interface StopInput {
   note?: string | null
   startTime?: string | null
   destinationId?: string | null
+  /** From place search; sent together or not at all. */
+  address?: string | null
+  latitude?: number | null
+  longitude?: number | null
 }
 
 function invalid(): ApiError {
@@ -479,4 +483,94 @@ export function pdfName(tripName: string): string {
     .slice(0, 60)
     .toLowerCase()
   return `${base || 'trip'}-itinerary.pdf`
+}
+
+// ---- Place search and route suggestion -----------------------------------------------------
+
+export interface PlaceResult {
+  id: string
+  name: string
+  address: string | null
+  latitude: number
+  longitude: number
+}
+
+/** GET /places/search (api-contract §7.11). `near` = a destination slug to search around. */
+export async function searchPlaces(
+  token: string,
+  query: string,
+  near: string | null,
+  signal?: AbortSignal,
+): Promise<PlaceResult[]> {
+  const params: Record<string, string> = { q: query, limit: '6' }
+  if (near !== null) params.near = near
+  const { data } = await apiGet('/places/search', { token, signal, params })
+  if (!Array.isArray(data)) throw invalid()
+  return data.flatMap((item): PlaceResult[] =>
+    isRecord(item) &&
+    isString(item.id) &&
+    isString(item.name) &&
+    typeof item.latitude === 'number' &&
+    typeof item.longitude === 'number'
+      ? [
+          {
+            id: item.id,
+            name: item.name,
+            address: isString(item.address) ? item.address : null,
+            latitude: item.latitude,
+            longitude: item.longitude,
+          },
+        ]
+      : [],
+  )
+}
+
+export interface RoutePlan {
+  /** Trip–city link ids in visiting order. */
+  order: string[]
+  distanceKm: number
+}
+
+export interface RouteSuggestion {
+  current: RoutePlan
+  suggested: RoutePlan
+  savingKm: number
+  alreadyBest: boolean
+}
+
+function toRoutePlan(value: unknown): RoutePlan {
+  if (
+    !isRecord(value) ||
+    !Array.isArray(value.order) ||
+    !value.order.every(isString) ||
+    typeof value.distanceKm !== 'number'
+  )
+    throw invalid()
+  return { order: value.order, distanceKm: value.distanceKm }
+}
+
+/** GET /trips/:tripId/route-suggestion (api-contract §7.12). */
+export async function fetchRouteSuggestion(
+  token: string,
+  tripId: string,
+): Promise<RouteSuggestion> {
+  const { data } = await apiGet(`${tripPath(tripId)}/route-suggestion`, { token })
+  if (!isRecord(data) || typeof data.savingKm !== 'number') throw invalid()
+  const current = toRoutePlan(data.current)
+  const suggested = toRoutePlan(data.suggested)
+  const ids = new Set(current.order)
+  if (
+    typeof data.alreadyBest !== 'boolean' ||
+    ids.size !== current.order.length ||
+    suggested.order.length !== ids.size ||
+    !suggested.order.every((id) => ids.delete(id)) ||
+    suggested.order[0] !== current.order[0]
+  )
+    throw invalid()
+  return {
+    current,
+    suggested,
+    savingKm: data.savingKm,
+    alreadyBest: data.alreadyBest === true,
+  }
 }

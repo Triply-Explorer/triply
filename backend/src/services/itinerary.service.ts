@@ -180,23 +180,33 @@ async function findStop(db: Db, tripId: string, stopId: string): Promise<TripSto
   return (await stopsWithPhotos(db, rows))[0]!;
 }
 
+/**
+ * Inserts a stop at the end of its day inside the caller's transaction, with the same checks as
+ * POST /stops (the day exists, the city belongs to the trip, the day is not full). The caller
+ * has already checked the role and holds the trip row lock. Returns the new stop's id.
+ */
+export async function insertStopTx(tx: Db, tripId: string, body: CreateStopBody): Promise<string> {
+  await assertDayExists(tx, tripId, body.dayNumber);
+  await assertDestinationOfTrip(tx, tripId, body.destinationId);
+  const position = await nextPosition(tx, tripId, body.dayNumber);
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    INSERT INTO trip_stops
+      (trip_id, trip_destination_id, day_number, position, name, note, start_time, address, latitude, longitude)
+    VALUES (
+      ${tripId}::uuid, ${body.destinationId ?? null}::uuid, ${body.dayNumber}::int, ${position}::int,
+      ${body.name}, ${body.note ?? null}, ${body.startTime ?? null}, ${body.address ?? null},
+      ${body.latitude ?? null}::float8, ${body.longitude ?? null}::float8)
+    RETURNING id`;
+  return rows[0]!.id;
+}
+
 /** Adds a stop at the end of its day (owner or editor). */
 export function createStop(userId: string, tripId: string, body: CreateStopBody): Promise<TripStop> {
   return prisma.$transaction(async (tx) => {
     await requireTripRole(tx, userId, tripId, 'EDITOR', true);
-    await assertDayExists(tx, tripId, body.dayNumber);
-    await assertDestinationOfTrip(tx, tripId, body.destinationId);
-    const position = await nextPosition(tx, tripId, body.dayNumber);
-    const rows = await tx.$queryRaw<{ id: string }[]>`
-      INSERT INTO trip_stops
-        (trip_id, trip_destination_id, day_number, position, name, note, start_time, address, latitude, longitude)
-      VALUES (
-        ${tripId}::uuid, ${body.destinationId ?? null}::uuid, ${body.dayNumber}::int, ${position}::int,
-        ${body.name}, ${body.note ?? null}, ${body.startTime ?? null}, ${body.address ?? null},
-        ${body.latitude ?? null}::float8, ${body.longitude ?? null}::float8)
-      RETURNING id`;
+    const stopId = await insertStopTx(tx, tripId, body);
     await touchTrip(tx, tripId);
-    return findStop(tx, tripId, rows[0]!.id);
+    return findStop(tx, tripId, stopId);
   });
 }
 

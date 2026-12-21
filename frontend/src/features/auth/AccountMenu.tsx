@@ -10,6 +10,7 @@ import {
 import type { DashboardSection } from '../../app/experience.ts'
 import type { NavVariant } from '../../components/layout/Navbar.tsx'
 import { initialsOf, useAuth } from './authContext.ts'
+import AccountSettingsDialog from './AccountSettingsDialog.tsx'
 import DeleteAccountDialog from './DeleteAccountDialog.tsx'
 
 interface AccountMenuProps {
@@ -26,6 +27,7 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
   const { status, user, openDialog, signOut } = useAuth()
   const [open, setOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [settings, setSettings] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
@@ -70,7 +72,7 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
             night
               ? 'bg-gradient-to-br from-[#FF8A3A] to-[#E2620F] text-white shadow-[0_6px_18px_-6px_rgb(244_119_33/0.7)] ring-1 ring-white/20'
               : dark
-                ? 'bg-white text-navy'
+                ? 'explore-glass-avatar text-navy'
                 : 'bg-brand-soft text-navy'
           }`}
         >
@@ -103,10 +105,10 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
 
   const triggerClass = signedIn
     ? dark
-      ? 'h-11 gap-1.5 pr-2 pl-1 text-white hover:bg-white/10'
+      ? 'h-11 gap-1.5 rounded-full border border-white/20 bg-white/[0.12] px-3 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_6px_18px_-8px_rgb(0_0_0/0.35)] backdrop-blur-xl hover:bg-white/[0.2]'
       : 'h-12 gap-1.5 bg-white pr-3 pl-1.5 text-navy shadow-[0_6px_18px_-8px_rgb(7_29_64/0.35)] hover:bg-sky-light'
     : dark
-      ? 'h-11 gap-1.5 pr-2 pl-1 text-white hover:bg-white/10'
+      ? 'h-11 gap-1.5 rounded-full border border-white/20 bg-white/[0.12] px-3 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_6px_18px_-8px_rgb(0_0_0/0.35)] backdrop-blur-xl hover:bg-white/[0.2]'
       : variant === 'floating'
         ? 'h-11 gap-2 bg-sky-light px-4 text-navy hover:bg-sky'
         : 'h-11 gap-2 border border-white/80 bg-white/60 px-4 text-navy backdrop-blur-md hover:bg-white/85'
@@ -141,7 +143,9 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
           className={`enter-fade absolute top-[calc(100%+0.5rem)] right-0 z-50 w-64 rounded-2xl p-2 ${
             night
               ? 'border border-white/10 bg-[rgb(12_19_36/0.92)] text-[#F4F7FC] shadow-[0_24px_60px_-20px_rgb(0_0_0/0.85)] backdrop-blur-xl'
-              : 'bg-white text-navy shadow-card ring-1 ring-ink/5'
+              : dark
+                ? 'explore-glass-menu text-navy'
+                : 'bg-white text-navy shadow-card ring-1 ring-ink/5'
           }`}
         >
           {signedIn ? (
@@ -189,6 +193,16 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
                   <button
                     type="button"
                     className={itemClass}
+                    onClick={() => choose(() => setSettings(true))}
+                  >
+                    <UserIcon className="size-5 text-slate" />
+                    Account settings
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className={itemClass}
                     onClick={() => choose(() => void signOut())}
                   >
                     <LogOutIcon className={`size-5 ${night ? 'text-[#9AAAC0]' : 'text-slate'}`} />
@@ -230,6 +244,7 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
           )}
         </div>
       )}
+      {signedIn && settings && <AccountSettingsDialog onClose={() => setSettings(false)} />}
       {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
     </div>
   )

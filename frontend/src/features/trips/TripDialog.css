@@ -1,0 +1,319 @@
+.trip-details-dialog {
+  border: 1px solid rgb(224 235 249 / 0.14);
+  background-color: rgb(13 24 40 / 0.96);
+  background-image:
+    radial-gradient(42rem 24rem at 0% 0%, rgb(212 178 103 / 0.08), transparent 67%),
+    linear-gradient(145deg, rgb(22 36 56 / 0.97), rgb(10 18 31 / 0.98));
+  color: #f3f6fb;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 30px 80px -20px rgb(0 0 0 / 0.72);
+  backdrop-filter: blur(22px) saturate(1.12);
+  -webkit-backdrop-filter: blur(22px) saturate(1.12);
+}
+
+.trip-details-dialog::backdrop {
+  background: rgb(4 10 20 / 0.68);
+  backdrop-filter: blur(6px);
+}
+
+/*
+ * The app-wide plane cursor (PlaneCursor.tsx) is raised above every modal and draws a dashed
+ * orange trail across it. While this dialog is open, keep the plane pointer but drop its trail,
+ * so no decoration runs over the trip's content.
+ */
+html:has(.trip-details-dialog[open]) .plane-cursor-trail {
+  display: none;
+}
+
+.trip-details-dialog .trip-details-header {
+  border-color: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.035);
+}
+
+.trip-details-dialog .trip-details-header h2 {
+  color: #f3f6fb;
+}
+.trip-details-dialog .trip-details-eyebrow {
+  color: #9eafc3;
+}
+.trip-details-dialog .trip-details-icon {
+  background: rgb(217 186 111 / 0.1);
+  color: #e5c879;
+  box-shadow: inset 0 0 0 1px rgb(229 200 121 / 0.18);
+}
+
+.trip-details-dialog .trip-details-close {
+  color: #a9b7c9;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.trip-details-dialog .trip-details-close:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.09);
+  transform: rotate(4deg);
+}
+
+.trip-details-dialog .trip-details-close:focus-visible,
+.trip-details-dialog :where(button, input):focus-visible {
+  outline: 2px solid #e2c77f;
+  outline-offset: 2px;
+}
+
+.trip-details-dialog .trip-details-body,
+.trip-details-dialog .trip-details-body > div {
+  color: #dce4ef;
+}
+.trip-details-dialog .trip-details-meta {
+  color: #a9b7c9;
+}
+.trip-details-dialog .trip-details-meta svg {
+  color: #e5c879;
+}
+.trip-details-dialog .trip-details-date {
+  color: #e6d6ad;
+}
+.trip-details-dialog .trip-details-route-heading {
+  color: #f1f4f8;
+}
+.trip-details-dialog .trip-details-route-heading span {
+  color: #9eafc3;
+}
+
+.trip-details-dialog .trip-details-status[data-status='ongoing'] {
+  background: rgb(218 186 110 / 0.14);
+  color: #f2d58f;
+}
+
+.trip-details-dialog .trip-details-status[data-status='upcoming'] {
+  background: rgb(133 174 200 / 0.14);
+  color: #c8e4f4;
+}
+
+.trip-details-dialog .trip-details-status[data-status='completed'] {
+  background: rgb(255 255 255 / 0.065);
+  color: #b8c4d2;
+}
+
+.trip-details-dialog .trip-details-shared {
+  background: rgb(255 255 255 / 0.07);
+  color: #cbd5e1;
+}
+
+.trip-details-dialog .trip-details-city {
+  border-color: rgb(222 233 247 / 0.1);
+  background: rgb(255 255 255 / 0.045);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035);
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.trip-details-dialog .trip-details-city:hover {
+  border-color: rgb(218 188 113 / 0.22);
+  background: rgb(255 255 255 / 0.065);
+}
+
+.trip-details-dialog .trip-details-stop-number {
+  border: 1px solid rgb(224 197 140 / 0.3);
+  background: rgb(214 182 105 / 0.13);
+  color: #e6ca84;
+}
+
+.trip-details-dialog .trip-details-city .text-navy {
+  color: #f0f4f8;
+}
+.trip-details-dialog .trip-details-city .text-ink-muted {
+  color: #9eafc3;
+}
+.trip-details-dialog .trip-details-remove-city {
+  color: #9eafc3;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+.trip-details-dialog .trip-details-remove-city:hover:not(:disabled) {
+  color: #ffc0c0;
+  background: rgb(190 65 74 / 0.18);
+}
+
+.trip-details-dialog input {
+  height: 2.75rem;
+  border-color: rgb(215 226 242 / 0.15);
+  background: rgb(255 255 255 / 0.055);
+  color: #f3f6fb;
+  font-size: 0.9rem;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.trip-details-dialog input::placeholder {
+  color: #8091a7;
+}
+.trip-details-dialog input[type='date'] {
+  color-scheme: dark;
+}
+.trip-details-dialog input:hover:not(:disabled) {
+  border-color: rgb(214 190 127 / 0.34);
+  background: rgb(255 255 255 / 0.075);
+}
+.trip-details-dialog input:focus,
+.trip-details-dialog input:focus-visible {
+  border-color: rgb(218 188 113 / 0.7);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(213 178 95 / 0.14);
+}
+.trip-details-dialog input[aria-invalid='true'] {
+  border-color: rgb(251 113 133 / 0.7);
+}
+.trip-details-dialog label {
+  color: #b6c2d1;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.trip-details-dialog .trip-details-route-heading {
+  font-size: 0.8125rem;
+}
+.trip-details-dialog .text-slate {
+  color: #8091a7;
+}
+.trip-details-dialog .text-ink-muted {
+  color: #9eafc3;
+}
+.trip-details-dialog .text-navy {
+  color: #f0f4f8;
+}
+/* Loading placeholders. */
+.trip-details-dialog .bg-sky-light {
+  background: rgb(255 255 255 / 0.06);
+}
+.trip-details-dialog .text-rose-700 {
+  color: #fda4af;
+}
+
+.trip-details-dialog .rounded-xl.bg-rose-50 {
+  border: 1px solid rgb(251 113 133 / 0.18);
+  background: rgb(159 35 54 / 0.14);
+  color: #fecdd3;
+}
+
+.trip-details-dialog .trip-details-empty {
+  border: 1px solid rgb(215 226 242 / 0.1);
+  background: rgb(255 255 255 / 0.045);
+  color: #a9b7c9;
+}
+
+.trip-details-dialog .trip-details-primary {
+  border: 1px solid rgb(237 206 134 / 0.34);
+  background: linear-gradient(135deg, #d7b76e, #bb9650);
+  color: #111b2b;
+  box-shadow: 0 8px 18px -12px rgb(220 188 112 / 0.55);
+}
+
+.trip-details-dialog .trip-details-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #e4c982, #c9a65e);
+  box-shadow: 0 10px 22px -12px rgb(220 188 112 / 0.64);
+  transform: translateY(-1px);
+}
+
+.trip-details-dialog .trip-details-secondary {
+  border: 1px solid rgb(215 226 242 / 0.18);
+  background: rgb(255 255 255 / 0.04);
+  color: #dce4ef;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+
+.trip-details-dialog .trip-details-secondary:hover:not(:disabled) {
+  border-color: rgb(224 197 140 / 0.44);
+  background: rgb(214 182 105 / 0.1);
+  color: #f5d99e;
+}
+
+.trip-details-dialog .trip-details-delete-link {
+  border: 1px solid transparent;
+  color: #d99a9d;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.trip-details-dialog .trip-details-delete-link:hover {
+  border-color: rgb(229 138 144 / 0.2);
+  background: rgb(190 65 74 / 0.12);
+  color: #ffc0c0;
+}
+
+.trip-details-dialog .trip-details-delete-confirm {
+  border: 1px solid rgb(251 113 133 / 0.2);
+  background: rgb(159 35 54 / 0.12);
+}
+
+.trip-details-dialog .trip-details-delete-confirm p {
+  color: #f2c8cc;
+}
+.trip-details-dialog .trip-details-delete-button {
+  background: #a5434d;
+  color: #fff;
+  transition: background-color 180ms ease;
+}
+.trip-details-dialog .trip-details-delete-button:hover:not(:disabled) {
+  background: #bd515b;
+}
+
+.trip-details-dialog .trip-details-city-results {
+  border: 1px solid rgb(215 226 242 / 0.1);
+  background: rgb(255 255 255 / 0.035);
+}
+.trip-details-dialog .trip-details-city-results p {
+  color: #9eafc3;
+}
+.trip-details-dialog .trip-details-city-results p.text-rose-900 {
+  color: #fda4af;
+}
+.trip-details-dialog .trip-details-city-results button {
+  color: #e7edf5;
+}
+.trip-details-dialog .trip-details-city-results button svg {
+  color: #e5c879;
+}
+.trip-details-dialog .trip-details-city-results button:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.trip-details-dialog .trip-details-actions {
+  margin-top: 0.125rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.trip-details-dialog .trip-details-route {
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+}
+
+@media (max-width: 479px) {
+  .trip-details-dialog .trip-details-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .trip-details-dialog .trip-details-actions > button {
+    width: 100%;
+  }
+  .trip-details-dialog .trip-details-delete-confirm > div > button {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trip-details-dialog :where(button, input) {
+    transition: none;
+  }
+  .trip-details-dialog :where(button):hover {
+    transform: none;
+  }
+}
