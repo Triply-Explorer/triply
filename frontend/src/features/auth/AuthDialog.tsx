@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
-import { PaperPlaneMark } from '../../components/brand/Logo.tsx'
+import { AirplaneMark } from '../../components/brand/Logo.tsx'
 import { CloseIcon } from '../../components/icons.tsx'
 import { describeAuthError } from './api.ts'
 import { type AuthDialogMode, useAuth } from './authContext.ts'
@@ -82,7 +82,7 @@ function AuthDialog({ initialMode, reason, onClose }: AuthDialogProps) {
         </button>
 
         <div className="flex flex-col items-start gap-3">
-          <PaperPlaneMark className="size-10" />
+          <AirplaneMark className="size-10" />
           <h2 id={`${id}-title`} className="text-2xl font-extrabold tracking-tight">
             {title}
           </h2>

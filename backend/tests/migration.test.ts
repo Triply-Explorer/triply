@@ -297,9 +297,9 @@ describe('itinerary and collaboration migration (additive)', () => {
     : '';
   const NEW_TABLES = ['trip_stops', 'trip_stop_photos', 'trip_members', 'trip_invitations', 'trip_share_links'];
 
-  it('is the newest migration and runs in one transaction', () => {
+  it('comes right after the local foods migration and runs in one transaction', () => {
     expect(dir).toBeDefined();
-    expect(dirs.at(-1)).toBe(dir);
+    expect(dirs.indexOf(dir!)).toBe(dirs.findIndex((entry) => entry.endsWith('_local_foods_passport')) + 1);
     const topLevel = body.replace(/DO \$\$[\s\S]*?\$\$;/g, '');
     expect(topLevel.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
   });
@@ -353,5 +353,126 @@ describe('itinerary and collaboration migration (additive)', () => {
     expect(body).toMatch(/UNIQUE INDEX "trip_invitations_one_pending_per_email"\s+ON "trip_invitations"\("trip_id", "email"\) WHERE "status" = 'PENDING'/);
     expect(body).toMatch(/UNIQUE INDEX "trip_share_links_one_active_per_trip"\s+ON "trip_share_links"\("trip_id"\) WHERE "revoked_at" IS NULL/);
     expect(body).toMatch(/UNIQUE INDEX "trip_share_links_token_hash_key" ON "trip_share_links"\("token_hash"\)/);
+  });
+});
+
+describe('local food places migration (additive)', () => {
+  const dirs = readdirSync(migrationsDir).filter((entry) => /^\d{14}_/.test(entry)).sort();
+  const dir = dirs.find((entry) => entry.endsWith('_local_food_places'));
+  const body = dir
+    ? readFileSync(`${migrationsDir}${dir}/migration.sql`, 'utf8')
+        .split('\n')
+        .filter((line) => !line.trimStart().startsWith('--'))
+        .join('\n')
+    : '';
+
+  it('follows the itinerary and collaboration migration and runs in one transaction', () => {
+    expect(dir).toBeDefined();
+    expect(dirs.indexOf(dir!)).toBe(dirs.findIndex((entry) => entry.endsWith('_itinerary_collaboration')) + 1);
+    const topLevel = body.replace(/DO \$\$[\s\S]*?\$\$;/g, '');
+    expect(topLevel.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
+  });
+
+  it('creates only the link table and never changes existing tables or rows', () => {
+    expect([...body.matchAll(/CREATE TABLE "(\w+)"/g)].map((m) => m[1])).toEqual(['local_food_places']);
+    expect([...body.matchAll(/CREATE (?:UNIQUE )?INDEX "(\w+)"/g)].map((m) => m[1])).toEqual(['local_food_places_city_id_idx']);
+    expect(body).not.toMatch(/\b(DROP|TRUNCATE|RENAME|GRANT|CREATE TYPE)\b/i);
+    expect(body).not.toMatch(/\bDELETE\s+FROM\b|\bUPDATE\s+"?\w+"?\s+SET\b|ALTER\s+COLUMN/i);
+    const altered = new Set([...body.matchAll(/ALTER TABLE "(\w+)"/g)].map((m) => m[1]));
+    expect(altered).toEqual(new Set(['local_food_places']));
+    expect([...body.matchAll(/INSERT INTO "(\w+)"/g)].map((m) => m[1])).toEqual(['local_food_places']);
+  });
+
+  it('links a dish to a city once, cascades with both, and copies the existing links without duplicates', () => {
+    expect(body).toContain('CONSTRAINT "local_food_places_pkey" PRIMARY KEY ("food_id","city_id")');
+    expect(body).toMatch(/"covers_region" BOOLEAN NOT NULL DEFAULT false/);
+    expect(body).toMatch(/"local_food_places_food_id_fkey" FOREIGN KEY \("food_id"\) REFERENCES "local_foods"\("id"\) ON DELETE CASCADE/);
+    expect(body).toMatch(/"local_food_places_city_id_fkey" FOREIGN KEY \("city_id"\) REFERENCES "cities"\("id"\) ON DELETE CASCADE/);
+    expect(body).toMatch(/SELECT DISTINCT "id", "city_id", false\s+FROM "local_foods"\s+WHERE "city_id" IS NOT NULL\s+ON CONFLICT \("food_id", "city_id"\) DO NOTHING;/);
+  });
+
+  it('keeps the Supabase Data API roles away from the new table', () => {
+    expect(body).toMatch(/ALTER TABLE "local_food_places" ENABLE ROW LEVEL SECURITY;/);
+    expect(body).toMatch(/REVOKE ALL ON TABLE "local_food_places" FROM %I/);
+  });
+});
+
+describe('trip sharing (invitation links) migration (additive)', () => {
+  const dirs = readdirSync(migrationsDir).filter((entry) => /^\d{14}_/.test(entry)).sort();
+  const dir = dirs.find((entry) => entry.endsWith('_trip_sharing'));
+  const body = dir
+    ? readFileSync(`${migrationsDir}${dir}/migration.sql`, 'utf8')
+        .split('\n')
+        .filter((line) => !line.trimStart().startsWith('--'))
+        .join('\n')
+    : '';
+  const topLevel = body.replace(/DO \$\$[\s\S]*?\$\$;/g, '');
+
+  it('comes right after local food places, and runs in one transaction', () => {
+    expect(dir).toBeDefined();
+    expect(dirs.indexOf(dir!)).toBe(dirs.findIndex((entry) => entry.endsWith('_local_food_places')) + 1);
+    expect(topLevel.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
+  });
+
+  it('builds on the existing trip_role and trip_members: one new table and one new column', () => {
+    expect(body).not.toMatch(/CREATE TYPE/);
+    expect([...body.matchAll(/CREATE TABLE "(\w+)"/g)].map((m) => m[1])).toEqual(['trip_invites']);
+    expect(body).toContain('ALTER TABLE "trip_members" ADD COLUMN "invite_id" UUID;');
+    expect(body).toMatch(/"role" "trip_role" NOT NULL/);
+    expect(body).not.toMatch(/\b(DROP|TRUNCATE|RENAME|GRANT|TRIGGER|FUNCTION)\b/i);
+    expect(body).not.toMatch(/\bDELETE\s+FROM\b|\bUPDATE\s+"?\w+"?\s+SET\b|\bINSERT\s+INTO\b|ALTER\s+COLUMN/i);
+    const altered = new Set([...body.matchAll(/ALTER TABLE "(\w+)"/g)].map((m) => m[1]));
+    expect(altered).toEqual(new Set(['trip_members', 'trip_invites']));
+    expect(body).toMatch(/"trip_members_invite_id_fkey" FOREIGN KEY \("invite_id"\) REFERENCES "trip_invites"\("id"\) ON DELETE SET NULL/);
+    expect(body).toMatch(/"trip_invites_trip_id_fkey" FOREIGN KEY \("trip_id"\) REFERENCES "trips"\("id"\) ON DELETE CASCADE/);
+  });
+
+  it('stores only a token hash and keeps links single-use and revocable', () => {
+    expect(body).toMatch(/CREATE UNIQUE INDEX "trip_invites_token_hash_key" ON "trip_invites"\("token_hash"\)/);
+    expect(body).toMatch(/CHECK \("token_hash" ~ '\^\[0-9a-f\]\{64\}\$'\)/);
+    expect(body).toMatch(/CHECK \("accepted_at" IS NULL OR "revoked_at" IS NULL\)/);
+    expect(body).toMatch(/CHECK \("expires_at" > "created_at"\)/);
+    expect(body).not.toMatch(/"token"\s+TEXT/);
+  });
+
+  it('keeps the Supabase Data API roles away from the new table', () => {
+    expect(body).toMatch(/ALTER TABLE "trip_invites" ENABLE ROW LEVEL SECURITY;/);
+    expect(body).toMatch(/REVOKE ALL ON TABLE "trip_invites" FROM %I/);
+  });
+});
+
+describe('local food featured rank migration (additive)', () => {
+  const dirs = readdirSync(migrationsDir).filter((entry) => /^\d{14}_/.test(entry)).sort();
+  const dir = dirs.find((entry) => entry.endsWith('_local_food_featured_rank'));
+  const body = dir
+    ? readFileSync(`${migrationsDir}${dir}/migration.sql`, 'utf8')
+        .split('\n')
+        .filter((line) => !line.trimStart().startsWith('--'))
+        .join('\n')
+    : '';
+
+  it('is the newest migration, after trip sharing, and runs in one transaction', () => {
+    expect(dir).toBeDefined();
+    expect(dirs.at(-1)).toBe(dir);
+    expect(dirs.indexOf(dir!)).toBe(dirs.findIndex((entry) => entry.endsWith('_trip_sharing')) + 1);
+    expect(body.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
+  });
+
+  it('only adds one nullable column with its check to local_food_places', () => {
+    expect([...body.matchAll(/ALTER TABLE "(\w+)"/g)].map((m) => m[1])).toEqual(['local_food_places', 'local_food_places']);
+    expect(body).toMatch(/ADD COLUMN "featured_rank" SMALLINT;/);
+    expect(body).toMatch(/CHECK \("featured_rank" IS NULL OR "featured_rank" BETWEEN 1 AND 99\)/);
+    expect(body).not.toMatch(/\b(DROP|TRUNCATE|RENAME|GRANT|REVOKE|INSERT|CREATE)\b/i);
+    expect(body).not.toMatch(/\bDELETE\s+FROM\b/i);
+    expect(body).not.toMatch(/NOT NULL|DEFAULT/i);
+  });
+
+  it('ranks exactly one existing link: Aydın İnciri in Aydın, only where no rank is set', () => {
+    const updates = [...body.matchAll(/UPDATE\s+"(\w+)"/g)].map((m) => m[1]);
+    expect(updates).toEqual(['local_food_places']);
+    expect(body).toMatch(/SET "featured_rank" = 1\b/);
+    expect(body).toMatch(/f\."name" = 'Aydın İnciri'/);
+    expect(body).toMatch(/c\."slug" = 'aydin'/);
+    expect(body).toMatch(/p\."featured_rank" IS NULL/);
   });
 });

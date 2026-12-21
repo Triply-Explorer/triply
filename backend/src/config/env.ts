@@ -97,6 +97,8 @@ const envSchema = z.object({
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   // Register/login/password attempts per IP per 15 minutes (refresh/logout: 6x).
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10_000).default(10),
+  // Invitation preview/accept requests (token guessing) and invitation creation per IP per 15 minutes.
+  INVITE_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10_000).default(30),
 });
 
 export type Env = z.infer<typeof envSchema>;

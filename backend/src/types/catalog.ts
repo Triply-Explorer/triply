@@ -27,12 +27,21 @@ export interface LocalFood {
   imageAttribution: string | null;
 }
 
+/**
+ * "city": a speciality of this destination; "region": a dish of its region (in Türkiye its
+ * province); "country": a dish of its whole country.
+ */
+export type FoodScope = 'city' | 'region' | 'country';
+
 /** GET /destinations/:slug/foods (api-contract §7.4): a LocalFood with its scope and reference. */
 export interface DestinationFood extends LocalFood {
-  /** "city": a speciality of this destination; "country": a dish of its whole country. */
-  scope: 'city' | 'country';
-  /** Where to read more (English Wikipedia lookup of the dish), or null. */
+  scope: FoodScope;
+  /** The region's display name ("Aydın") when scope is "region", otherwise null. */
+  region: string | null;
+  /** Where to read more: a registry record or an article (older dishes: a Wikipedia lookup). */
   sourceUrl: string | null;
+  /** 1 = this destination's most famous dish or product (curated), null when not featured. */
+  featuredRank: number | null;
 }
 
 export interface DestinationDetail extends Destination {

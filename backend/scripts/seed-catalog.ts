@@ -57,6 +57,7 @@ try {
   if (values.apply) {
     const food = await applyLocalFoodsSeed(client, foods);
     console.log(`Local foods: ${food.inserted} inserted, ${food.updated} updated, ${food.unchanged} unchanged.`);
+    console.log(`Local food places: ${food.links.inserted} inserted, ${food.links.updated} updated, ${food.links.unchanged} unchanged.`);
   }
   console.log(values.apply ? 'Committed.' : 'Dry run finished; nothing was written.');
 } catch (error) {

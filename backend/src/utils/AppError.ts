@@ -18,6 +18,8 @@ export type ErrorCode =
   | 'INVALID_CREDENTIALS'
   | 'FORBIDDEN'
   | 'EMAIL_ALREADY_REGISTERED'
+  | 'INVITATION_EXPIRED'
+  | 'INVITATION_NOT_PENDING'
   | 'RATE_LIMITED';
 
 export interface ErrorDetail {

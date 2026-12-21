@@ -32,8 +32,10 @@ const fullSeed = loadCatalogSeed(fileURLToPath(new URL('countries.json', dir)), 
 const seed = { countries: fullSeed.countries, cities: fullSeed.cities.filter((city) => city.isFeatured) };
 const seededSlugs = new Set(seed.cities.map((city) => city.slug));
 const allFoods = loadLocalFoodsSeed(fileURLToPath(new URL('local-foods.json', dir)));
-// Only the specialities of the seeded cities; every country-level dish.
-const foods = allFoods.filter((food) => food.city === null || seededSlugs.has(food.city));
+// Only dishes whose every city is seeded (or that name none: country dishes).
+const foods = allFoods.filter(
+  (food) => (food.city === null || seededSlugs.has(food.city)) && (food.places ?? []).every((place) => seededSlugs.has(place.city)),
+);
 
 const BROWSER = { Origin: 'http://localhost:5173', 'X-Requested-With': 'XMLHttpRequest' };
 const authed = (token: string) => ({ Authorization: `Bearer ${token}` });

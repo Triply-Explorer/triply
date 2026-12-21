@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { SUPPORTED_PLACE_CATEGORIES, type SupportedPlaceCategory } from '../integrations/geoapify/geoapify.client.js';
+import {
+  DEFAULT_PLACE_CATEGORIES,
+  SUPPORTED_PLACE_CATEGORIES,
+  type SupportedPlaceCategory,
+} from '../integrations/geoapify/geoapify.client.js';
 import type { Continent } from '../generated/prisma/enums.js';
 import { CONTINENT_QUERY_VALUES } from '../utils/continent.js';
 
@@ -28,9 +32,13 @@ export const placesQuerySchema = z.object({
     .refine((items) => items.length > 0 && items.every((item) => (SUPPORTED_PLACE_CATEGORIES as string[]).includes(item)), categoryMessage)
     .transform((items) => [...items].sort() as SupportedPlaceCategory[])
     .optional()
-    .transform((items) => items ?? [...SUPPORTED_PLACE_CATEGORIES].sort()),
+    .transform((items) => items ?? [...DEFAULT_PLACE_CATEGORIES].sort()),
   limit: intInRange(1, MAX_PLACES).default(DEFAULT_PLACES),
   radius: intInRange(500, 20_000).default(DEFAULT_PLACES_RADIUS),
+  /** "area": also search the destination's whole city / province for sights (see places.service). */
+  expand: single('Must be "area"')
+    .refine((value) => value === 'area', 'Must be "area"')
+    .optional(),
 });
 
 const continentValues = Object.keys(CONTINENT_QUERY_VALUES);

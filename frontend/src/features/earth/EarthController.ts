@@ -1129,8 +1129,6 @@ export class EarthController {
         !this.pointerPressed &&
         this.mode === 'explore' &&
         this.level <= 2 &&
-        this.selectedCountry === null &&
-        this.selectedCity === null &&
         document.visibilityState === 'visible' &&
         now - this.lastInteraction >= this.resumeDelay
       state = wanted || this.rotation.moving ? 'rotating' : 'waiting'

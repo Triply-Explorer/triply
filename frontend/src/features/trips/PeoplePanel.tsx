@@ -7,11 +7,11 @@ import {
   changeMemberRole,
   fetchMembers,
   inviteMember,
+  type PlanRole,
   removeMember,
   revokeInvitation,
 } from './planApi.ts'
 import { describePlanError } from './planErrors.ts'
-import type { TripRole } from './types.ts'
 
 const ROLE_HELP: Record<MemberRole, string> = {
   EDITOR: 'can change the plan',
@@ -54,7 +54,7 @@ export function PeoplePanel({
   onLeave,
 }: {
   tripId: string
-  role: TripRole
+  role: PlanRole
   onLeave: () => void
 }) {
   const { withToken, user } = useAuth()

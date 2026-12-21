@@ -5,6 +5,7 @@ import { currencyRouter } from './currency.routes.js';
 import { destinationRouter } from './destination.routes.js';
 import { favoriteRouter } from './favorite.routes.js';
 import { healthRouter } from './health.routes.js';
+import { invitationRouter } from './invitation.routes.js';
 import { placeRouter } from './place.routes.js';
 import { sharedRouter } from './shared.routes.js';
 import { tripRouter } from './trip.routes.js';
@@ -25,3 +26,5 @@ v1Router.use('/auth', authRouter);
 v1Router.use('/users', userRouter);
 v1Router.use('/favorites', favoriteRouter);
 v1Router.use('/trips', tripRouter);
+// Invitation links (§7.13): preview is public, accept needs a Bearer token; both rate limited.
+v1Router.use('/invitations', invitationRouter);

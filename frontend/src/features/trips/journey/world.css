@@ -1,0 +1,1065 @@
+/*
+ * TRIPLY · the trip's world ("Beyond the map"). The opening flies through real cloud
+ * photographs and browser-generated vapour at several depths, then the decks part on the
+ * city's own photo. The world after it is the same photo, held behind the page's scroll
+ * region, with its air and light on top; five doors open onto the categories. Everything
+ * moves with transforms and opacity (plus one blur while the city comes into focus), the
+ * endless motion pauses once the city is scrolled away, and all of it stops for reduced
+ * motion. Every rule hangs off a jw- class, so nothing reaches the rest of the app.
+ */
+
+/* The page's own scroll region; it holds still while the opening plays. */
+.jw-scroll {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.jw-root[data-stage='intro'] .jw-scroll,
+.jw-root[data-stage='loading'] .jw-scroll {
+  overflow: hidden;
+}
+
+/* Nothing under the clouds can be clicked until the city's title has risen. */
+.jw-root[data-stage='loading'] .jw-scroll,
+.jw-root[data-phase='veil'] .jw-scroll,
+.jw-root[data-phase='part'] .jw-scroll {
+  pointer-events: none;
+}
+
+/* Content scrolling up fades out under the app's floating navigation bar. */
+.jw-navfade {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 5.5rem;
+  background: linear-gradient(180deg, #080d19 70%, transparent);
+  opacity: clamp(0, calc((var(--sp) - 0.55) * 3), 1);
+}
+
+/* The chapters after the doors: the city sinks into the night behind them. */
+.jw-chapters {
+  background: linear-gradient(180deg, transparent, #080d19 22rem);
+}
+
+/* Scrolled far from the city: its endless motion pauses (nothing to see, nothing to pay). */
+.jw-root[data-deep] .jw-stage *,
+.jw-root[data-deep] .jw-stage {
+  animation-play-state: paused !important;
+}
+
+.jw-root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --part: cubic-bezier(0.55, 0.05, 0.2, 1);
+  --sp: 0;
+  --px: 0;
+  --py: 0;
+  /* When each title line rises (the full intro waits for the clouds). */
+  --rise-gap: 260ms;
+}
+
+.jw-glass {
+  background: rgb(12 19 36 / 0.42);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 12px 36px -14px rgb(2 4 10 / 0.6);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+
+/* ----------------------------------------------------------------- the world */
+
+.jw-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The city comes up out of the haze: large, soft and dim, then settled and sharp. */
+.jw-city-wrap {
+  position: absolute;
+  inset: -4%;
+  transform: translate3d(calc(var(--px) * -18px), calc(var(--py) * -12px - var(--sp) * 6svh), 0)
+    scale(calc(1.02 + var(--sp) * 0.08));
+  transition: transform 1.2s var(--ease);
+}
+
+.jw-city-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(80% 60% at 60% 30%, rgb(255 178 122 / 0.22), transparent 70%),
+    linear-gradient(180deg, #23314f, #0b1224 70%, #05080f);
+}
+
+.jw-city {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.jw-city[data-loaded] {
+  opacity: 1;
+  animation: jw-drift 46s ease-in-out infinite alternate;
+}
+
+@keyframes jw-drift {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: scale(1.1) translate3d(-1.4%, -1%, 0);
+  }
+}
+
+.jw-root[data-phase='veil'] .jw-city-wrap {
+  transform: scale(1.42) translate3d(0, 5%, 0);
+  filter: blur(10px) brightness(0.78) saturate(0.8);
+}
+
+.jw-root[data-phase='part'] .jw-city-wrap,
+.jw-root[data-phase='title'] .jw-city-wrap {
+  filter: blur(0) brightness(1) saturate(1);
+  transition:
+    transform 5.2s cubic-bezier(0.16, 0.7, 0.2, 1),
+    filter 3.6s ease 0.3s;
+}
+
+.jw-root[data-stage='world'] .jw-city-wrap {
+  transition:
+    transform 1.2s var(--ease),
+    filter 0.6s ease;
+}
+
+/* The second photo of the city, softly out of focus, behind the doors. */
+.jw-back {
+  position: absolute;
+  inset: -6%;
+  opacity: clamp(0, calc((var(--sp) - 0.35) * 1.6), 1);
+}
+
+.jw-back-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(22px) brightness(0.55) saturate(1.15);
+  transform: scale(1.08);
+}
+
+/* Air over the city: two layers of mist drifting at their own pace. */
+.jw-mist {
+  --tile: max(140vw, 1000px);
+  position: absolute;
+  left: 0;
+  width: calc(var(--tile) * 2);
+  background-image: var(--tex);
+  background-size: var(--tile) 100%;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.jw-mist-far {
+  top: 38%;
+  height: 50%;
+  opacity: 0.26;
+  mask-image: linear-gradient(to bottom, transparent, black 40%, black 60%, transparent);
+  translate: calc(var(--px) * -26px) 0;
+  animation: jw-stream 120s linear infinite;
+}
+
+.jw-mist-near {
+  top: 62%;
+  height: 60%;
+  opacity: 0.36;
+  mask-image: linear-gradient(to bottom, transparent, black 35%, black 70%, transparent);
+  translate: calc(var(--px) * -60px) 0;
+  animation: jw-stream 64s linear infinite;
+}
+
+@keyframes jw-stream {
+  to {
+    transform: translate3d(calc(var(--tile) * -1), 0, 0);
+  }
+}
+
+/* Late, warm light across the city, leaning with the pointer. */
+.jw-light {
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(
+      42% 36% at calc(72% + var(--px) * 6%) 18%,
+      rgb(255 190 130 / 0.34),
+      transparent 70%
+    ),
+    repeating-conic-gradient(
+      from 196deg at 78% -12%,
+      rgb(255 214 170 / 0) 0deg 5deg,
+      rgb(255 214 170 / 0.13) 7deg 9deg,
+      rgb(255 214 170 / 0) 12deg 18deg
+    );
+  mask-image: radial-gradient(70% 70% at 70% 10%, black, transparent 80%);
+  mix-blend-mode: screen;
+  opacity: 0.85;
+  animation: jw-breathe 14s ease-in-out infinite alternate;
+}
+
+@keyframes jw-breathe {
+  from {
+    opacity: 0.6;
+    transform: rotate(-1.2deg);
+  }
+
+  to {
+    opacity: 0.95;
+    transform: rotate(1.2deg);
+  }
+}
+
+.jw-grade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(5 8 15 / 0.55), transparent 26%),
+    linear-gradient(0deg, rgb(5 8 15 / 0.92), rgb(5 8 15 / 0.35) 38%, transparent 62%),
+    linear-gradient(90deg, rgb(5 8 15 / 0.55), transparent 55%),
+    radial-gradient(130% 100% at 50% 45%, transparent 55%, rgb(5 8 15 / 0.55));
+}
+
+/* Scrolling down: the city recedes into the night and the doors come forward. */
+.jw-dim {
+  position: absolute;
+  inset: 0;
+  background: #070b16;
+  opacity: calc(var(--sp) * 0.62);
+}
+
+/* ------------------------------------------------------------------ the veil */
+
+.jw-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.jw-veil-base {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 50% at 62% 34%, #fbf3e8, transparent 70%),
+    linear-gradient(180deg, #b9c7d8, #e4e9ef 55%, #cfd8e2);
+}
+
+.jw-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.jw-fly {
+  position: absolute;
+  inset: -12%;
+  will-change: transform;
+}
+
+/* The camera moving forward: every layer grows, the nearer ones faster. */
+.jw-fly-slow {
+  animation: jw-fly 11s linear both;
+}
+
+.jw-fly-mid {
+  animation: jw-fly-mid 8s linear both;
+}
+
+.jw-fly-fast {
+  animation: jw-fly-fast 6s linear both;
+}
+
+@keyframes jw-fly {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.34);
+  }
+}
+
+@keyframes jw-fly-mid {
+  from {
+    transform: scale(1.05) translate3d(0, 1%, 0);
+  }
+
+  to {
+    transform: scale(1.7) translate3d(0, -2%, 0);
+  }
+}
+
+@keyframes jw-fly-fast {
+  from {
+    transform: scale(1.1);
+  }
+
+  to {
+    transform: scale(2.3);
+  }
+}
+
+.jw-photo {
+  background-repeat: no-repeat;
+}
+
+/* The upper deck: the photo's ripple of altocumulus, lit from behind. */
+.jw-photo-deck {
+  background-size: cover;
+  background-position: 50% 8%;
+  filter: brightness(1.12) contrast(0.92) saturate(0.75);
+  mask-image: radial-gradient(90% 80% at 50% 45%, black 45%, transparent 100%);
+  opacity: 0.92;
+}
+
+/* The cumulus banks below, as two walls of cloud either side of the camera. */
+.jw-photo-bank {
+  background-size: 210% auto;
+  background-position: 6% 100%;
+  filter: brightness(1.18) contrast(0.95) saturate(0.7) blur(1px);
+}
+
+.jw-layer-left .jw-photo-bank {
+  mask-image: linear-gradient(90deg, black 30%, transparent 72%);
+}
+
+.jw-layer-right .jw-photo-bank {
+  mask-image: linear-gradient(270deg, black 30%, transparent 72%);
+}
+
+.jw-photo-mirror {
+  scale: -1 1;
+}
+
+.jw-vapour {
+  background-image: var(--tex);
+  background-size: max(130vw, 900px) auto;
+  opacity: 0.85;
+}
+
+.jw-vapour-near {
+  background-size: max(180vw, 1200px) auto;
+  filter: blur(5px);
+  opacity: 0.95;
+}
+
+.jw-layer-near-left .jw-vapour-near {
+  mask-image: linear-gradient(90deg, black 25%, transparent 70%);
+}
+
+.jw-layer-near-right .jw-vapour-near {
+  mask-image: linear-gradient(270deg, black 25%, transparent 70%);
+}
+
+/* Portrait screens: crop into the cumulus, so the cloud fills the tall frame. */
+@media (max-aspect-ratio: 1/1) {
+  .jw-photo-deck {
+    background-size: auto 260%;
+    background-position: 72% 100%;
+  }
+
+  .jw-photo-bank {
+    background-size: auto 250%;
+    background-position: 22% 100%;
+  }
+}
+
+/* Broad shafts of light falling through the cloud from above. */
+.jw-rays {
+  position: absolute;
+  inset: -30%;
+  background: repeating-conic-gradient(
+    from 150deg at 70% -10%,
+    rgb(255 236 210 / 0) 0deg 3deg,
+    rgb(255 236 210 / 0.22) 6deg 9deg,
+    rgb(255 236 210 / 0) 13deg 19deg
+  );
+  mask-image: radial-gradient(60% 70% at 66% 22%, black, transparent 78%);
+  filter: blur(28px);
+  mix-blend-mode: screen;
+  opacity: 0.8;
+  animation: jw-rays 9s ease-in-out infinite alternate;
+}
+
+@keyframes jw-rays {
+  from {
+    transform: rotate(-2deg) scale(1);
+  }
+
+  to {
+    transform: rotate(2.5deg) scale(1.06);
+  }
+}
+
+.jw-sun {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(28% 24% at 62% 30%, rgb(255 246 232 / 0.85), transparent 70%);
+  mix-blend-mode: screen;
+}
+
+/* The decks part: the nearest vapour rushes past, the banks slide apart, the light fades. */
+.jw-layer,
+.jw-veil-base,
+.jw-rays,
+.jw-sun {
+  transition:
+    transform 3.4s var(--part),
+    opacity 2.6s ease;
+}
+
+.jw-root:not([data-phase='veil']) .jw-veil-base {
+  opacity: 0;
+  transition: opacity 2.2s ease 0.9s;
+}
+
+.jw-root:not([data-phase='veil']) .jw-layer-deck {
+  opacity: 0;
+  transform: scale(1.9) translate3d(0, -10%, 0);
+  transition:
+    transform 3.6s var(--part),
+    opacity 2.4s ease 0.5s;
+}
+
+.jw-root:not([data-phase='veil']) .jw-layer-left {
+  opacity: 0;
+  transform: translate3d(-62%, 6%, 0) scale(1.5);
+  transition:
+    transform 4s var(--part) 0.15s,
+    opacity 2.6s ease 1.1s;
+}
+
+.jw-root:not([data-phase='veil']) .jw-layer-right {
+  opacity: 0;
+  transform: translate3d(62%, 4%, 0) scale(1.5);
+  transition:
+    transform 4s var(--part) 0.15s,
+    opacity 2.6s ease 1.1s;
+}
+
+.jw-root:not([data-phase='veil']) .jw-layer-vapour {
+  opacity: 0;
+  transform: scale(2.6);
+  transition:
+    transform 3s var(--part),
+    opacity 2s ease 0.3s;
+}
+
+.jw-root:not([data-phase='veil']) .jw-layer-near-left {
+  opacity: 0;
+  transform: translate3d(-80%, 0, 0) scale(2.2);
+  transition:
+    transform 2.4s var(--part),
+    opacity 1.6s ease 0.4s;
+}
+
+.jw-root:not([data-phase='veil']) .jw-layer-near-right {
+  opacity: 0;
+  transform: translate3d(80%, 0, 0) scale(2.2);
+  transition:
+    transform 2.4s var(--part),
+    opacity 1.6s ease 0.4s;
+}
+
+.jw-root:not([data-phase='veil']) .jw-rays,
+.jw-root:not([data-phase='veil']) .jw-sun {
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+/* The short intro: the same parting, quicker. */
+.jw-root[data-intro='short'] .jw-veil * {
+  transition-duration: 1.4s !important;
+  transition-delay: 0s !important;
+}
+
+.jw-root[data-stage='world'] .jw-veil {
+  visibility: hidden;
+  transition: visibility 0s linear 0.6s;
+}
+
+/* ----------------------------------------------------------------- the title */
+
+.jw-rise {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  filter: blur(6px);
+  transition:
+    opacity 1.3s ease,
+    transform 1.6s var(--ease),
+    filter 1.3s ease;
+  transition-delay: calc(var(--d, 0) * var(--rise-gap));
+}
+
+.jw-root[data-phase='title'] .jw-rise {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  filter: blur(0);
+}
+
+.jw-root[data-intro='short'] {
+  --rise-gap: 120ms;
+}
+
+.jw-title {
+  transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 6px), 0);
+  transition: transform 1.2s var(--ease);
+}
+
+.jw-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.jw-enter:hover {
+  background: rgb(255 154 82 / 0.28);
+}
+
+.jw-enter-arrow {
+  display: inline-block;
+  color: #ffb27a;
+  animation: jw-nudge 2.2s ease-in-out infinite;
+}
+
+@keyframes jw-nudge {
+  50% {
+    transform: translate3d(0, 3px, 0);
+  }
+}
+
+/* ----------------------------------------------------------------- the doors */
+
+.jw-portals {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 2vw, 2rem);
+  row-gap: 2.5rem;
+  align-items: start;
+}
+
+.jw-cell {
+  --r: 28px;
+  --h: 48svh;
+  position: relative;
+  opacity: 0;
+  transform: translate3d(0, 70px, 0);
+  transition:
+    opacity 1.2s ease,
+    transform 1.6s var(--ease);
+  transition-delay: calc(var(--i) * 90ms);
+}
+
+.jw-cell[data-in] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Desktop: an asymmetric wall of doors, each shaped and sized its own way. */
+.jw-cell-1 {
+  grid-column: 1 / span 5;
+  grid-row: 1 / span 2;
+  --h: clamp(560px, 86svh, 840px);
+  --shape: 999px 999px var(--r) var(--r);
+}
+
+.jw-cell-2 {
+  grid-column: 7 / span 6;
+  grid-row: 1;
+  margin-top: 7svh;
+  --h: clamp(300px, 40svh, 420px);
+}
+
+.jw-cell-3 {
+  grid-column: 6 / span 3;
+  grid-row: 2;
+  --h: clamp(380px, 52svh, 540px);
+  --shape: 999px 999px var(--r) var(--r);
+}
+
+.jw-cell-4 {
+  grid-column: 9 / span 4;
+  grid-row: 2;
+  margin-top: 10svh;
+  --h: clamp(300px, 40svh, 420px);
+  --shape: 180px var(--r) 180px var(--r);
+}
+
+.jw-cell-5 {
+  grid-column: 2 / span 10;
+  grid-row: 3;
+  margin-top: -2svh;
+  --h: clamp(320px, 50svh, 520px);
+}
+
+.jw-portal {
+  --mx: 0;
+  --my: 0;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--h);
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--shape, var(--r));
+  outline: none;
+}
+
+.jw-portal-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--shape, var(--r));
+  background: #0b1224;
+  box-shadow:
+    0 40px 90px -40px rgb(0 0 0 / 0.85),
+    inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  transition: box-shadow 0.9s var(--ease);
+  view-transition-class: jw-portal;
+}
+
+.jw-portal-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 60% at 30% 20%, rgb(255 178 122 / 0.16), transparent 70%),
+    linear-gradient(160deg, #1b2742, #0b1224 65%);
+}
+
+/* The city, out of focus: the door's air until its own photo arrives. */
+.jw-portal-haze {
+  position: absolute;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.5) saturate(1.2);
+  opacity: 0.85;
+}
+
+/* While the photo is on its way, a slow band of light crosses the empty door. */
+[data-loading] > .jw-portal-fallback::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.07) 50%,
+    transparent 70%
+  );
+  animation: jw-wait 2.4s ease-in-out infinite;
+}
+
+@keyframes jw-wait {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.jw-portal-img {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.22);
+  transition:
+    opacity 1s ease,
+    transform 1.8s var(--ease);
+}
+
+.jw-cell[data-in] .jw-portal-img[data-loaded] {
+  opacity: 1;
+  transform: scale(1.02) translate3d(calc(var(--mx) * -10px), calc(var(--my) * -8px), 0);
+}
+
+.jw-portal-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgb(5 8 15 / 0.88), rgb(5 8 15 / 0.25) 42%, transparent 64%),
+    radial-gradient(120% 90% at 50% 40%, transparent 60%, rgb(5 8 15 / 0.45));
+  transition: opacity 0.9s ease;
+}
+
+.jw-portal-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 36%,
+    rgb(255 214 170 / 0.26) 50%,
+    transparent 64%
+  );
+  mix-blend-mode: screen;
+  transform: translate3d(-110%, 0, 0);
+  transition: transform 1.5s var(--ease);
+}
+
+.jw-portal-num {
+  position: absolute;
+  top: 1.2rem;
+  left: 1.2rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.55rem 0.3rem 0.75rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  color: #ffb27a;
+  background: rgb(5 8 15 / 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.jw-cell-1 .jw-portal-num,
+.jw-cell-3 .jw-portal-num {
+  top: 13%;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.jw-portal-caption {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  max-width: calc(100% - 6rem);
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #e3e9f2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition:
+    opacity 0.6s ease,
+    transform 0.8s var(--ease);
+}
+
+.jw-cell-1 .jw-portal-caption,
+.jw-cell-3 .jw-portal-caption {
+  top: calc(13% + 1.6rem);
+  right: auto;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.jw-portal-text {
+  position: absolute;
+  inset: auto 1.6rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.9s var(--ease);
+}
+
+.jw-portal-title {
+  font-size: clamp(2rem, 3.2vw, 3.4rem);
+  line-height: 0.95;
+  font-weight: 600;
+  color: #f4f7fc;
+  text-shadow: 0 6px 30px rgb(5 8 15 / 0.6);
+}
+
+.jw-cell-3 .jw-portal-title,
+.jw-cell-4 .jw-portal-title {
+  font-size: clamp(1.7rem, 2.3vw, 2.4rem);
+}
+
+.jw-portal-italic {
+  margin-top: 0.35rem;
+  font-size: 1.05rem;
+  color: #ffb27a;
+}
+
+.jw-portal-meta {
+  margin-top: 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #c9d3e1;
+}
+
+.jw-portal-go {
+  display: inline-block;
+  color: #f4f7fc;
+  opacity: 0.7;
+  transition:
+    opacity 0.6s ease,
+    transform 0.8s var(--ease);
+}
+
+.jw-portal-credit {
+  margin-top: 0.7rem;
+  overflow: hidden;
+  font-size: 0.66rem;
+  color: #8b97ab;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Hover (and keyboard focus): the photo deepens, light crosses it, the door glows. */
+@media (hover: hover) {
+  .jw-portal:hover .jw-portal-img[data-loaded] {
+    transform: scale(1.12) translate3d(calc(var(--mx) * -26px), calc(var(--my) * -18px), 0);
+    transition:
+      opacity 1s ease,
+      transform 1.4s var(--ease);
+  }
+
+  .jw-portal:hover .jw-portal-sweep {
+    transform: translate3d(110%, 0, 0);
+  }
+
+  .jw-portal:hover .jw-portal-frame {
+    box-shadow:
+      0 50px 110px -40px rgb(255 154 82 / 0.45),
+      0 40px 90px -40px rgb(0 0 0 / 0.85),
+      inset 0 0 0 1px rgb(255 178 122 / 0.55);
+  }
+
+  .jw-portal:hover .jw-portal-caption {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .jw-portal:hover .jw-portal-text {
+    transform: translate3d(0, -6px, 0);
+  }
+
+  .jw-portal:hover .jw-portal-go {
+    opacity: 1;
+    transform: translate3d(4px, 0, 0);
+    color: #ffb27a;
+  }
+}
+
+.jw-portal:focus-visible .jw-portal-frame {
+  box-shadow:
+    0 0 0 3px #05080f,
+    0 0 0 5px #ffb27a;
+}
+
+.jw-portal:focus-visible .jw-portal-caption {
+  opacity: 1;
+  transform: none;
+}
+
+/* Phones: one door after another, shaped and offset in turn; captions always shown. */
+@media (max-width: 767px) {
+  .jw-portals {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2.2rem;
+  }
+
+  .jw-cell {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    margin-top: 0 !important;
+    --r: 22px;
+  }
+
+  .jw-cell-1 {
+    --h: 66svh;
+  }
+
+  .jw-cell-2 {
+    --h: 34svh;
+    margin-left: 9vw;
+  }
+
+  .jw-cell-3 {
+    --h: 56svh;
+    margin-right: 16vw;
+  }
+
+  .jw-cell-4 {
+    --h: 38svh;
+    margin-left: 12vw;
+    --shape: 120px var(--r) 120px var(--r);
+  }
+
+  .jw-cell-5 {
+    --h: 40svh;
+  }
+
+  .jw-portal-caption {
+    opacity: 1;
+    transform: none;
+  }
+
+  .jw-portal-title,
+  .jw-cell-3 .jw-portal-title,
+  .jw-cell-4 .jw-portal-title {
+    font-size: 2.1rem;
+  }
+
+  .jw-portal-go {
+    opacity: 1;
+    color: #ffb27a;
+  }
+
+  .jw-mist-near {
+    opacity: 0.26;
+  }
+}
+
+/* -------------------------------------------------------------- the category */
+
+.jw-cat-frame {
+  view-transition-class: jw-portal;
+  background: #0b1224;
+}
+
+.jw-cat-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.jw-cat-img[data-loaded] {
+  opacity: 1;
+  animation: jw-drift 40s ease-in-out infinite alternate;
+}
+
+.jw-mist-cat {
+  top: 55%;
+  height: 55%;
+  opacity: 0.3;
+  mask-image: linear-gradient(to bottom, transparent, black 40%, black 70%, transparent);
+  animation: jw-stream 70s linear infinite;
+}
+
+.jw-cat-grade {
+  background:
+    linear-gradient(180deg, rgb(5 8 15 / 0.6), transparent 30%),
+    linear-gradient(0deg, #05080f, rgb(5 8 15 / 0.55) 34%, transparent 64%),
+    linear-gradient(90deg, rgb(5 8 15 / 0.5), transparent 60%);
+}
+
+.jw-cat-title {
+  animation: jw-arrive 1.2s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) 0.35s both;
+}
+
+.jw-cat-shelf {
+  animation: jw-arrive 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+@keyframes jw-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+}
+
+/* The door's photo grows into the category's sky (and back). */
+::view-transition-group(.jw-portal) {
+  animation-duration: 0.95s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.18, 1);
+}
+
+::view-transition-old(.jw-portal),
+::view-transition-new(.jw-portal) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.6s;
+}
+
+/* ------------------------------------------------------------ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .jw-root *,
+  .jw-cat * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .jw-veil {
+    display: none;
+  }
+
+  .jw-cell,
+  .jw-rise {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .jw-portal-img[data-loaded] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Phones: lighter air (fewer moving layers to paint). */
+@media (max-width: 767px) {
+  .jw-light {
+    animation: none;
+  }
+
+  .jw-mist-far {
+    display: none;
+  }
+
+  .jw-back-img {
+    filter: blur(14px) brightness(0.55) saturate(1.1);
+  }
+}
+
+/* The app's bar (outside this page) is hidden during the opening only; see JourneyWorld. */
+:root[data-journey-intro='on'] header[data-nav-variant] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+:root[data-journey-intro='off'] header[data-nav-variant] {
+  animation: jw-nav-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes jw-nav-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-journey-intro='off'] header[data-nav-variant] {
+    animation: none;
+  }
+}

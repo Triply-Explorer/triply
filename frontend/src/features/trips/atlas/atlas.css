@@ -1,0 +1,1146 @@
+/*
+ * Travel Journal Atlas (My Trips): a dark, cinematic travel journal. Deep navy and charcoal
+ * around an open antique atlas (the real Cesium map, toned like an old print), parchment
+ * pages for notes and memories, antique gold and muted olive for details.
+ * Every rule hangs off .ja-paper or a ja- class, so nothing here reaches other pages.
+ */
+
+.mj-root.ja-paper {
+  --ja-night: #0d131c;
+  --ja-gold: #c9a45c;
+  --ja-gold-2: #e0c287;
+  --ja-olive: #7f9150;
+  --ja-olive-dark: #55683a;
+  --ja-route: #9c3f22;
+  --ja-parchment: #f1e6cc;
+  /* Text on the dark page. */
+  --ja-ink: #efe6cf;
+  --ja-ink-2: #cfc4a8;
+  --ja-muted: #9d967f;
+  --ja-line: rgb(239 228 200 / 0.14);
+  --ja-card: #172131;
+  --ja-paper-2: #1d2838;
+  --ja-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background: radial-gradient(80% 60% at 50% 0%, #18233a 0%, transparent 70%), var(--ja-night);
+  color: var(--ja-ink);
+}
+
+/* Parchment pages: the city note, the memories and the dialog. */
+.ja-note,
+.ja-memory,
+.ja-dialog {
+  --ja-ink: #2b261b;
+  --ja-ink-2: #574e3a;
+  --ja-muted: #7d7258;
+  --ja-line: rgb(70 54 24 / 0.18);
+  --ja-card: #f3ead4;
+  --ja-paper-2: #e6d9b9;
+  background-color: var(--ja-card);
+  background-image: var(--ja-grain);
+  background-blend-mode: multiply;
+  color: var(--ja-ink);
+}
+
+.ja-paper .mj-ambient {
+  display: none;
+}
+
+.ja-paper .mj-topfade {
+  background-image: linear-gradient(to bottom, var(--ja-night) 70%, transparent);
+}
+
+.ja-paper :focus-visible {
+  outline: 2px solid var(--ja-gold);
+  outline-offset: 3px;
+}
+
+.ja-serif {
+  font-family: var(--font-display);
+  font-weight: 420;
+  letter-spacing: -0.01em;
+  color: var(--ja-ink);
+}
+
+.ja-serif em {
+  font-style: italic;
+  color: var(--ja-gold);
+}
+
+.ja-note .ja-serif em,
+.ja-memory .ja-serif em,
+.ja-dialog .ja-serif em {
+  color: var(--ja-olive-dark);
+}
+
+.ja-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ja-gold);
+}
+
+.ja-note .ja-eyebrow,
+.ja-memory .ja-eyebrow,
+.ja-dialog .ja-eyebrow {
+  color: #9a6b22;
+}
+
+.ja-label {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ja-muted);
+  margin-bottom: 0.35rem;
+}
+
+.ja-muted {
+  color: var(--ja-muted);
+}
+
+.ja-page {
+  animation: ja-fade 0.6s ease-out both;
+}
+
+@keyframes ja-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Header */
+
+.ja-stat dd {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  line-height: 1;
+  font-weight: 380;
+  color: var(--ja-ink);
+}
+
+.ja-stat dt {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ja-muted);
+}
+
+/* Buttons */
+
+.ja-button-primary,
+.ja-button,
+.ja-button-gold,
+.ja-button-ghost,
+.ja-add-city {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 2.6rem;
+  padding: 0 1.15rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.ja-button-primary {
+  background: var(--ja-olive-dark);
+  color: #f6efdc;
+}
+
+.ja-button-primary:hover {
+  background: #45562e;
+}
+
+.ja-button-primary:disabled {
+  opacity: 0.6;
+}
+
+.ja-button {
+  border: 1px solid var(--ja-line);
+  color: var(--ja-ink);
+}
+
+.ja-button:hover {
+  border-color: var(--ja-olive);
+  color: var(--ja-olive-dark);
+}
+
+.ja-button-gold,
+.ja-add-city {
+  background: var(--ja-gold);
+  color: #1c160b;
+}
+
+.ja-button-gold:hover,
+.ja-add-city:hover {
+  background: var(--ja-gold-2);
+}
+
+.ja-add-city {
+  height: 2.8rem;
+  padding: 0 1.4rem;
+  font-size: 0.9rem;
+  box-shadow: 0 10px 26px -14px rgb(201 164 92 / 0.8);
+}
+
+.ja-add-city span {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.ja-button-ghost {
+  border: 1px solid rgb(224 194 135 / 0.45);
+  color: var(--ja-gold-2);
+}
+
+.ja-button-ghost:hover {
+  background: rgb(224 194 135 / 0.1);
+}
+
+.ja-link {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ja-olive-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ja-chip {
+  border: 1px solid var(--ja-line);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+  color: var(--ja-ink);
+}
+
+.ja-icon-button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid var(--ja-line);
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--ja-ink);
+}
+
+/* Country tabs */
+
+.ja-tabs {
+  display: flex;
+  gap: 0.35rem;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.25rem 0;
+}
+
+.ja-tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.3rem;
+  padding: 0 0.95rem;
+  border: 1px solid var(--ja-line);
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--ja-ink-2);
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s;
+}
+
+.ja-tab:hover {
+  border-color: rgb(224 194 135 / 0.5);
+}
+
+.ja-tab[aria-pressed='true'] {
+  background: var(--ja-parchment);
+  border-color: var(--ja-parchment);
+  color: #2b261b;
+}
+
+.ja-tab-count {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.55;
+  font-size: 0.72rem;
+}
+
+/* The open atlas */
+
+.ja-map-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ja-map {
+  position: relative;
+  height: min(46rem, 74svh);
+  min-height: 26rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #d8c8a2;
+  /* Gold hairline, a parchment margin, a darker edge: the page of an old atlas. */
+  box-shadow:
+    0 0 0 1px rgb(201 164 92 / 0.85),
+    0 0 0 9px #cdbb90,
+    0 0 0 10px rgb(120 92 42 / 0.9),
+    0 40px 80px -30px rgb(0 0 0 / 0.8);
+  margin: 10px;
+  isolation: isolate;
+}
+
+/* The book's gutter down the middle and a soft darkening towards the page edges. */
+.ja-map::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 46%,
+      rgb(60 40 10 / 0.16) 49.4%,
+      rgb(30 20 5 / 0.32) 50%,
+      rgb(60 40 10 / 0.16) 50.6%,
+      transparent 54%
+    ),
+    radial-gradient(130% 110% at 50% 50%, transparent 60%, rgb(70 48 15 / 0.35) 100%);
+}
+
+/* Paper grain over the map (prints the satellite mosaic on paper). */
+.ja-map::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: var(--ja-grain);
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+}
+
+.ja-map-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.ja-map-canvas .cesium-widget,
+.ja-map-canvas .cesium-widget canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* The real satellite mosaic and terrain, toned like an old engraved print. */
+.ja-map-canvas canvas {
+  filter: sepia(0.55) saturate(0.72) brightness(1.04) contrast(1.02);
+}
+
+.ja-map-canvas::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgb(222 200 150 / 0.22);
+  mix-blend-mode: multiply;
+}
+
+/* Attribution stays visible (required by the imagery licences), small, on the right. */
+.ja-map-canvas .cesium-widget-credits {
+  right: 0.6rem;
+  bottom: 0.45rem;
+  left: auto;
+  z-index: 3;
+  max-width: min(40rem, calc(100% - 1.2rem));
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(243 234 212 / 0.88);
+  font-size: 9.5px;
+  line-height: 1.5;
+  text-align: right;
+  color: #574e3a;
+}
+
+/* CesiumJS's own logo is optional (Apache-2.0) and no Cesium ion service is used. */
+.ja-map-canvas .cesium-credit-logoContainer {
+  display: none !important;
+}
+
+.ja-map-canvas .cesium-widget-credits a,
+.ja-map-canvas .cesium-credit-expand-link {
+  color: #574e3a;
+  text-decoration: underline;
+}
+
+.ja-map-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ja-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  pointer-events: auto;
+  /* The dot's centre sits on the city. */
+  margin: -0.45rem 0 0 -0.45rem;
+  will-change: transform;
+}
+
+.ja-marker-dot {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 999px;
+  background: var(--ja-olive-dark);
+  box-shadow:
+    0 0 0 2px #f3ead4,
+    0 0 0 3px rgb(120 92 42 / 0.8),
+    0 2px 6px rgb(40 30 10 / 0.45);
+  transition: transform 0.2s;
+}
+
+.ja-marker[data-visited='false'] .ja-marker-dot {
+  background: #f3ead4;
+  box-shadow:
+    inset 0 0 0 2.5px #a8761f,
+    0 0 0 2px #f3ead4,
+    0 2px 6px rgb(40 30 10 / 0.4);
+}
+
+.ja-marker-label {
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.25rem;
+  background: rgb(243 234 212 / 0.94);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 500;
+  font-style: italic;
+  color: #2b261b;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 1px rgb(120 92 42 / 0.35),
+    0 1px 3px rgb(40 30 10 / 0.25);
+}
+
+.ja-marker:hover .ja-marker-dot,
+.ja-marker[aria-pressed='true'] .ja-marker-dot {
+  transform: scale(1.25);
+}
+
+.ja-marker[aria-pressed='true'] .ja-marker-label {
+  background: #2b261b;
+  color: #f3ead4;
+}
+
+/* A city just added lands on the map: a stamp-like drop and a ring. */
+.ja-marker-new .ja-marker-dot {
+  animation: ja-land 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.ja-marker-new .ja-marker-label {
+  animation: ja-label-in 0.7s 0.35s ease-out both;
+}
+
+.ja-marker-new::before {
+  content: '';
+  position: absolute;
+  left: -0.55rem;
+  top: -0.55rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 2px solid var(--ja-gold);
+  animation: ja-ring 1.6s 0.3s ease-out both;
+  pointer-events: none;
+}
+
+@keyframes ja-land {
+  from {
+    transform: translateY(-1.4rem) scale(1.8);
+    opacity: 0;
+  }
+}
+
+@keyframes ja-label-in {
+  from {
+    opacity: 0;
+    transform: translateX(-0.4rem);
+  }
+}
+
+@keyframes ja-ring {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.ja-map-status,
+.ja-map-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1.5rem;
+  text-align: center;
+  color: #574e3a;
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+.ja-map-fallback {
+  font-style: normal;
+  font-family: inherit;
+  --ja-ink: #2b261b;
+  --ja-muted: #7d7258;
+  --ja-line: rgb(70 54 24 / 0.25);
+}
+
+.ja-compass {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  z-index: 3;
+  width: 4.4rem;
+  height: 4.4rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: rgb(243 234 212 / 0.82);
+  color: #4b3f25;
+  box-shadow: 0 4px 14px -6px rgb(40 30 10 / 0.5);
+}
+
+.ja-compass g {
+  transition: transform 0.3s ease-out;
+}
+
+.ja-coordinates {
+  position: absolute;
+  top: 0.9rem;
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  padding: 0.2rem 0.8rem;
+  border-top: 1px solid rgb(120 92 42 / 0.6);
+  border-bottom: 1px solid rgb(120 92 42 / 0.6);
+  background: rgb(243 234 212 / 0.8);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: #4b3f25;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ja-map-controls {
+  position: absolute;
+  top: 6.1rem;
+  left: 1.4rem;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0.7rem;
+  background: rgb(243 234 212 / 0.9);
+  box-shadow:
+    0 0 0 1px rgb(120 92 42 / 0.35),
+    0 4px 14px -6px rgb(40 30 10 / 0.45);
+}
+
+.ja-map-controls button {
+  width: 2.3rem;
+  height: 2.3rem;
+  font-size: 1.05rem;
+  color: #2b261b;
+}
+
+.ja-map-controls button + button {
+  border-top: 1px solid rgb(120 92 42 / 0.25);
+}
+
+.ja-map-controls button:hover {
+  background: #e6d9b9;
+}
+
+.ja-legend {
+  position: absolute;
+  left: 1rem;
+  bottom: 2.2rem;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.4rem;
+  background: rgb(243 234 212 / 0.9);
+  font-size: 0.7rem;
+  font-weight: 650;
+  color: #574e3a;
+}
+
+.ja-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ja-key {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 999px;
+}
+
+.ja-key-visited {
+  background: var(--ja-olive-dark);
+}
+
+.ja-key-planned {
+  box-shadow: inset 0 0 0 2px #a8761f;
+}
+
+.ja-key-route {
+  width: 1.2rem;
+  height: 0;
+  border-radius: 0;
+  border-top: 3px dashed var(--ja-route);
+}
+
+/* City note: a parchment slip pinned on the atlas. */
+
+.ja-note {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.2rem 1.3rem 1.3rem;
+  border-radius: 0.4rem;
+  box-shadow:
+    0 0 0 1px rgb(120 92 42 / 0.4),
+    0 24px 50px -24px rgb(0 0 0 / 0.75);
+  animation: ja-fade 0.35s ease-out both;
+}
+
+@media (min-width: 1024px) {
+  .ja-note {
+    position: absolute;
+    top: calc(1rem + 10px);
+    right: calc(1rem + 10px);
+    bottom: calc(2.4rem + 10px);
+    z-index: 4;
+    width: 22rem;
+    overflow-y: auto;
+  }
+}
+
+.ja-note-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ja-note-photo {
+  margin: 0;
+}
+
+.ja-note-photo img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 0.2rem;
+  background: var(--ja-paper-2);
+  filter: sepia(0.12);
+}
+
+.ja-note-photo figcaption {
+  margin-top: 0.3rem;
+  color: var(--ja-muted);
+}
+
+.ja-note-photo figcaption a {
+  text-decoration: underline;
+}
+
+.ja-note-section {
+  border-top: 1px solid var(--ja-line);
+  padding-top: 0.8rem;
+}
+
+.ja-note-trip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ja-skeleton {
+  display: block;
+  height: 2.6rem;
+  border-radius: 0.4rem;
+  background: linear-gradient(90deg, var(--ja-paper-2), var(--ja-card), var(--ja-paper-2));
+  background-size: 200% 100%;
+  animation: ja-shimmer 1.4s linear infinite;
+}
+
+@keyframes ja-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* The closed atlas (nothing to map yet) */
+
+.ja-cover {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: min(36rem, 72svh);
+  padding: 3.5rem 1.5rem;
+  border-radius: 0.6rem;
+  background: radial-gradient(70% 80% at 50% 40%, #1c2940 0%, #111a29 70%), #111a29;
+  box-shadow:
+    inset 0 0 0 10px #0f1724,
+    inset 0 0 0 11px rgb(201 164 92 / 0.75),
+    inset 0 0 0 15px #0f1724,
+    inset 0 0 0 16px rgb(201 164 92 / 0.35),
+    0 40px 80px -30px rgb(0 0 0 / 0.8);
+  text-align: center;
+}
+
+.ja-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--ja-grain);
+  opacity: 0.35;
+  mix-blend-mode: soft-light;
+}
+
+.ja-cover-graticule {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: rgb(201 164 92 / 0.14);
+  stroke-width: 1;
+}
+
+.ja-cover-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  max-width: 34rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ja-cover-compass {
+  width: 5.5rem;
+  height: 5.5rem;
+  color: var(--ja-gold);
+  margin-bottom: 0.5rem;
+}
+
+.ja-cover-title {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  line-height: 1;
+}
+
+.ja-cover-text {
+  max-width: 28rem;
+  color: var(--ja-ink-2);
+  line-height: 1.7;
+}
+
+/* Travel Memories: parchment journal pages on the dark desk. */
+
+.ja-memories {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.ja-memory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1.1rem;
+  border-radius: 0.4rem;
+  box-shadow:
+    0 0 0 1px rgb(120 92 42 / 0.45),
+    0 30px 60px -30px rgb(0 0 0 / 0.8);
+  scroll-margin-top: 6rem;
+  transition: box-shadow 0.4s;
+}
+
+.ja-memory[data-highlighted] {
+  box-shadow:
+    0 0 0 3px var(--ja-gold),
+    0 30px 60px -30px rgb(0 0 0 / 0.8);
+}
+
+@media (min-width: 900px) {
+  .ja-memory {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2.2rem;
+    padding: 1.4rem;
+  }
+
+  .ja-memory-flip .ja-collage {
+    order: 2;
+  }
+}
+
+.ja-collage {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+}
+
+.ja-collage-main {
+  position: absolute;
+  inset: 6px 10% 12% 6px;
+  overflow: hidden;
+  border-radius: 0.2rem;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 6px #fbf6ea,
+    0 10px 24px -10px rgb(40 30 10 / 0.5);
+}
+
+.ja-collage:not(:has(.ja-polaroid)) .ja-collage-main {
+  inset: 6px 6px 1.9rem 6px;
+}
+
+.ja-collage-main [data-trip-cover] {
+  background: var(--ja-paper-2) !important;
+}
+
+.ja-collage-main img {
+  transition: transform 0.8s ease;
+}
+
+.ja-collage-main:hover img {
+  transform: scale(1.03);
+}
+
+.ja-collage-credit {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 60%;
+  color: var(--ja-muted) !important;
+}
+
+.ja-collage-credit a {
+  text-decoration: underline;
+}
+
+.ja-polaroid {
+  position: absolute;
+  width: 34%;
+  margin: 0;
+  padding: 0.45rem 0.45rem 0.3rem;
+  background: #fffdf6;
+  box-shadow: 0 10px 24px -12px rgb(40 30 10 / 0.6);
+  transform: rotate(3deg);
+}
+
+.ja-polaroid[data-tilt='0'] {
+  right: 0;
+  bottom: 0;
+}
+
+.ja-polaroid[data-tilt='1'] {
+  right: 4%;
+  top: 4%;
+  transform: rotate(-4deg);
+}
+
+.ja-polaroid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--ja-paper-2);
+}
+
+.ja-polaroid figcaption {
+  padding-top: 0.25rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--ja-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ja-memory-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  justify-content: center;
+  min-width: 0;
+}
+
+.ja-stamp {
+  padding: 0.12rem 0.55rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.3rem;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ja-olive-dark);
+  transform: rotate(-2deg);
+}
+
+.ja-stamp[data-status='upcoming'] {
+  color: #9a6b22;
+}
+
+.ja-role {
+  background: var(--ja-paper-2) !important;
+  color: var(--ja-ink-2) !important;
+  box-shadow: none !important;
+}
+
+.ja-role span {
+  color: inherit !important;
+}
+
+.ja-stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.ja-stops li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ja-stop-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--ja-olive);
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: var(--ja-olive-dark);
+}
+
+.ja-saved {
+  color: #a8761f;
+  font-size: 0.8rem;
+}
+
+.ja-highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--ja-line);
+  border-bottom: 1px solid var(--ja-line);
+  font-size: 0.88rem;
+}
+
+.ja-highlights dd {
+  min-height: 2.7rem;
+}
+
+.ja-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Status filters */
+
+.ja-filter {
+  height: 2.3rem;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ja-ink-2);
+  border: 1px solid transparent;
+}
+
+.ja-filter[aria-pressed='true'] {
+  border-color: rgb(224 194 135 / 0.45);
+  color: var(--ja-gold-2);
+}
+
+/* Travel Circle keeps its own dark design, set apart like a chapter of the journal. */
+.ja-circle-band {
+  border-top: 1px solid var(--ja-line);
+  padding-top: clamp(1rem, 3vw, 2.2rem);
+}
+
+/* Add a City dialog */
+
+.ja-dialog {
+  border-radius: 0.6rem;
+  box-shadow:
+    0 0 0 1px rgb(120 92 42 / 0.5),
+    0 40px 90px -20px rgb(0 0 0 / 0.85);
+}
+
+.ja-dialog::backdrop {
+  background: rgb(6 10 16 / 0.72);
+  backdrop-filter: blur(3px);
+}
+
+.ja-input {
+  height: 2.8rem;
+  width: 100%;
+  padding: 0 0.9rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--ja-line);
+  background: rgb(255 253 246 / 0.75);
+  color: var(--ja-ink);
+  font-size: 0.95rem;
+}
+
+.ja-input:focus {
+  outline: 2px solid var(--ja-olive);
+  outline-offset: 0;
+}
+
+.ja-results {
+  display: flex;
+  max-height: 20rem;
+  flex-direction: column;
+  overflow-y: auto;
+  border-top: 1px solid var(--ja-line);
+}
+
+.ja-results button {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0.35rem;
+  border-bottom: 1px solid var(--ja-line);
+  text-align: left;
+}
+
+.ja-results button:hover {
+  background: rgb(120 92 42 / 0.08);
+}
+
+.ja-trip-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--ja-line);
+  background: rgb(255 253 246 / 0.55);
+}
+
+@media (max-width: 640px) {
+  .ja-map {
+    height: 62svh;
+    min-height: 22rem;
+    margin: 7px;
+    box-shadow:
+      0 0 0 1px rgb(201 164 92 / 0.85),
+      0 0 0 6px #cdbb90,
+      0 0 0 7px rgb(120 92 42 / 0.9),
+      0 30px 60px -30px rgb(0 0 0 / 0.8);
+  }
+
+  .ja-marker-label {
+    font-size: 0.76rem;
+  }
+
+  .ja-compass {
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+
+  .ja-map-controls {
+    top: 4.9rem;
+    left: 1.25rem;
+  }
+
+  .ja-coordinates {
+    left: auto;
+    right: 0.7rem;
+    transform: none;
+    font-size: 0.7rem;
+  }
+
+  .ja-legend {
+    left: 0.6rem;
+    bottom: 2.6rem;
+  }
+
+  .ja-map-canvas .cesium-widget-credits {
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ja-page,
+  .ja-note,
+  .ja-skeleton,
+  .ja-marker-new .ja-marker-dot,
+  .ja-marker-new .ja-marker-label,
+  .ja-marker-new::before {
+    animation: none;
+  }
+
+  .ja-collage-main img,
+  .ja-marker-dot,
+  .ja-compass g {
+    transition: none;
+  }
+}
