@@ -363,8 +363,42 @@ export function useCategoryPlaces(slug: string | null, category: PlaceCategory, 
   return { ...first, data: first.data === null ? null : (newer ?? first.data) }
 }
 
+export type WeatherCondition =
+  | 'clear'
+  | 'partly_cloudy'
+  | 'cloudy'
+  | 'fog'
+  | 'drizzle'
+  | 'rain'
+  | 'snow'
+  | 'thunderstorm'
+  | 'unknown'
+
+export interface WeatherNow {
+  temperature: number
+  apparentTemperature: number
+  condition: WeatherCondition
+  description: string
+  isDay: boolean
+}
+
+const CONDITIONS: readonly string[] = [
+  'clear',
+  'partly_cloudy',
+  'cloudy',
+  'fog',
+  'drizzle',
+  'rain',
+  'snow',
+  'thunderstorm',
+]
+
+const condition = (value: unknown): WeatherCondition =>
+  typeof value === 'string' && CONDITIONS.includes(value) ? (value as WeatherCondition) : 'unknown'
+
 /** One day of the Open-Meteo forecast (GET /destinations/:slug/weather). */
 export interface ForecastDay {
+  condition: WeatherCondition
   date: string
   description: string
   temperatureMin: number
@@ -373,12 +407,16 @@ export interface ForecastDay {
 }
 
 export interface Forecast {
+  current: WeatherNow | null
+  attribution: Attribution[]
   timezone: string
   days: ForecastDay[]
 }
 
 export async function fetchForecast(slug: string, signal: AbortSignal): Promise<Forecast> {
-  const { data } = await apiGet(`/destinations/${encodeURIComponent(slug)}/weather`, { signal })
+  const { data, meta } = await apiGet(`/destinations/${encodeURIComponent(slug)}/weather`, {
+    signal,
+  })
   if (!isRecord(data) || typeof data.timezone !== 'string' || !Array.isArray(data.daily)) {
     throw invalid('the weather')
   }
@@ -386,6 +424,7 @@ export async function fetchForecast(slug: string, signal: AbortSignal): Promise<
     if (
       !isRecord(item) ||
       typeof item.date !== 'string' ||
+      !Number.isFinite(Date.parse(item.date + 'T00:00:00Z')) ||
       typeof item.description !== 'string' ||
       typeof item.temperatureMin !== 'number' ||
       typeof item.temperatureMax !== 'number'
@@ -395,6 +434,7 @@ export async function fetchForecast(slug: string, signal: AbortSignal): Promise<
     return [
       {
         date: item.date,
+        condition: condition(item.condition),
         description: item.description,
         temperatureMin: item.temperatureMin,
         temperatureMax: item.temperatureMax,
@@ -403,7 +443,26 @@ export async function fetchForecast(slug: string, signal: AbortSignal): Promise<
       },
     ]
   })
-  return { timezone: data.timezone, days }
+  const c = data.current
+  const current =
+    isRecord(c) &&
+    typeof c.temperature === 'number' &&
+    typeof c.apparentTemperature === 'number' &&
+    typeof c.description === 'string'
+      ? {
+          temperature: c.temperature,
+          apparentTemperature: c.apparentTemperature,
+          description: c.description,
+          condition: condition(c.condition),
+          isDay: c.isDay !== false,
+        }
+      : null
+  return {
+    timezone: data.timezone,
+    days,
+    current,
+    attribution: isRecord(meta) ? toAttributions(meta.attribution) : [],
+  }
 }
 
 export function useForecast(slug: string | null) {
