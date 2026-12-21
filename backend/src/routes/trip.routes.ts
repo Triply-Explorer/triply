@@ -1,4 +1,5 @@
 import express, { Router } from 'express';
+import { postApplyTripProposal, postTripChat } from '../controllers/ai.controller.js';
 import {
   deleteInvitation,
   deleteMember,
@@ -36,7 +37,7 @@ import {
   postInvitation as postInviteLink,
   postLeave,
 } from '../controllers/tripSharing.controller.js';
-import { invitationCreateRateLimit } from '../middleware/rateLimit.js';
+import { aiRateLimit, invitationCreateRateLimit } from '../middleware/rateLimit.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { MAX_PHOTO_BYTES, PHOTO_CONTENT_TYPES } from '../services/photo.service.js';
 
@@ -84,3 +85,8 @@ tripRouter.delete('/:tripId/invite-links/:invitationId', deleteInviteLink);
 tripRouter.get('/:tripId/share-link', getShareLink);
 tripRouter.post('/:tripId/share-link', postShareLink);
 tripRouter.delete('/:tripId/share-link', deleteShareLink);
+
+// Triply AI inside a trip: chat (any member; proposals for owners and editors) and applying a
+// reviewed proposal (owner or editor, re-checked at apply time).
+tripRouter.post('/:tripId/ai/chat', aiRateLimit, postTripChat);
+tripRouter.post('/:tripId/ai/proposals/:proposalId/apply', postApplyTripProposal);

@@ -29,3 +29,18 @@ export const passwordRateLimit = createRateLimiter(env.AUTH_RATE_LIMIT_MAX);
 export const invitationTokenRateLimit = createRateLimiter(env.INVITE_RATE_LIMIT_MAX);
 /** Creating invitations: bounds link spraying from one address. */
 export const invitationCreateRateLimit = createRateLimiter(env.INVITE_RATE_LIMIT_MAX);
+
+/**
+ * Triply AI calls cost money per request, so they are limited per signed-in user (after
+ * requireAuth), not per IP: friends behind one network do not share a budget, and one account
+ * cannot spread its calls over many addresses.
+ */
+export const aiRateLimit: RequestHandler = rateLimit({
+  windowMs: FIFTEEN_MINUTES_MS,
+  limit: env.AI_RATE_LIMIT_MAX,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (_req, res) => `user:${(res.locals['auth'] as { userId?: string } | undefined)?.userId ?? 'anonymous'}`,
+  handler: (_req, _res, next) =>
+    next(new AppError('Too many Triply AI requests, try again in a few minutes', 429, 'RATE_LIMITED')),
+});

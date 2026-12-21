@@ -24,6 +24,8 @@ interface DashboardViewProps {
   countries: CountryOption[]
   /** ?view=invite: the invitation page. */
   invite: boolean
+  /** True only after the My Trips transition overlay has fully faded away. */
+  transitionComplete: boolean
   /** After accepting an invitation: opens the trip in place of the invitation page. */
   onJoinedTrip: (tripId: string) => void
 }
@@ -42,6 +44,7 @@ export function DashboardView({
   onSelectTrip,
   countries,
   invite,
+  transitionComplete,
   onJoinedTrip,
 }: DashboardViewProps) {
   const trips = useTrips()
@@ -90,6 +93,7 @@ export function DashboardView({
   }
   return (
     <MyTripsPage
+      transitionComplete={transitionComplete}
       onExplore={onExplore}
       onOpenTrip={(id) => {
         onSelectTrip(id)

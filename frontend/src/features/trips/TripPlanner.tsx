@@ -5,6 +5,7 @@ import {
   CalendarIcon,
   CloseIcon,
   RouteIcon,
+  SparklesIcon,
 } from '../../components/icons.tsx'
 import { type ApiError, toApiError } from '../../lib/api/client.ts'
 import { describePlanError } from './planErrors.ts'
@@ -34,6 +35,7 @@ import {
 import { prepareImage } from './imageUpload.ts'
 import { SharePanel } from './SharePanel.tsx'
 import { useTrips } from './tripsContext.ts'
+import './TripPlanner.css'
 
 type Tab = 'plan' | 'people' | 'share'
 
@@ -63,8 +65,7 @@ function DetailsForm({
   const [startDate, setStartDate] = useState(plan.startDate)
   const [endDate, setEndDate] = useState(plan.endDate)
   const [saving, setSaving] = useState(false)
-  const field =
-    'h-10 w-full rounded-xl border border-ink/15 bg-white px-3 text-sm text-navy focus:border-navy focus:outline-none'
+  const field = 'tp-field h-10 w-full rounded-xl border px-3 text-sm focus:outline-none'
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -77,10 +78,10 @@ function DetailsForm({
   return (
     <form
       onSubmit={(event) => void submit(event)}
-      className="grid gap-2 rounded-2xl bg-sky-light/70 p-3 sm:grid-cols-[1fr_9rem_9rem_auto] sm:items-end"
+      className="tp-surface grid gap-2 rounded-2xl p-3 sm:grid-cols-[1fr_9rem_9rem_auto] sm:items-end"
     >
       <label className="flex flex-col gap-1">
-        <span className="text-xs font-bold text-navy">Trip name</span>
+        <span className="tp-label text-xs font-bold">Trip name</span>
         <input
           required
           maxLength={120}
@@ -90,7 +91,7 @@ function DetailsForm({
         />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-xs font-bold text-navy">Start</span>
+        <span className="tp-label text-xs font-bold">Start</span>
         <input
           type="date"
           required
@@ -100,7 +101,7 @@ function DetailsForm({
         />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-xs font-bold text-navy">End</span>
+        <span className="tp-label text-xs font-bold">End</span>
         <input
           type="date"
           required
@@ -114,14 +115,14 @@ function DetailsForm({
         <button
           type="button"
           onClick={onCancel}
-          className="h-10 rounded-full px-3 text-sm font-bold text-navy hover:bg-white"
+          className="tp-btn-ghost h-10 rounded-full px-3 text-sm font-bold"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={saving || name.trim() === '' || endDate < startDate}
-          className="h-10 rounded-full bg-accent px-4 text-sm font-bold text-white hover:bg-accent-strong disabled:opacity-50"
+          className="tp-btn-gold h-10 rounded-full px-4 text-sm font-bold disabled:opacity-50"
         >
           Save
         </button>
@@ -135,7 +136,16 @@ function DetailsForm({
  * cities, its people (members and invitations) and sharing (public link, PDF). What can be
  * changed depends on the user's role on the trip.
  */
-export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () => void }) {
+export function TripPlanner({
+  tripId,
+  onClose,
+  onOpenAi,
+}: {
+  tripId: string
+  onClose: () => void
+  /** Opens this trip in the Triply AI workspace (where the page offers it). */
+  onOpenAi?: () => void
+}) {
   const { withToken, user } = useAuth()
   const trips = useTrips()
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -299,42 +309,60 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
-      className="pointer-events-auto m-auto h-[min(52rem,calc(100dvh-1.5rem))] w-[min(60rem,calc(100vw-1.5rem))] overflow-hidden rounded-[1.75rem] bg-[#f6fbff] p-0 text-navy shadow-[0_30px_80px_-20px_rgb(7_29_64/0.55)] backdrop:bg-navy/45 backdrop:backdrop-blur-sm"
+      className="tp-dialog pointer-events-auto m-auto h-[min(52rem,calc(100dvh-1.5rem))] w-[min(60rem,calc(100vw-1.5rem))] overflow-hidden rounded-[1.75rem] p-0"
     >
       <div className="flex h-full flex-col">
-        <header className="flex flex-col gap-3 border-b border-ink/10 bg-white px-4 pt-4 pb-3 sm:px-6">
+        <header className="tp-header flex flex-col gap-3 border-b px-4 pt-4 pb-3 sm:px-6">
           <div className="flex items-start gap-3">
-            <span className="mt-1 flex size-10 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+            <span className="tp-icon mt-1 flex size-10 shrink-0 items-center justify-center rounded-2xl">
               <RouteIcon className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 id={`${id}-title`} className="truncate text-xl font-black sm:text-2xl">
+              <h2 id={`${id}-title`} className="tp-title truncate text-xl font-black sm:text-2xl">
                 {plan?.name ?? 'Trip plan'}
               </h2>
               {plan !== null && (
-                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
-                  <span className="flex items-center gap-1">
+                <p className="tp-meta flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                  <span className="tp-dates flex items-center gap-1">
                     <CalendarIcon className="size-4" />
                     {formatRange(plan.startDate, plan.endDate)} · {plan.days.length}{' '}
                     {plan.days.length === 1 ? 'day' : 'days'}
                   </span>
-                  <span className="rounded-full bg-sky-light px-2 py-0.5 text-xs font-bold text-navy">
+                  <span
+                    className="tp-role rounded-full px-2 py-0.5 text-xs font-bold"
+                    data-role={plan.role}
+                  >
                     {ROLE_LABEL[plan.role]}
                   </span>
                   {!isOwner && <span>Planned by {plan.owner.displayName}</span>}
                 </p>
               )}
             </div>
+            {onOpenAi !== undefined && plan !== null && (
+              <button
+                type="button"
+                onClick={onOpenAi}
+                className="tp-btn-outline flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold"
+              >
+                <SparklesIcon className="size-4" />
+                <span className="hidden sm:inline">Ask Triply AI</span>
+                <span className="sr-only sm:hidden">Ask Triply AI</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-slate hover:bg-sky-light hover:text-navy"
+              className="tp-close flex size-10 shrink-0 items-center justify-center rounded-full"
             >
               <CloseIcon className="size-5" />
               <span className="sr-only">Close the trip planner</span>
             </button>
           </div>
-          <div role="tablist" aria-label="Trip planner sections" className="flex gap-1">
+          <div
+            role="tablist"
+            aria-label="Trip planner sections"
+            className="tp-tabs flex gap-1 self-start rounded-full p-1"
+          >
             {tabs.map((item) => (
               <button
                 key={item.id}
@@ -347,7 +375,7 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
                   setTab(item.id)
                   setMessage(null)
                 }}
-                className={`h-9 rounded-full px-4 text-sm font-bold ${tab === item.id ? 'bg-navy text-white' : 'text-navy hover:bg-sky-light'}`}
+                className="tp-tab h-9 rounded-full px-4 text-sm font-bold"
               >
                 {item.label}
               </button>
@@ -359,23 +387,24 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
           id={`${id}-panel`}
           role="tabpanel"
           aria-labelledby={`${id}-tab-${tab}`}
-          className="flex-1 overflow-y-auto px-4 py-4 sm:px-6"
+          className="tp-panel flex-1 overflow-y-auto px-4 py-4 sm:px-6"
         >
           {message !== null && (
             <p
               role={message.tone === 'error' ? 'alert' : 'status'}
-              className={`mb-3 rounded-xl px-3 py-2 text-sm font-semibold ${message.tone === 'error' ? 'bg-rose-50 text-rose-900 ring-1 ring-rose-200' : 'bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200'}`}
+              data-tone={message.tone}
+              className="tp-msg mb-3 rounded-xl px-3 py-2 text-sm font-semibold"
             >
               {message.text}
             </p>
           )}
 
           {plan === null && loadError === null && (
-            <p className="animate-pulse text-sm text-ink-muted">Loading the plan…</p>
+            <p className="tp-loading animate-pulse text-sm">Loading the plan…</p>
           )}
           {plan === null && loadError !== null && (
             <div className="flex flex-col items-start gap-2">
-              <p role="alert" className="text-sm text-rose-900">
+              <p role="alert" className="tp-error text-sm">
                 {loadError.status === 404
                   ? 'This trip no longer exists or is not shared with you.'
                   : describePlanError(loadError)}
@@ -384,7 +413,7 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
                 <button
                   type="button"
                   onClick={reload}
-                  className="h-9 rounded-full bg-accent px-4 text-sm font-bold text-white"
+                  className="tp-btn-gold h-9 rounded-full px-4 text-sm font-bold"
                 >
                   Try again
                 </button>
@@ -410,7 +439,7 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
                   <button
                     type="button"
                     onClick={() => setEditingDetails(true)}
-                    className="self-start rounded-full px-3 py-1.5 text-sm font-bold text-brand-text ring-1 ring-brand/30 hover:bg-brand-soft"
+                    className="tp-btn-outline self-start rounded-full px-3 py-1.5 text-sm font-bold"
                   >
                     Edit name and dates
                   </button>
@@ -418,24 +447,24 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
 
               <section
                 aria-labelledby={`${id}-cities`}
-                className="rounded-3xl bg-white/70 p-3.5 ring-1 ring-ink/10 sm:p-4"
+                className="tp-surface rounded-3xl p-3.5 sm:p-4"
               >
                 <h3
                   id={`${id}-cities`}
-                  className="mb-2 text-sm font-black tracking-wide text-navy uppercase"
+                  className="tp-heading mb-2 text-sm font-black tracking-wide uppercase"
                 >
                   Route
                 </h3>
                 {plan.destinations.length === 0 ? (
-                  <p className="text-sm text-ink-muted">
+                  <p className="tp-muted text-sm">
                     No cities yet. Open a destination on the globe and use “Plan a trip” to add it.
                   </p>
                 ) : (
                   <ol className="flex flex-wrap items-center gap-2">
                     {plan.destinations.map((city, index) => (
                       <li key={city.id} className="flex items-center gap-1.5">
-                        {index > 0 && <ArrowRightIcon className="size-4 text-brand" />}
-                        <span className="flex items-center gap-1 rounded-full bg-white py-1 pr-1 pl-3 text-sm font-bold ring-1 ring-ink/10">
+                        {index > 0 && <ArrowRightIcon className="tp-arrow size-4" />}
+                        <span className="tp-chip flex items-center gap-1 rounded-full py-1 pr-1 pl-3 text-sm font-bold">
                           {city.name}
                           {canEdit && (
                             <>
@@ -443,7 +472,7 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
                                 type="button"
                                 disabled={busy || index === 0}
                                 onClick={() => void moveCity(index, -1)}
-                                className="flex size-7 items-center justify-center rounded-full hover:bg-sky-light disabled:opacity-30"
+                                className="tp-chip-btn flex size-7 items-center justify-center rounded-full disabled:opacity-30"
                               >
                                 <ArrowLeftIcon className="size-3.5" strokeWidth="2.6" />
                                 <span className="sr-only">Move {city.name} earlier</span>
@@ -452,7 +481,7 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
                                 type="button"
                                 disabled={busy || index === plan.destinations.length - 1}
                                 onClick={() => void moveCity(index, 1)}
-                                className="flex size-7 items-center justify-center rounded-full hover:bg-sky-light disabled:opacity-30"
+                                className="tp-chip-btn flex size-7 items-center justify-center rounded-full disabled:opacity-30"
                               >
                                 <ArrowRightIcon className="size-3.5" strokeWidth="2.6" />
                                 <span className="sr-only">Move {city.name} later</span>
@@ -469,7 +498,7 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
                                     void run((token) => removeCity(token, tripId, city.id))
                                   }
                                 }}
-                                className="flex size-7 items-center justify-center rounded-full text-rose-800 hover:bg-rose-50 disabled:opacity-30"
+                                className="tp-chip-btn tp-chip-remove flex size-7 items-center justify-center rounded-full disabled:opacity-30"
                               >
                                 <CloseIcon className="size-3.5" strokeWidth="2.6" />
                                 <span className="sr-only">Remove {city.name}</span>
@@ -491,7 +520,7 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
               </section>
 
               {!canEdit && (
-                <p className="rounded-xl bg-sky-light px-3 py-2 text-sm text-navy">
+                <p className="tp-note rounded-xl px-3 py-2 text-sm">
                   You are a viewer of this trip: you can see the plan and download the PDF.
                 </p>
               )}
@@ -521,13 +550,13 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
         </div>
 
         {plan !== null && (
-          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 bg-white px-4 py-3 sm:px-6">
+          <footer className="tp-footer flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 sm:px-6">
             {isOwner ? (
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void removeTrip()}
-                className="h-10 rounded-full px-4 text-sm font-bold text-rose-800 hover:bg-rose-50 disabled:opacity-50"
+                className="tp-btn-danger h-10 rounded-full px-4 text-sm font-bold disabled:opacity-50"
               >
                 Delete trip
               </button>
@@ -536,7 +565,7 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
                 type="button"
                 disabled={busy}
                 onClick={() => void leaveTrip()}
-                className="h-10 rounded-full px-4 text-sm font-bold text-rose-800 hover:bg-rose-50 disabled:opacity-50"
+                className="tp-btn-danger h-10 rounded-full px-4 text-sm font-bold disabled:opacity-50"
               >
                 Leave trip
               </button>
@@ -545,7 +574,7 @@ export function TripPlanner({ tripId, onClose }: { tripId: string; onClose: () =
               type="button"
               disabled={busy}
               onClick={() => void downloadPdf()}
-              className="h-10 rounded-full bg-navy px-5 text-sm font-bold text-white hover:bg-navy-soft disabled:opacity-50"
+              className="tp-btn-gold h-10 rounded-full px-5 text-sm font-bold disabled:opacity-50"
             >
               Download PDF
             </button>

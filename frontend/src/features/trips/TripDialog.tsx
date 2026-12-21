@@ -34,6 +34,7 @@ import {
   tripStatus,
   validateDraft,
 } from './types.ts'
+import './TripDialog.css'
 
 interface TripDialogProps {
   request: PlannerRequest
@@ -51,6 +52,10 @@ const primaryButton =
   'h-12 rounded-full bg-accent px-6 text-base font-bold text-white shadow-cta transition-colors hover:bg-accent-strong disabled:opacity-70'
 const secondaryButton =
   'h-11 rounded-full bg-white px-5 text-sm font-bold text-navy ring-1 ring-ink/10 hover:bg-sky-light disabled:opacity-60'
+const detailsPrimaryButton =
+  'trip-details-primary h-11 rounded-full px-5 text-sm font-bold transition disabled:opacity-60'
+const detailsSecondaryButton =
+  'trip-details-secondary h-11 rounded-full px-5 text-sm font-bold transition disabled:opacity-60'
 
 const STATUS_LABEL = { upcoming: 'Upcoming', ongoing: 'On the road', completed: 'Completed' }
 
@@ -63,7 +68,10 @@ export function StatusBadge({ trip }: { trip: Pick<Trip, 'startDate' | 'endDate'
         ? 'bg-sky-light text-navy'
         : 'bg-ink/5 text-ink-muted'
   return (
-    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${tone}`}>
+    <span
+      data-status={status}
+      className={`trip-details-status rounded-full px-2.5 py-0.5 text-xs font-bold ${tone}`}
+    >
       {STATUS_LABEL[status]}
     </span>
   )
@@ -214,7 +222,10 @@ export function CitySearch({
         />
       </div>
       {query.length >= 2 && text.trim().length >= 2 && (
-        <div aria-live="polite" className="rounded-xl bg-sky-light/50 p-1">
+        <div
+          aria-live="polite"
+          className="trip-details-city-results rounded-xl bg-sky-light/50 p-1"
+        >
           <CityResults
             query={query}
             exclude={exclude}
@@ -402,10 +413,10 @@ function EditTrip({ trip, onDone }: { trip: Trip; onDone: () => void }) {
       <TripFields draft={draft} errors={errors} onChange={setDraft} />
       {error !== null && <ErrorNote>{error}</ErrorNote>}
       <div className="flex flex-col-reverse gap-2 min-[420px]:flex-row min-[420px]:justify-end">
-        <button type="button" onClick={onDone} disabled={busy} className={secondaryButton}>
+        <button type="button" onClick={onDone} disabled={busy} className={detailsSecondaryButton}>
           Cancel
         </button>
-        <button type="submit" disabled={busy} className={primaryButton}>
+        <button type="submit" disabled={busy} className={detailsPrimaryButton}>
           {busy ? 'Saving…' : 'Save changes'}
         </button>
       </div>
@@ -452,7 +463,11 @@ function ViewTrip({ tripId, onClose }: { tripId: string; onClose: () => void }) 
     return loadError !== null ? (
       <div className="flex flex-col items-start gap-3">
         <ErrorNote>{loadError}</ErrorNote>
-        <button type="button" onClick={() => setAttempt((n) => n + 1)} className={secondaryButton}>
+        <button
+          type="button"
+          onClick={() => setAttempt((n) => n + 1)}
+          className={detailsSecondaryButton}
+        >
           Try again
         </button>
       </div>
@@ -470,37 +485,37 @@ function ViewTrip({ tripId, onClose }: { tripId: string; onClose: () => void }) 
   const owner = isTripOwner(trip)
   const existing = new Set(trip.destinations.map((item) => item.cityId))
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+    <div className="trip-details-body flex flex-col gap-4">
+      <div className="trip-details-meta flex flex-wrap items-center gap-2 text-sm text-ink-muted">
         <CalendarIcon className="size-4 text-brand" strokeWidth="2.2" />
-        <span className="font-semibold text-navy">{formatTripDates(trip)}</span>
+        <span className="trip-details-date font-semibold text-navy">{formatTripDates(trip)}</span>
         <StatusBadge trip={trip} />
         {!owner && (
-          <span className="rounded-full bg-navy/8 px-2.5 py-0.5 text-xs font-bold text-navy">
+          <span className="trip-details-shared rounded-full bg-navy/8 px-2.5 py-0.5 text-xs font-bold text-navy">
             Shared · {ROLE_LABEL[trip.role]}
           </span>
         )}
       </div>
 
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-semibold">
+        <p className="trip-details-route-heading text-sm font-semibold">
           Route{' '}
           <span className="font-normal text-ink-muted">
             · {trip.destinations.length} {trip.destinations.length === 1 ? 'city' : 'cities'}
           </span>
         </p>
         {trip.destinations.length === 0 ? (
-          <p className="rounded-2xl bg-sky-light/70 p-4 text-sm text-ink-muted">
+          <p className="trip-details-empty rounded-2xl p-4 text-sm text-ink-muted">
             {editable ? 'No cities yet. Search below to add your first stop.' : 'No cities yet.'}
           </p>
         ) : (
-          <ol className="flex max-h-[30vh] flex-col gap-1 overflow-y-auto overscroll-contain">
+          <ol className="trip-details-route flex max-h-[30vh] flex-col gap-1.5 overflow-y-auto overscroll-contain">
             {trip.destinations.map((city, index) => (
               <li
                 key={city.id}
-                className="flex items-center gap-3 rounded-xl bg-white px-3 py-2 ring-1 ring-ink/5"
+                className="trip-details-city flex items-center gap-3 rounded-xl border px-3 py-2"
               >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-extrabold text-brand-text">
+                <span className="trip-details-stop-number flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold">
                   {index + 1}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -512,7 +527,7 @@ function ViewTrip({ tripId, onClose }: { tripId: string; onClose: () => void }) 
                     type="button"
                     disabled={busy !== null}
                     onClick={() => void run(city.id, () => trips.removeCity(trip.id, city.id))}
-                    className="flex size-9 shrink-0 items-center justify-center rounded-full text-slate hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
+                    className="trip-details-remove-city flex size-9 shrink-0 items-center justify-center rounded-full text-slate disabled:opacity-50"
                   >
                     <CloseIcon className="size-4" />
                     <span className="sr-only">Remove {city.name}</span>
@@ -534,12 +549,12 @@ function ViewTrip({ tripId, onClose }: { tripId: string; onClose: () => void }) 
       {error !== null && <ErrorNote>{error}</ErrorNote>}
 
       {!editable ? (
-        <p className="rounded-2xl bg-sky-light/70 p-4 text-sm leading-6 text-ink-muted">
+        <p className="trip-details-empty rounded-2xl p-4 text-sm leading-6 text-ink-muted">
           You can view this trip. Only its owner and editors can change it.
         </p>
       ) : !owner ? (
         <div className="flex justify-end">
-          <button type="button" onClick={() => setEditing(true)} className={secondaryButton}>
+          <button type="button" onClick={() => setEditing(true)} className={detailsSecondaryButton}>
             Edit name &amp; dates
           </button>
         </div>
@@ -547,7 +562,7 @@ function ViewTrip({ tripId, onClose }: { tripId: string; onClose: () => void }) 
         <div
           role="group"
           aria-label="Confirm delete"
-          className="flex flex-col gap-3 rounded-2xl bg-rose-50 p-4"
+          className="trip-details-delete-confirm flex flex-col gap-3 rounded-2xl p-4"
         >
           <p className="text-sm text-rose-900">
             Delete <strong>{trip.name}</strong>? This cannot be undone.
@@ -562,29 +577,29 @@ function ViewTrip({ tripId, onClose }: { tripId: string; onClose: () => void }) 
                   onClose()
                 })
               }
-              className="h-11 rounded-full bg-rose-600 px-5 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-60"
+              className="trip-details-delete-button h-11 rounded-full px-5 text-sm font-bold disabled:opacity-60"
             >
               {busy === 'delete' ? 'Deleting…' : 'Delete trip'}
             </button>
             <button
               type="button"
               onClick={() => setConfirmDelete(false)}
-              className={secondaryButton}
+              className={detailsSecondaryButton}
             >
               Keep it
             </button>
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap justify-between gap-2">
+        <div className="trip-details-actions flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setConfirmDelete(true)}
-            className="h-11 rounded-full px-4 text-sm font-bold text-rose-700 hover:bg-rose-50"
+            className="trip-details-delete-link h-11 rounded-full px-4 text-sm font-bold"
           >
             Delete
           </button>
-          <button type="button" onClick={() => setEditing(true)} className={secondaryButton}>
+          <button type="button" onClick={() => setEditing(true)} className={detailsSecondaryButton}>
             Edit name &amp; dates
           </button>
         </div>
@@ -627,23 +642,61 @@ function TripDialog({ request, onClose }: TripDialogProps) {
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(30rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl bg-white p-0 text-navy shadow-[0_30px_80px_-20px_rgb(7_29_64/0.55)] backdrop:bg-navy/45 backdrop:backdrop-blur-sm"
+      className={
+        request.kind === 'view'
+          ? 'trip-details-dialog m-auto max-h-[calc(100dvh-2rem)] w-[min(38rem,calc(100vw-2rem))] overflow-y-auto rounded-[1.5rem] p-0 text-[#f3f6fb] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.72)] backdrop:bg-navy/55 backdrop:backdrop-blur-sm'
+          : 'm-auto max-h-[calc(100dvh-2rem)] w-[min(30rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl bg-white p-0 text-navy shadow-[0_30px_80px_-20px_rgb(7_29_64/0.55)] backdrop:bg-navy/45 backdrop:backdrop-blur-sm'
+      }
     >
-      <div className="relative flex flex-col gap-5 p-6 sm:p-8">
+      <div
+        className={
+          request.kind === 'view'
+            ? 'trip-details-shell relative flex flex-col'
+            : 'relative flex flex-col gap-5 p-6 sm:p-8'
+        }
+      >
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 flex size-10 items-center justify-center rounded-full text-slate hover:bg-sky-light hover:text-navy"
+          className={
+            request.kind === 'view'
+              ? 'trip-details-close absolute top-3 right-3 z-10 flex size-10 items-center justify-center rounded-full'
+              : 'absolute top-4 right-4 flex size-10 items-center justify-center rounded-full text-slate hover:bg-sky-light hover:text-navy'
+          }
         >
           <CloseIcon className="size-5" />
           <span className="sr-only">Close</span>
         </button>
 
-        <div className="flex flex-col items-start gap-3 pr-10">
-          <AirplaneMark className="size-10" />
-          <h2 id={`${id}-title`} className="text-2xl font-extrabold tracking-tight break-words">
-            {title}
-          </h2>
+        <div
+          className={
+            request.kind === 'view'
+              ? 'trip-details-header flex items-center gap-3 border-b px-4 py-3 pr-16 sm:px-5'
+              : 'flex flex-col items-start gap-3 pr-10'
+          }
+        >
+          {request.kind === 'view' ? (
+            <span className="trip-details-icon flex size-10 shrink-0 items-center justify-center rounded-2xl">
+              <PinSolidIcon className="size-5" />
+            </span>
+          ) : (
+            <AirplaneMark className="size-10" />
+          )}
+          {request.kind === 'view' ? (
+            <div className="min-w-0">
+              <p className="trip-details-eyebrow mb-0.5 text-sm font-semibold">Trip details</p>
+              <h2
+                id={`${id}-title`}
+                className="text-xl leading-tight font-black tracking-tight break-words sm:text-2xl"
+              >
+                {title}
+              </h2>
+            </div>
+          ) : (
+            <h2 id={`${id}-title`} className="text-2xl font-extrabold tracking-tight break-words">
+              {title}
+            </h2>
+          )}
           {request.kind === 'create' && (
             <p className="text-sm leading-6 text-ink-muted">
               Name your trip, pick your dates and choose where you are going.
@@ -659,7 +712,9 @@ function TripDialog({ request, onClose }: TripDialogProps) {
             onCreated={(trip) => trips.completeSave(trip, 'created')}
           />
         ) : (
-          <ViewTrip key={request.tripId} tripId={request.tripId} onClose={onClose} />
+          <div className="trip-details-content px-4 py-4 sm:px-5">
+            <ViewTrip key={request.tripId} tripId={request.tripId} onClose={onClose} />
+          </div>
         )}
       </div>
     </dialog>

@@ -20,7 +20,16 @@ export type ErrorCode =
   | 'EMAIL_ALREADY_REGISTERED'
   | 'INVITATION_EXPIRED'
   | 'INVITATION_NOT_PENDING'
-  | 'RATE_LIMITED';
+  | 'RATE_LIMITED'
+  // Triply AI: the model provider is down or rate limited (503), its answer was unusable (502),
+  // it declined the request (422); a proposal expired (410), the trip changed since it was made
+  // (409), or it removes stops and the removal was not confirmed (409).
+  | 'AI_UNAVAILABLE'
+  | 'AI_INVALID_OUTPUT'
+  | 'AI_REFUSED'
+  | 'PROPOSAL_EXPIRED'
+  | 'PROPOSAL_STALE'
+  | 'CONFIRMATION_REQUIRED';
 
 export interface ErrorDetail {
   field: string;

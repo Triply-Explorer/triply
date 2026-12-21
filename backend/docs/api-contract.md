@@ -950,8 +950,11 @@ does not block them from using a still-valid, unused link. The owner can revoke 
 The public page is `/shared/<token>` in the frontend. Only the SHA-256 of the token is stored. A
 malformed, unknown or turned-off token answers `404`. `/shared` responses are `no-store` and
 rate limited per IP. The PDF (A4, PDFKit, embedded DejaVu Sans subset for Turkish and other
-Latin letters) lists the route, every day with its stops, times, notes and up to two JPEG/PNG
-photos per stop.
+Latin letters) starts with a midnight cover (title, cities, dates; the first city's Unsplash
+photo with its credit when `UNSPLASH_ACCESS_KEY` is set and the download succeeds within 4 s),
+then the route with a straight-line overview of the located stops coloured by day (not roads,
+distances or travel times), then every day with its stops, times, addresses, notes and up to two
+JPEG/PNG photos per stop.
 
 ### 7.10 Account deletion
 
@@ -1033,6 +1036,67 @@ interface InvitationPreview {
   expiresAt: string;
 }
 ```
+```
+
+### 7.14 Triply AI (itinerary planner and trip assistant)
+
+**Implemented**, no migration. Anthropic Claude through the official SDK, backend only
+(`ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` default `claude-opus-5-6`, `ANTHROPIC_EFFORT`, see
+`.env.example`). Code: `src/services/ai/*`, `src/integrations/anthropic/*`,
+`src/{controllers,routes,validators}/ai*`.
+
+| Method & path | Auth | Body | Success | Errors |
+|---|---|---|---|---|
+| `POST /ai/city-suggestions` | 🔐 | `{ countryCode, startDate, endDate, preferences? }` | `200` `CitySuggestions` (nothing saved) | `400`, `401`, `404 COUNTRY_NOT_FOUND`, `429`, AI errors |
+| `POST /ai/itineraries` | 🔐 | `{ cities: destinationId[] (1–8), startDate, endDate (≤ 21 days), name?, preferences? }` | `200` `ItineraryPreview` (nothing saved) | `400`, `401`, `404 DESTINATION_NOT_FOUND`, `429`, AI errors |
+| `POST /ai/itineraries/:proposalId/apply` | 🔐 the proposal's user | `{ name?, omitStops?: ref[] }` | `201` `Trip` (new trip, owner = caller); repeats return the same trip | `400`, `401`, `410 PROPOSAL_EXPIRED` |
+| `POST /trips/:tripId/ai/chat` | 🔐 viewer | `{ messages: { role: 'user' \| 'assistant'; content }[] (1–20, last = user), preferences? }` | `200` `ChatAnswer`; a `proposal` only for owner/editor | `400`, `401`, `404`, `429`, AI errors |
+| `POST /trips/:tripId/ai/proposals/:proposalId/apply` | 🔐 editor | `{ confirmRemovals?: boolean }` | `200` `TripDetail`; repeats return the same result | `400`, `401`, `403`, `404`, `409 CONFIRMATION_REQUIRED` (removes stops, not confirmed), `409 PROPOSAL_STALE` (the trip changed since), `410 PROPOSAL_EXPIRED` |
+
+AI errors: `503 SERVICE_NOT_CONFIGURED` (no or rejected key), `503 AI_UNAVAILABLE` (provider down,
+rate limited, no verified places), `502 AI_INVALID_OUTPUT` (unusable answer), `422 AI_REFUSED`.
+
+`preferences` (all optional): `{ budget?: 'low' | 'medium' | 'high'; pace?: 'relaxed' | 'balanced' | 'packed';
+interests?: ('history' | 'culture' | 'museums' | 'architecture' | 'art' | 'nature' | 'food' | 'shopping' | 'nightlife' | 'entertainment' | 'relaxation')[];
+food?: string (≤ 200); notes?: string (≤ 500) }`.
+
+**Rules**
+
+- Grounded: the model picks references (`P…` places from Geoapify/OpenStreetMap, `F…` dishes
+  from the local-food catalog, catalog city slugs). Names, addresses and coordinates are copied
+  from that data. Unknown references, days outside the trip, stops in the wrong city,
+  duplicates and full days are dropped and listed in `skipped`. Distances are great-circle
+  (`straightLineKm`), never travel distances; no travel times or opening hours are produced.
+- Preview first: generation and chat never write. A proposal is kept server-side for 30
+  minutes (in memory: a restart answers `410`); apply sends only its id.
+- Apply runs in one transaction with the trip row locked, re-checks the role, and only if the
+  trip's `updated_at` is unchanged since the proposal (`409 PROPOSAL_STALE`, the proposal is
+  dropped). Concurrent or repeated applies of one proposal run once.
+- Limits: `AI_RATE_LIMIT_MAX` model calls per user per 15 minutes (default 30); at most 10
+  stops per generated day, 7 added days per chat proposal.
+
+```ts
+interface Leg { from: string; to: string; straightLineKm: number }
+interface CitySuggestions { country: { code: string; name: string }; totalDays: number;
+  suggestions: { city: { slug; name; countryCode; countryName; latitude; longitude; population; isCapital };
+                 days: number; reason: string }[];
+  legs: Leg[]; notes: string[]; skipped: string[] }
+interface DraftStop { ref: string; name: string; category: string /* place category | 'local-food' */;
+  description: string | null; address: string | null; latitude: number | null; longitude: number | null;
+  startTime: string | null; aiNote: string; attribution: string }
+interface ItineraryPreview { proposalId: string; expiresAt: string; skipped: string[];
+  placesUnavailable: string[]; aiGenerated: true;
+  draft: { name; startDate; endDate; cities: { slug; name; countryCode; countryName; latitude; longitude }[];
+           legs: Leg[]; notes: string[];
+           days: { dayNumber; date; citySlug; theme; stops: DraftStop[]; straightLineKm: number | null;
+                   transfer: Leg | null }[] } }
+interface ChatAnswer { reply: string; impractical: string | null; skipped: string[]; readOnly: boolean;
+  aiGenerated: true;
+  proposal: null | { proposalId; expiresAt; newEndDate: string | null; requiresConfirmation: boolean;
+    changes: { kind: 'add' | 'remove' | 'move' | 'time' | 'reorder' | 'add_days'; description: string; dayNumber: number | null }[];
+    removals: { id: string; name: string; dayNumber: number }[];
+    days: { dayNumber; date; changed: boolean; straightLineKm: number | null;
+            stops: { id: string | null; name; startTime; latitude; longitude; isNew: boolean; moved: boolean }[] }[] } }
 ```
 
 ---

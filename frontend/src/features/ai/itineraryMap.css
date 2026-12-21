@@ -1,0 +1,325 @@
+/* The itinerary map in the midnight identity: navy glass overlays, champagne accents. */
+
+.im-root {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  min-height: 16rem;
+  overflow: hidden;
+  border: 1px solid rgb(222 233 247 / 0.1);
+  border-radius: 1.5rem;
+  background: #081428;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+.im-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* MapLibre sets its own font on the map; popups and controls use the app's instead. */
+.im-root .maplibregl-map {
+  font: inherit;
+}
+
+/* Day picker: a glass strip over the top of the map. */
+.im-days {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  left: 0.75rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.375rem;
+  overflow-x: auto;
+  padding: 0.25rem;
+  scrollbar-width: none;
+}
+
+.im-day {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2rem;
+  padding: 0 0.8rem;
+  border: 1px solid rgb(222 233 247 / 0.14);
+  border-radius: 999px;
+  background: rgb(9 18 34 / 0.72);
+  color: #c9d5e4;
+  font-size: 0.75rem;
+  font-weight: 700;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.im-day:hover {
+  border-color: rgb(229 200 121 / 0.45);
+  color: #f3f6fb;
+}
+
+.im-day[aria-pressed='true'] {
+  border-color: var(--im-day, #e5c879);
+  background: color-mix(in srgb, var(--im-day, #e5c879) 22%, rgb(9 18 34 / 0.85));
+  color: #fff;
+}
+
+.im-day:focus-visible,
+.im-marker:focus-visible {
+  outline: 2px solid #e5c879;
+  outline-offset: 2px;
+}
+
+.im-day-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--im-day);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--im-day) 25%, transparent);
+}
+
+/* Stop markers: numbered, in the day's colour. */
+.im-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid #081428;
+  border-radius: 999px;
+  background: var(--im-day);
+  color: #081428;
+  font-size: 0.75rem;
+  font-weight: 900;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--im-day) 45%, transparent),
+    0 6px 16px rgb(0 0 0 / 0.45);
+  cursor: pointer;
+  transition:
+    opacity 0.25s ease,
+    transform 0.2s ease;
+}
+
+.im-marker:hover {
+  transform: scale(1.12);
+}
+
+/* Proposed: hollow with a dashed ring, so it reads as "not saved yet". */
+.im-marker[data-state='new'] {
+  border: 2px dashed var(--im-day);
+  background: rgb(8 20 40 / 0.9);
+  color: var(--im-day);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--im-day) 55%, transparent);
+}
+
+.im-marker[data-state='moved'] {
+  box-shadow:
+    0 0 0 3px rgb(8 20 40 / 0.9),
+    0 0 0 5px var(--im-day);
+}
+
+.im-marker[data-state='removed'] {
+  border-color: #e7a3a8;
+  background: rgb(40 16 24 / 0.9);
+  color: #e7a3a8;
+  opacity: 0.85;
+}
+
+.im-marker[data-dim='true'] {
+  opacity: 0.22;
+}
+
+/* Legend and the honest note about straight lines. */
+.im-legend {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  z-index: 2;
+  max-width: min(22rem, calc(100% - 5.5rem));
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgb(222 233 247 / 0.1);
+  border-radius: 0.9rem;
+  background: rgb(9 18 34 / 0.78);
+  color: #9eafc3;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.im-legend-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+  color: #dce4ef;
+  font-weight: 700;
+}
+
+.im-legend-keys span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.im-legend-keys span::before {
+  content: '';
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: #e5c879;
+}
+
+.im-legend-keys span[data-state='new']::before {
+  border: 1.5px dashed #e5c879;
+  background: transparent;
+}
+
+.im-legend-keys span[data-state='removed']::before {
+  background: #e7a3a8;
+}
+
+.im-status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  translate: -50% -50%;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: rgb(9 18 34 / 0.85);
+  color: #dce4ef;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.im-status-error {
+  max-width: 80%;
+  border-radius: 1rem;
+  color: #e7a3a8;
+}
+
+/* MapLibre's controls and attribution on navy. */
+.im-root .maplibregl-ctrl-group {
+  overflow: hidden;
+  border: 1px solid rgb(222 233 247 / 0.14);
+  border-radius: 0.8rem;
+  background: rgb(9 18 34 / 0.85);
+  box-shadow: none;
+}
+
+.im-root .maplibregl-ctrl-group button + button {
+  border-top-color: rgb(222 233 247 / 0.12);
+}
+
+.im-root .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(0.88);
+}
+
+.im-root .maplibregl-ctrl-attrib {
+  background: rgb(9 18 34 / 0.78);
+  color: #9eafc3;
+  font-size: 10px;
+}
+
+.im-root .maplibregl-ctrl-attrib a {
+  color: #c9d5e4;
+}
+
+.im-root .maplibregl-ctrl-attrib-button {
+  filter: invert(0.85);
+}
+
+/* Popups: glass cards. */
+/* Above the day picker and the legend (which sit over the map at z-index 2). */
+.im-root .maplibregl-popup {
+  z-index: 3;
+}
+
+.im-popup .maplibregl-popup-content {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid rgb(222 233 247 / 0.14);
+  border-radius: 1rem;
+  background: rgb(12 22 37 / 0.96);
+  color: #dce4ef;
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.7);
+}
+
+.im-popup .maplibregl-popup-close-button {
+  color: #9eafc3;
+  font-size: 1.1rem;
+}
+
+.im-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: rgb(12 22 37 / 0.96);
+}
+.im-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: rgb(12 22 37 / 0.96);
+}
+.im-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: rgb(12 22 37 / 0.96);
+}
+.im-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: rgb(12 22 37 / 0.96);
+}
+
+.im-popup-meta {
+  padding-right: 1rem;
+  color: var(--im-day);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.im-popup-title {
+  margin-top: 0.15rem;
+  color: #f3f6fb;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.im-popup-address,
+.im-popup-detail {
+  margin-top: 0.3rem;
+  color: #9eafc3;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.im-popup-detail {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  white-space: pre-line;
+}
+
+.im-popup-state {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgb(229 200 121 / 0.14);
+  color: #e5c879;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.im-popup-state[data-state='removed'] {
+  background: rgb(231 163 168 / 0.14);
+  color: #e7a3a8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .im-day,
+  .im-marker {
+    transition: none;
+  }
+}

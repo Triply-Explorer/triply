@@ -179,18 +179,33 @@ export function getTrip(userId: string, tripId: string): Promise<TripDetail> {
   );
 }
 
+/**
+ * Inserts the trip and its destinations (in the given order) inside the caller's transaction.
+ * Returns the trip id and the destination link id of every city slug.
+ */
+export async function insertTripTx(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  body: CreateTripBody,
+): Promise<{ tripId: string; linkIdBySlug: Map<string, string> }> {
+  const cityIds = await cityIdsOf(tx, body.cityIds);
+  const inserted = await tx.$queryRaw<{ id: string }[]>`
+    INSERT INTO trips (user_id, name, start_date, end_date, cover_image_url)
+    VALUES (${userId}::uuid, ${body.name}, ${body.startDate}::date, ${body.endDate}::date, ${body.coverImageUrl})
+    RETURNING id`;
+  const tripId = inserted[0]!.id;
+  const linkIdBySlug = new Map<string, string>();
+  for (const [index, cityId] of cityIds.entries()) {
+    const linkId = await insertLink(tx, tripId, cityId);
+    if (linkId !== undefined) linkIdBySlug.set(body.cityIds[index]!, linkId);
+  }
+  return { tripId, linkIdBySlug };
+}
+
 /** Creates the trip and its destinations in one transaction: an unknown city leaves nothing behind. */
 export function createTrip(userId: string, body: CreateTripBody): Promise<Trip> {
   return prisma.$transaction(async (tx) => {
-    const cityIds = await cityIdsOf(tx, body.cityIds);
-    const inserted = await tx.$queryRaw<{ id: string }[]>`
-      INSERT INTO trips (user_id, name, start_date, end_date, cover_image_url)
-      VALUES (${userId}::uuid, ${body.name}, ${body.startDate}::date, ${body.endDate}::date, ${body.coverImageUrl})
-      RETURNING id`;
-    const tripId = inserted[0]!.id;
-    for (const cityId of cityIds) {
-      await insertLink(tx, tripId, cityId);
-    }
+    const { tripId } = await insertTripTx(tx, userId, body);
     return findTripFor(tx, userId, tripId);
   });
 }

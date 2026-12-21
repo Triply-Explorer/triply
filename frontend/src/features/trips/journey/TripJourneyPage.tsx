@@ -4,6 +4,7 @@ import { toApiError } from '../../../lib/api/client.ts'
 import { useAuth } from '../../auth/authContext.ts'
 import { describeTripError } from '../api.ts'
 import { TripPlanner } from '../TripPlanner.tsx'
+import { TriplyAi } from '../../ai/LazyTriplyAi.tsx'
 import { useTrips } from '../tripsContext.ts'
 import {
   MidnightContainer,
@@ -87,6 +88,7 @@ export function TripJourneyPage({ tripId, onBack }: { tripId: string; onBack: ()
   // The day-by-day planner (dialog); closing it re-reads the stops shown in Chapter III.
   const [planOpen, setPlanOpen] = useState(false)
   const [planVersion, setPlanVersion] = useState(0)
+  const [aiOpen, setAiOpen] = useState(false)
 
   // Read the trip from the server: it checks the trip still exists and belongs to the user.
   const refresh = useEffectEvent((signal: AbortSignal) => trips.refresh(tripId, signal))
@@ -191,6 +193,19 @@ export function TripJourneyPage({ tripId, onBack }: { tripId: string; onBack: ()
           tripId={trip.id}
           onClose={() => {
             setPlanOpen(false)
+            setPlanVersion((n) => n + 1)
+          }}
+          onOpenAi={() => {
+            setPlanOpen(false)
+            setAiOpen(true)
+          }}
+        />
+      )}
+      {aiOpen && (
+        <TriplyAi
+          start={{ kind: 'trip', tripId: trip.id }}
+          onClose={() => {
+            setAiOpen(false)
             setPlanVersion((n) => n + 1)
           }}
         />

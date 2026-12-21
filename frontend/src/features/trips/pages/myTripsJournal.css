@@ -1,0 +1,1298 @@
+/*
+ * My Trips as one premium travel journal: the luminous calendar beside the featured journey,
+ * the other journeys below as cinematic cards that enter from the right as they scroll into
+ * view, and the invitation network at the end. Loaded after myTrips.css and atlas.css, and
+ * every rule is scoped to My Trips (.ja-paper, mt-, tc-, ic- classes).
+ *
+ * Palette: deep navy, champagne and muted gold, a little sage.
+ */
+
+/*
+ * Cards slide in from beyond the right edge; MidnightShell's scroller (.mj-scroll) already
+ * hides horizontal overflow, so that never adds a horizontal scrollbar.
+ */
+
+/* ---- The calendar and the featured journey, side by side ---------------------------------- */
+
+.mt-feature-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(1.25rem, 2.4vw, 2rem);
+}
+
+@media (min-width: 1024px) {
+  .mt-feature-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* ---- Calendar: a luminous journal on a starry stage ------------------------------------- */
+
+.ja-paper .tc-calendar-section {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: clamp(1rem, 2.4vw, 1.9rem) clamp(0.85rem, 2.2vw, 1.75rem) clamp(1.25rem, 2.6vw, 2rem);
+  border: 1px solid rgb(224 197 140 / 0.2);
+  border-radius: 1.6rem;
+  background: linear-gradient(160deg, #121d32 0%, #0a1222 55%, #0b1620 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 44px 90px -52px #000;
+}
+
+.tc-stage {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.tc-stage-glow {
+  position: absolute;
+  border-radius: 50%;
+  animation: tc-glow-breathe 11s ease-in-out infinite alternate;
+}
+
+.tc-stage-glow.is-gold {
+  top: 14%;
+  left: 12%;
+  width: 76%;
+  height: 72%;
+  background: radial-gradient(
+    closest-side,
+    rgb(232 205 145 / 0.3),
+    rgb(232 205 145 / 0.08) 55%,
+    transparent
+  );
+}
+
+.tc-stage-glow.is-sage {
+  bottom: -24%;
+  left: -18%;
+  width: 60%;
+  height: 62%;
+  background: radial-gradient(closest-side, rgb(128 158 122 / 0.3), transparent);
+  animation-delay: -4s;
+}
+
+.tc-stage-glow.is-navy {
+  top: -26%;
+  right: -20%;
+  width: 64%;
+  height: 66%;
+  background: radial-gradient(closest-side, rgb(72 108 176 / 0.36), transparent);
+  animation-delay: -7s;
+}
+
+@keyframes tc-glow-breathe {
+  from {
+    opacity: 0.6;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(2%, -2%, 0) scale(1.06);
+  }
+}
+
+.tc-stage-stars,
+.tc-stage-stars::after {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 6% 12%, rgb(255 255 255 / 0.85) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 18% 78%, rgb(255 255 255 / 0.6) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 31% 6%, rgb(255 244 214 / 0.8) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 47% 94%, rgb(255 255 255 / 0.55) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 63% 9%, rgb(255 255 255 / 0.7) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 79% 86%, rgb(255 244 214 / 0.75) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 92% 18%, rgb(255 255 255 / 0.8) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 96% 58%, rgb(255 255 255 / 0.5) 0 0.6px, transparent 1.2px),
+    radial-gradient(circle at 3% 46%, rgb(255 244 214 / 0.6) 0 0.7px, transparent 1.3px);
+  content: '';
+  animation: tc-twinkle 5.5s ease-in-out infinite alternate;
+}
+
+.tc-stage-stars::after {
+  background-image:
+    radial-gradient(circle at 12% 30%, rgb(236 210 150 / 0.85) 0 0.9px, transparent 1.6px),
+    radial-gradient(circle at 26% 94%, rgb(255 255 255 / 0.6) 0 0.6px, transparent 1.2px),
+    radial-gradient(circle at 55% 4%, rgb(236 210 150 / 0.7) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 71% 95%, rgb(255 255 255 / 0.65) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 87% 6%, rgb(236 210 150 / 0.8) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 97% 36%, rgb(255 255 255 / 0.55) 0 0.6px, transparent 1.2px),
+    radial-gradient(circle at 4% 70%, rgb(255 255 255 / 0.6) 0 0.7px, transparent 1.3px);
+  animation-duration: 7s;
+  animation-delay: -3s;
+}
+
+@keyframes tc-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.tc-stage-sweep {
+  position: absolute;
+  inset: -30% -60%;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgb(255 236 196 / 0.06) 48.5%,
+    rgb(255 248 228 / 0.11) 50%,
+    rgb(255 236 196 / 0.05) 51.5%,
+    transparent 58%
+  );
+  transform: translateX(-45%);
+  animation: tc-sweep 15s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+@keyframes tc-sweep {
+  0%,
+  30% {
+    transform: translateX(-45%);
+  }
+  72%,
+  100% {
+    transform: translateX(45%);
+  }
+}
+
+.tc-dust {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6dc 0 30%, rgb(232 205 145 / 0.7) 45%, transparent 72%);
+  box-shadow: 0 0 6px 1px rgb(232 205 145 / 0.35);
+  opacity: 0;
+  animation: tc-dust var(--t) ease-in-out var(--d) infinite;
+}
+
+@keyframes tc-dust {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.6);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.55;
+    transform: translate3d(5px, -12px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-4px, -30px, 0) scale(0.7);
+  }
+}
+
+/* The month, in gold foil between two fine rules. */
+.ja-paper .tc-calendar-heading {
+  position: relative;
+  z-index: 1;
+  justify-content: center;
+  margin-bottom: 0.7rem;
+}
+
+.ja-paper .tc-calendar-controls {
+  gap: 0.9rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.ja-paper .tc-calendar-controls::before,
+.ja-paper .tc-calendar-controls::after {
+  width: clamp(1.5rem, 6vw, 3.5rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(224 197 140 / 0.75));
+  content: '';
+}
+
+.ja-paper .tc-calendar-controls::after {
+  background: linear-gradient(270deg, transparent, rgb(224 197 140 / 0.75));
+}
+
+.ja-paper .tc-calendar-controls p {
+  min-width: 0;
+  background: linear-gradient(100deg, #b8955a, #f6e7c1 42%, #d2b273 68%, #f3e1b4);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.9vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  animation: tc-foil 9s ease-in-out infinite alternate;
+}
+
+@keyframes tc-foil {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* The journal cover: deep sage leather with a gilded edge and a warm glow behind. */
+.ja-paper .tc-calendar-frame {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-inline: auto;
+  padding: 0.45rem;
+  border: 1px solid rgb(224 197 140 / 0.42);
+  border-radius: 1.1rem;
+  background: linear-gradient(140deg, #3b4d43, #24352f 50%, #18262a);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    0 30px 60px -32px #000,
+    0 0 80px -26px rgb(224 197 140 / 0.32),
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+
+@property --tc-gilt-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* A slow glint travelling round the gilded edge (a ring only: the sheet stays clear). */
+.tc-frame-gilt {
+  position: absolute;
+  z-index: 3;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--tc-gilt-angle),
+    transparent 0deg 250deg,
+    rgb(255 236 190 / 0) 268deg,
+    rgb(255 240 200 / 0.95) 300deg,
+    rgb(224 197 140 / 0) 332deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: tc-gilt 10s linear infinite;
+}
+
+@keyframes tc-gilt {
+  to {
+    --tc-gilt-angle: 360deg;
+  }
+}
+
+/* The sheet: warm ivory with a fine gilt line and a soft, deep shadow. */
+.ja-paper .tc-calendar-paper {
+  box-shadow:
+    inset 0 0 0 1px rgb(201 164 92 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -18px 30px -24px rgb(120 96 52 / 0.28),
+    0 16px 28px -20px rgb(0 0 0 / 0.8);
+}
+
+.ja-paper .tc-calendar-selection {
+  position: relative;
+  z-index: 1;
+  border-color: rgb(224 197 140 / 0.24);
+  background: rgb(10 17 30 / 0.66);
+  backdrop-filter: blur(14px);
+}
+
+/* Trip dates: the green pencil circle draws itself, a gold star twinkles beside it. */
+.tc-pencil-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tc-pencil-draw 950ms cubic-bezier(0.65, 0, 0.35, 1) var(--trip-reveal-delay, 0ms)
+    forwards;
+}
+
+@keyframes tc-pencil-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ja-paper .tc-calendar-marked::after {
+  top: -0.16rem;
+  right: -0.1rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 0;
+  background: radial-gradient(circle, #fff8e2 0 18%, #e9cb80 38%, rgb(233 203 128 / 0) 72%);
+  box-shadow: none;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  animation: tc-star-twinkle 3.2s ease-in-out var(--trip-glow-delay, 0s) infinite;
+}
+
+.ja-paper .tc-calendar-marked:hover:not(:disabled)::after {
+  box-shadow: none;
+  opacity: 1;
+}
+
+@keyframes tc-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.55) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.1) rotate(45deg);
+  }
+  60% {
+    opacity: 0.8;
+    transform: scale(0.9) rotate(60deg);
+  }
+}
+
+/* ---- Scroll-driven entrance (featured journey and every card) --------------------------- */
+
+.ja-paper .mt-enter {
+  position: relative;
+  isolation: isolate;
+  opacity: 0;
+  transform: perspective(1600px) translate3d(min(14vw, 150px), 0, -90px) rotateY(-18deg) scale(0.93);
+  transform-origin: 100% 50%;
+  pointer-events: none;
+  /* Leaving: a quick, quiet reset (the element is already out of sight). */
+  transition:
+    opacity 380ms ease,
+    transform 460ms ease;
+}
+
+.ja-paper .mt-enter[data-entered] {
+  opacity: 1;
+  transform: perspective(1600px) translate3d(0, 0, 0) rotateY(0) scale(1);
+  pointer-events: auto;
+  transition:
+    opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1) var(--mt-enter-delay, 0ms),
+    transform 1650ms cubic-bezier(0.16, 1, 0.3, 1) var(--mt-enter-delay, 0ms);
+}
+
+/* Keyboard focus never lands on something invisible. */
+.ja-paper .mt-enter:not([data-entered]):focus-within {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition: none;
+}
+
+/* ---- Shared pills ---------------------------------------------------------------------- */
+
+.mt-pill {
+  display: inline-flex;
+  min-height: 2.6rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0 1.1rem;
+  border: 1px solid rgb(232 220 190 / 0.2);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+  color: #eef1f5;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.mt-pill:hover {
+  border-color: rgb(224 197 140 / 0.5);
+  background: rgb(224 197 140 / 0.12);
+  color: #fff3d6;
+}
+
+.mt-pill-gold {
+  border-color: rgb(255 228 170 / 0.55);
+  background: linear-gradient(135deg, #e6cb8d, #bf9a58);
+  color: #15130d;
+  box-shadow:
+    0 12px 26px -16px rgb(224 190 120 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+.mt-pill-gold:hover {
+  background: linear-gradient(135deg, #f0d79f, #c9a563);
+  color: #15130d;
+  transform: translateY(-1px);
+}
+
+.mt-pill:focus-visible,
+.mt-mem-title button:focus-visible,
+.ic-invite:focus-visible {
+  outline: 2px solid #e2c77f;
+  outline-offset: 3px;
+}
+
+/* ---- The featured journey ------------------------------------------------------------- */
+
+.mt-feature-wrap {
+  height: 100%;
+}
+
+.mt-feature {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  height: 100%;
+  min-height: 32rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  overflow: hidden;
+  padding: clamp(0.9rem, 2vw, 1.4rem);
+  border: 1px solid rgb(224 197 140 / 0.22);
+  border-radius: 1.6rem;
+  background: #0c1424;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 44px 90px -50px #000;
+}
+
+.mt-feature-photo {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+}
+
+.mt-feature-photo img {
+  transform: scale(1.04);
+  transition: transform 2.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mt-feature:hover .mt-feature-photo img {
+  transform: scale(1.08);
+}
+
+/* Each entrance settles the photo from a slow zoom. */
+.mt-enter:not([data-entered]) .mt-feature-photo img {
+  transform: scale(1.16);
+}
+
+.mt-feature-shade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(8 14 27 / 0.5) 0%,
+      rgb(8 14 27 / 0) 28%,
+      rgb(8 14 27 / 0.15) 52%,
+      rgb(8 14 27 / 0.9) 100%
+    ),
+    radial-gradient(80% 60% at 100% 0%, rgb(224 197 140 / 0.16), transparent 70%);
+}
+
+.mt-feature-sheen {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgb(255 240 210 / 0.12) 50%,
+    transparent 62%
+  );
+  transform: translateX(-110%);
+}
+
+.mt-enter[data-entered] .mt-feature-sheen {
+  animation: mt-sheen 2.4s cubic-bezier(0.4, 0, 0.2, 1) 0.6s both;
+}
+
+@keyframes mt-sheen {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+
+/* The countdown (NextDeparture), recoloured in gold and floated on the photo. */
+.mt-feature .mt-feature-countdown {
+  align-self: flex-end;
+  width: min(16.5rem, 100%);
+  gap: 0.75rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 1.15rem;
+  background: rgb(9 15 28 / 0.5);
+  box-shadow:
+    inset 0 0 0 1px rgb(224 197 140 / 0.24),
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 24px 50px -28px #000;
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+}
+
+.mt-feature .mt-departure > p:first-child {
+  color: #e6cf98;
+}
+
+.mt-feature .mt-departure > p:first-child > span {
+  background: #e0c58c;
+}
+
+.mt-feature .mt-departure .mt-display {
+  font-size: 1.9rem;
+}
+
+.mt-feature .mt-departure .bg-gradient-to-r {
+  background-image: linear-gradient(90deg, #b99655, #f0d9a2);
+}
+
+.mt-feature-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: clamp(1.05rem, 2.2vw, 1.55rem);
+  border: 1px solid rgb(232 220 190 / 0.16);
+  border-radius: 1.25rem;
+  background: linear-gradient(150deg, rgb(22 34 54 / 0.6), rgb(9 15 28 / 0.74));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 30px 60px -36px #000;
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+}
+
+.mt-feature-title {
+  color: #f6f1e4;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+  font-weight: 450;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.mt-feature-meta {
+  color: #d9c393;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.mt-feature-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.45rem;
+}
+
+.mt-feature-route li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.mt-feature-route-arrow {
+  color: #c8a96e;
+}
+
+.mt-feature-stop {
+  padding: 0.28rem 0.75rem;
+  border: 1px solid rgb(232 220 190 / 0.18);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+  color: #eef1f5;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.mt-feature-stop small {
+  margin-left: 0.35rem;
+  color: #9fadbf;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.mt-feature-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.2rem;
+}
+
+.mt-feature-credit {
+  position: absolute;
+  top: 0.75rem;
+  left: 1rem;
+  max-width: 45%;
+  font-size: 0.62rem;
+}
+
+/* No ongoing or upcoming trip: a quiet constellation and the way to the next journey. */
+.mt-feature-empty {
+  justify-content: flex-end;
+  background:
+    radial-gradient(70% 60% at 70% 25%, rgb(224 197 140 / 0.14), transparent 70%),
+    radial-gradient(60% 50% at 10% 90%, rgb(110 140 120 / 0.16), transparent 70%),
+    linear-gradient(160deg, #121d31, #0a1222);
+}
+
+.mt-feature-empty-art {
+  position: absolute;
+  z-index: -1;
+  top: 8%;
+  left: 6%;
+  width: 88%;
+  height: auto;
+}
+
+.mt-empty-orbit {
+  fill: none;
+  stroke: rgb(224 197 140 / 0.55);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.012 0.02;
+  animation: mt-empty-drift 40s linear infinite;
+}
+
+.mt-empty-orbit.is-faint {
+  stroke: rgb(255 255 255 / 0.2);
+  animation-direction: reverse;
+}
+
+.mt-empty-node {
+  fill: #9fb0c4;
+}
+
+.mt-empty-node.is-gold {
+  fill: #e0c58c;
+  filter: drop-shadow(0 0 6px #e0c58c);
+}
+
+@keyframes mt-empty-drift {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* ---- The other journeys ----------------------------------------------------------------- */
+
+.mt-memories-section {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.1rem, 2vw, 1.6rem);
+}
+
+.mt-memories-title {
+  color: #f3efe4;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 450;
+  letter-spacing: -0.01em;
+}
+
+.mt-memories {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.4rem, 2.8vw, 2.4rem);
+}
+
+@media (min-width: 768px) {
+  .mt-memories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A second sheet behind each card, for depth. */
+.mt-memories > li::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0.8rem 1rem -0.65rem;
+  border: 1px solid rgb(224 214 190 / 0.08);
+  border-radius: 1.5rem;
+  background: linear-gradient(160deg, rgb(30 44 66 / 0.7), rgb(12 19 32 / 0.8));
+  box-shadow: 0 20px 40px -26px #000;
+  content: '';
+}
+
+.mt-mem {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: 0.6rem;
+  border: 1px solid rgb(224 214 190 / 0.14);
+  border-radius: 1.5rem;
+  background: linear-gradient(155deg, rgb(26 39 60 / 0.82), rgb(10 17 30 / 0.92));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 40px 80px -48px #000;
+  transition:
+    transform 500ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 300ms ease,
+    box-shadow 500ms ease;
+}
+
+.mt-mem:hover,
+.mt-mem:focus-within {
+  border-color: rgb(224 197 140 / 0.34);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 50px 90px -46px #000,
+    0 0 42px -22px rgb(224 197 140 / 0.42);
+  transform: translateY(-4px);
+}
+
+.mt-mem[data-highlighted] {
+  border-color: rgb(224 197 140 / 0.78);
+  box-shadow:
+    0 0 0 2px rgb(224 197 140 / 0.26),
+    0 40px 80px -48px #000;
+}
+
+.mt-mem-photo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 1.05rem;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.mt-mem-photo-button {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+.mt-mem-img {
+  transform: scale(1.03);
+  transition: transform 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mt-mem:hover .mt-mem-img {
+  transform: scale(1.08);
+}
+
+.mt-enter:not([data-entered]) .mt-mem-img {
+  transform: scale(1.16);
+}
+
+.mt-mem-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(7 12 22 / 0.3),
+      transparent 32%,
+      transparent 55%,
+      rgb(7 12 22 / 0.85)
+    ),
+    radial-gradient(90% 70% at 0% 0%, rgb(224 197 140 / 0.12), transparent 60%);
+  pointer-events: none;
+}
+
+.mt-mem-polaroids {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  display: flex;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+
+.mt-polaroid {
+  width: clamp(4rem, 8vw, 5.2rem);
+  padding: 0.28rem 0.28rem 0.2rem;
+  border-radius: 0.35rem;
+  background: #efe6d2;
+  box-shadow: 0 14px 26px -12px rgb(0 0 0 / 0.8);
+  transform: rotate(4deg);
+}
+
+.mt-polaroid[data-tilt='1'] {
+  transform: translateY(0.6rem) rotate(-5deg);
+}
+
+.mt-polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0.15rem;
+  object-fit: cover;
+}
+
+.mt-polaroid figcaption {
+  overflow: hidden;
+  margin-top: 0.15rem;
+  color: #3b3326;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mt-mem-credit {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.75rem;
+  max-width: 52%;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(8 14 25 / 0.55);
+  font-size: 0.6rem;
+  backdrop-filter: blur(6px);
+}
+
+/* The glass panel overlaps the photo's lower edge. */
+.mt-mem-glass {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: -3.4rem 0.7rem 0;
+  padding: 1.1rem 1.2rem 1.15rem;
+  border: 1px solid rgb(240 228 200 / 0.16);
+  border-radius: 1.1rem;
+  background: linear-gradient(150deg, rgb(27 41 63 / 0.72), rgb(11 18 32 / 0.84));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 26px 50px -30px #000;
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.mt-mem-title {
+  color: #f6f1e4;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+  font-weight: 450;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.mt-mem-title button {
+  text-align: left;
+  overflow-wrap: anywhere;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.16em;
+  transition: text-decoration-color 200ms ease;
+}
+
+.mt-mem-title button:hover {
+  text-decoration-color: rgb(224 197 140 / 0.6);
+}
+
+.mt-mem-dates {
+  color: #d9c393;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.mt-mem-route {
+  color: #cdd6e2;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.mt-mem-route svg {
+  color: #c8a96e;
+}
+
+.mt-mem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.4rem;
+}
+
+.mt-mem-actions .mt-pill {
+  min-height: 2.35rem;
+  padding: 0 0.95rem;
+  font-size: 0.8rem;
+}
+
+/* ---- Invite friends: a journey network --------------------------------------------------- */
+
+.ic-surface {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 2.75rem);
+  overflow: hidden;
+  padding: clamp(1.4rem, 3.2vw, 2.6rem) clamp(1.25rem, 3.6vw, 3rem);
+  border: 1px solid rgb(224 197 140 / 0.2);
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(60% 90% at 18% 50%, rgb(224 197 140 / 0.1), transparent 70%),
+    radial-gradient(50% 80% at 100% 0%, rgb(66 98 158 / 0.22), transparent 70%),
+    linear-gradient(150deg, rgb(20 31 50 / 0.9), rgb(8 13 25 / 0.95));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 50px 100px -60px #000;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+@media (min-width: 900px) {
+  .ic-surface {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+}
+
+.ic-light {
+  position: absolute;
+  z-index: -1;
+  inset: -40% -20%;
+  background: linear-gradient(
+    110deg,
+    transparent 40%,
+    rgb(255 236 196 / 0.05) 50%,
+    transparent 60%
+  );
+  pointer-events: none;
+  animation: ic-light 16s ease-in-out infinite alternate;
+}
+
+@keyframes ic-light {
+  from {
+    transform: translateX(-25%);
+  }
+  to {
+    transform: translateX(25%);
+  }
+}
+
+.ic-network {
+  position: relative;
+  width: 100%;
+  max-width: 27rem;
+  aspect-ratio: 360 / 220;
+  margin-inline: auto;
+}
+
+.ic-globe {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.06);
+  stroke-width: 0.8;
+}
+
+.ic-route {
+  fill: none;
+  stroke: url(#ic-route);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.65, 0, 0.35, 1) var(--ic-delay, 0s);
+}
+
+.ic-network.is-on .ic-route {
+  stroke-dashoffset: 0;
+}
+
+.ic-link {
+  fill: none;
+  stroke: rgb(224 197 140 / 0.32);
+  stroke-width: 1;
+  stroke-dasharray: 0.02 0.025;
+  opacity: 0;
+  transition: opacity 1s ease var(--ic-delay, 0s);
+}
+
+.ic-network.is-on .ic-link {
+  opacity: 1;
+}
+
+/* A soft light travelling along each route, one after another. */
+.ic-pulse {
+  fill: none;
+  stroke: #fff1cc;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.06 0.94;
+  stroke-dashoffset: 0.06;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgb(255 226 160 / 0.9));
+}
+
+.ic-network.is-on .ic-pulse {
+  animation: ic-pulse 4.2s cubic-bezier(0.45, 0, 0.25, 1) var(--ic-pulse-delay, 1.6s) infinite;
+}
+
+@keyframes ic-pulse {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 0.06;
+  }
+  10%,
+  70% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -0.94;
+  }
+}
+
+.ic-node {
+  position: absolute;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  transition:
+    opacity 700ms ease var(--ic-delay, 0s),
+    transform 900ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--ic-delay, 0s);
+}
+
+.ic-network.is-on .ic-node {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.ic-you {
+  padding: 4px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgb(224 197 140 / 0.35), transparent 70%);
+  box-shadow:
+    0 0 0 1px rgb(224 197 140 / 0.45),
+    0 0 30px -4px rgb(224 197 140 / 0.55);
+}
+
+/* The avatar's ring and initials in gold (Avatar's own colours are the orange of sharing). */
+.ic-you > span {
+  --tw-ring-color: rgb(224 197 140 / 0.7);
+  background: rgb(224 197 140 / 0.18);
+  color: #f3e1b4;
+}
+
+.ic-you-dot {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #e0c58c;
+}
+
+.ic-seat {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px dashed rgb(224 197 140 / 0.6);
+  border-radius: 50%;
+  background: rgb(12 20 34 / 0.8);
+  color: #e6cf98;
+  box-shadow: 0 0 22px -6px rgb(224 197 140 / 0.45);
+}
+
+.ic-network.is-on .ic-seat {
+  animation: ic-seat-breathe 4.8s ease-in-out calc(var(--ic-delay, 0s) + 1.4s) infinite;
+}
+
+@keyframes ic-seat-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 22px -6px rgb(224 197 140 / 0.45);
+  }
+  50% {
+    box-shadow: 0 0 30px -2px rgb(224 197 140 / 0.75);
+  }
+}
+
+.ic-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.ic-title {
+  color: #f6f1e4;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.4vw, 2.85rem);
+  font-weight: 430;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.ic-title em {
+  color: #e3c98f;
+  font-style: italic;
+}
+
+.ic-lead {
+  max-width: 30rem;
+  color: #b9c4d2;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.ic-invite {
+  display: inline-flex;
+  min-height: 3.1rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 1.5rem;
+  border: 1px solid rgb(255 228 170 / 0.6);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ecd39a, #c4a05f 60%, #b48e4e);
+  color: #16130c;
+  font-size: 0.95rem;
+  font-weight: 800;
+  box-shadow:
+    0 18px 36px -18px rgb(224 190 120 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.5);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    filter 220ms ease;
+}
+
+.ic-invite:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    0 22px 40px -18px rgb(224 190 120 / 1),
+    inset 0 1px 0 rgb(255 255 255 / 0.5);
+  transform: translateY(-2px);
+}
+
+.ic-invite-arrow {
+  transition: transform 220ms ease;
+}
+
+.ic-invite:hover .ic-invite-arrow {
+  transform: translateX(3px);
+}
+
+/* ---- Small screens --------------------------------------------------------------------- */
+
+@media (max-width: 639px) {
+  .mt-feature {
+    min-height: 30rem;
+    border-radius: 1.35rem;
+  }
+
+  .mt-feature .mt-feature-countdown {
+    width: 100%;
+  }
+
+  .mt-mem-glass {
+    margin-inline: 0.45rem;
+    padding: 1rem;
+  }
+
+  .mt-mem-polaroids {
+    gap: 0.3rem;
+  }
+}
+
+/* ---- Reduced motion: everything still, everything shown ----------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ja-paper .mt-enter,
+  .ja-paper .mt-enter[data-entered] {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition: none;
+  }
+
+  .tc-stage-glow,
+  .tc-stage-stars,
+  .tc-stage-stars::after,
+  .tc-stage-sweep,
+  .tc-frame-gilt,
+  .ja-paper .tc-calendar-controls p,
+  .ja-paper .tc-calendar-marked::after,
+  .mt-feature-sheen,
+  .mt-empty-orbit,
+  .ic-light,
+  .ic-network.is-on .ic-pulse,
+  .ic-network.is-on .ic-seat {
+    animation: none !important;
+  }
+
+  .tc-dust,
+  .tc-stage-sweep,
+  .tc-frame-gilt,
+  .mt-feature-sheen,
+  .ic-pulse {
+    display: none;
+  }
+
+  .tc-pencil-stroke {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .ja-paper .tc-calendar-marked::after {
+    opacity: 0.7;
+    transform: none;
+  }
+
+  .mt-feature-photo img,
+  .mt-mem-img,
+  .mt-mem,
+  .mt-pill,
+  .ic-invite,
+  .ic-invite-arrow,
+  .ic-route,
+  .ic-link,
+  .ic-node {
+    transition: none;
+  }
+
+  .mt-feature:hover .mt-feature-photo img,
+  .mt-mem:hover .mt-mem-img,
+  .mt-enter:not([data-entered]) .mt-feature-photo img,
+  .mt-enter:not([data-entered]) .mt-mem-img,
+  .mt-mem:hover,
+  .mt-mem:focus-within,
+  .mt-pill-gold:hover,
+  .ic-invite:hover,
+  .ic-invite:hover .ic-invite-arrow {
+    transform: none;
+  }
+
+  .mt-feature-photo img,
+  .mt-mem-img {
+    transform: none;
+  }
+}

@@ -99,6 +99,24 @@ const envSchema = z.object({
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10_000).default(10),
   // Invitation preview/accept requests (token guessing) and invitation creation per IP per 15 minutes.
   INVITE_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10_000).default(30),
+
+  // Triply AI (Anthropic Claude), called from the backend only. Without ANTHROPIC_API_KEY the
+  // /ai endpoints answer 503 SERVICE_NOT_CONFIGURED and everything else keeps working. The key is
+  // read from this variable only: no other credential source (such as a CLI login) is used.
+  ANTHROPIC_API_KEY: optionalApiKey('ANTHROPIC_API_KEY'),
+  // Model id (https://platform.claude.com/docs/en/about-claude/models/overview). Change it here,
+  // not in code; the model must support structured outputs.
+  ANTHROPIC_MODEL: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9][a-z0-9.-]{2,79}$/, 'ANTHROPIC_MODEL must be a model id such as claude-opus-5-6')
+    .default('claude-opus-5-6'),
+  // How much the model thinks before answering: higher is slower and costs more output tokens.
+  ANTHROPIC_EFFORT: z.enum(['low', 'medium', 'high', 'xhigh', 'max']).default('medium'),
+  // Upper bound for one model call (milliseconds), retries excluded.
+  ANTHROPIC_TIMEOUT_MS: z.coerce.number().int().min(10_000).max(600_000).default(120_000),
+  // Triply AI requests (city suggestions, itinerary generation, chat) per user per 15 minutes.
+  AI_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10_000).default(30),
 });
 
 export type Env = z.infer<typeof envSchema>;

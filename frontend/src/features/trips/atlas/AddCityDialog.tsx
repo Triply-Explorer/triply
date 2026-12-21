@@ -6,6 +6,7 @@ import type { CountryOption, Destination } from '../../destinations/types.ts'
 import { describeTripError } from '../api.ts'
 import { useTrips } from '../tripsContext.ts'
 import { type Trip, type TripDestination, canEditTrip, formatTripDates } from '../types.ts'
+import { CloseIcon, PinIcon } from '../../../components/icons.tsx'
 
 /**
  * "+ Add a City": search the real destinations (GET /destinations, optionally by country),
@@ -123,33 +124,41 @@ export function AddCityDialog({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
-      className="ja-dialog m-auto max-h-[calc(100dvh-1.5rem)] w-[min(36rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain p-0"
+      className="ja-dialog pointer-events-auto m-auto max-h-[calc(100dvh-1.5rem)] w-[min(42rem,calc(100vw-1.5rem))] overflow-hidden rounded-[1.5rem] p-0 text-[#f3f6fb] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.72)] backdrop:bg-navy/55 backdrop:backdrop-blur-sm"
     >
-      <div className="relative flex flex-col gap-5 p-6 sm:p-8">
-        <button type="button" onClick={onClose} className="ja-icon-button absolute top-4 right-4">
-          <span aria-hidden="true">×</span>
+      <div className="relative flex flex-col overflow-hidden">
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 right-4 z-10 flex size-10 items-center justify-center rounded-full text-[#a9b7c9] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+        >
+          <CloseIcon className="size-5" />
           <span className="sr-only">Close</span>
         </button>
-        <div className="flex flex-col gap-1.5 pr-10">
-          <p className="ja-eyebrow">{preset !== null ? preset.name : 'The atlas'}</p>
-          <h2 id={`${id}-title`} className="ja-serif text-[2rem] leading-none">
+        <div className="flex items-center gap-3 border-b border-white/10 bg-white/[0.035] px-4 pt-3 pb-3 pr-16 sm:px-5">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-amber-300/10 text-amber-200 ring-1 ring-amber-100/15">
+            <PinIcon className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="mb-0.5 truncate text-sm font-semibold text-[#9eafc3]">
+              {preset !== null ? preset.name : 'The atlas'}
+            </p>
+            <h2 id={`${id}-title`} className="text-xl font-black leading-tight tracking-tight sm:text-2xl">
             {city === null ? (
-              <>
-                Add a <em>city</em>
-              </>
+              'Add a city'
             ) : (
-              <>
-                Add <em>{city.name}</em>
-              </>
+              `Add ${city.name}`
             )}
-          </h2>
+            </h2>
+          </div>
         </div>
 
+        <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto px-4 py-4 sm:px-5">
         {city === null ? (
           <>
             <div className="flex flex-col gap-2 sm:flex-row">
               <label className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="ja-label">City</span>
+                <span className="text-xs font-bold text-[#b6c2d1]">City</span>
                 <input
                   type="search"
                   autoFocus
@@ -160,7 +169,7 @@ export function AddCityDialog({
                 />
               </label>
               <label className="flex flex-col gap-1 sm:w-44">
-                <span className="ja-label">Country</span>
+                <span className="text-xs font-bold text-[#b6c2d1]">Country</span>
                 <select
                   value={country}
                   onChange={(event) => setCountry(event.target.value)}
@@ -175,11 +184,11 @@ export function AddCityDialog({
                 </select>
               </label>
             </div>
-            <div className="min-h-[14rem]" aria-live="polite" aria-busy={searching}>
+            <div className="mt-2" aria-live="polite" aria-busy={searching}>
               {searching ? (
-                <p className="ja-muted text-sm italic">Searching the atlas…</p>
+                <p className="ja-muted text-sm">Searching the atlas…</p>
               ) : failed !== null ? (
-                <p className="text-sm text-[#b4532a]">The search failed: {failed}</p>
+                <p className="text-sm text-rose-300">The search failed: {failed}</p>
               ) : shown.length === 0 ? (
                 <p className="ja-muted text-sm">
                   {query.trim() === '' && country === ALL_COUNTRIES
@@ -191,7 +200,7 @@ export function AddCityDialog({
                   {shown.map((destination) => (
                     <li key={destination.id}>
                       <button type="button" onClick={() => choose(destination)}>
-                        <span className="ja-serif text-lg">{destination.name}</span>
+                        <span className="text-base font-semibold text-[#f3f6fb]">{destination.name}</span>
                         <span className="ja-muted text-xs">
                           {destination.country} · {destination.latitude.toFixed(2)}°,{' '}
                           {destination.longitude.toFixed(2)}°
@@ -210,7 +219,7 @@ export function AddCityDialog({
             </p>
             {editable.length > 0 && (
               <>
-                <p className="ja-label">Which trip?</p>
+                <p className="text-sm font-bold text-[#b6c2d1]">Which trip?</p>
                 <ul className="flex flex-col gap-2">
                   {[...(preset ? [preset] : []), ...editable.filter((t) => t !== preset)].map(
                     (trip) => {
@@ -218,7 +227,7 @@ export function AddCityDialog({
                       return (
                         <li key={trip.id} className="ja-trip-choice">
                           <span className="min-w-0">
-                            <span className="ja-serif block truncate">{trip.name}</span>
+                            <span className="block truncate font-semibold text-[#f3f6fb]">{trip.name}</span>
                             <span className="ja-muted text-xs">
                               {formatTripDates(trip)} · {trip.destinations.length}{' '}
                               {trip.destinations.length === 1 ? 'city' : 'cities'}
@@ -250,7 +259,7 @@ export function AddCityDialog({
               </p>
             )}
             {error !== null && (
-              <p role="alert" className="text-sm text-[#b4532a]">
+              <p role="alert" className="text-sm text-rose-300">
                 {error}
               </p>
             )}
@@ -268,6 +277,7 @@ export function AddCityDialog({
             </div>
           </div>
         )}
+        </div>
       </div>
     </dialog>
   )

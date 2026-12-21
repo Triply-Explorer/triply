@@ -58,30 +58,27 @@ export function RouteSuggestion({
           type="button"
           disabled={loading || busy}
           onClick={() => void ask()}
-          className="flex h-9 items-center gap-2 self-start rounded-full px-3.5 text-sm font-bold text-brand-text ring-1 ring-brand/30 hover:bg-brand-soft disabled:opacity-50"
+          className="tp-btn-outline flex h-9 items-center gap-2 self-start rounded-full px-3.5 text-sm font-bold disabled:opacity-50"
         >
           <RouteIcon className="size-4" />
           {loading ? 'Checking the route…' : 'Check for a shorter route'}
         </button>
       )}
       {error !== null && (
-        <p role="alert" className="text-sm text-rose-900">
+        <p role="alert" className="tp-error text-sm">
           {error}
         </p>
       )}
       {suggestion !== null && !stale && (
-        <div
-          role="status"
-          className="flex flex-col gap-2 rounded-2xl bg-sky-light/70 p-3 text-sm ring-1 ring-sky"
-        >
+        <div role="status" className="tp-callout flex flex-col gap-2 rounded-2xl p-3 text-sm">
           {suggestion.alreadyBest ? (
-            <p className="font-semibold text-navy">
+            <p className="tp-strong font-semibold">
               No shorter route found. Current distance: {KM.format(suggestion.current.distanceKm)}{' '}
               km in a straight line.
             </p>
           ) : (
             <>
-              <p className="font-semibold text-navy">
+              <p className="tp-strong font-semibold">
                 A shorter order saves about {KM.format(suggestion.savingKm)} km (
                 {KM.format(suggestion.current.distanceKm)} →{' '}
                 {KM.format(suggestion.suggested.distanceKm)} km).
@@ -89,8 +86,8 @@ export function RouteSuggestion({
               <ol className="flex flex-wrap items-center gap-1.5">
                 {suggestion.suggested.order.map((id, index) => (
                   <li key={id} className="flex items-center gap-1.5">
-                    {index > 0 && <ArrowRightIcon className="size-3.5 text-brand" />}
-                    <span className="rounded-full bg-white px-2.5 py-0.5 font-bold ring-1 ring-ink/10">
+                    {index > 0 && <ArrowRightIcon className="tp-arrow size-3.5" />}
+                    <span className="tp-chip rounded-full px-2.5 py-0.5 font-bold">
                       {nameOf(id)}
                     </span>
                   </li>
@@ -105,14 +102,14 @@ export function RouteSuggestion({
                       if (ok) setSuggestion(null)
                     })
                   }}
-                  className="h-9 self-start rounded-full bg-accent px-4 text-sm font-bold text-white hover:bg-accent-strong disabled:opacity-50"
+                  className="tp-btn-gold h-9 self-start rounded-full px-4 text-sm font-bold disabled:opacity-50"
                 >
                   Use this order
                 </button>
               )}
             </>
           )}
-          <p className="text-xs text-ink-muted">
+          <p className="tp-muted text-xs">
             The first city stays the start. Distances are straight lines, not roads.
           </p>
         </div>

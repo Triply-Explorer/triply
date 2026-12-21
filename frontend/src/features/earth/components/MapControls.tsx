@@ -35,7 +35,7 @@ const ROTATION_HINTS: Record<RotationState, string> = {
 }
 
 const roundButton =
-  'flex size-12 items-center justify-center rounded-full bg-white text-navy shadow-[0_8px_22px_-6px_rgb(7_29_64/0.45)] transition-colors hover:bg-sky-light active:bg-sky'
+  'explore-glass-control flex size-12 items-center justify-center rounded-full text-navy transition-colors'
 
 function PillButton({
   label,
@@ -52,7 +52,7 @@ function PillButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex h-12 w-12 items-center justify-center text-navy transition-colors hover:bg-sky-light active:bg-sky"
+      className="explore-glass-control flex h-12 w-12 items-center justify-center text-navy transition-colors"
     >
       {children}
     </button>
@@ -102,12 +102,12 @@ function MapControls({
         )}
         <div
           data-earth-obstacle=""
-          className="pointer-events-auto flex flex-col overflow-hidden rounded-full bg-white shadow-[0_8px_22px_-6px_rgb(7_29_64/0.45)]"
+          className="explore-glass-control-group pointer-events-auto flex flex-col overflow-hidden rounded-full"
         >
           <PillButton label="Zoom in" onClick={onZoomIn}>
             <PlusIcon className="size-[1.35rem]" strokeWidth="2.2" />
           </PillButton>
-          <span aria-hidden="true" className="mx-3 h-px bg-ink/10" />
+          <span aria-hidden="true" className="explore-glass-divider mx-3 h-px" />
           <PillButton label="Zoom out" onClick={onZoomOut}>
             <MinusIcon className="size-[1.35rem]" strokeWidth="2.2" />
           </PillButton>

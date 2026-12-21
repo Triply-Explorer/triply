@@ -59,12 +59,14 @@ export function PlaceSearchField({
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={`${id}-q`} className="text-xs font-bold text-navy">
+      <label htmlFor={`${id}-q`} className="tp-label text-xs font-bold text-navy">
         Find a place{' '}
-        <span className="font-normal text-ink-muted">(optional: fills name and address)</span>
+        <span className="tp-muted font-normal text-ink-muted">
+          (optional: fills name and address)
+        </span>
       </label>
       <div className="relative">
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate" />
+        <SearchIcon className="tp-search-icon pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate" />
         <input
           id={`${id}-q`}
           type="search"
@@ -81,11 +83,11 @@ export function PlaceSearchField({
           placeholder="e.g. Galata Tower, a restaurant, an address"
           autoComplete="off"
           aria-controls={`${id}-list`}
-          className="h-10 w-full rounded-xl border border-ink/15 bg-white pr-3 pl-9 text-sm text-navy placeholder:text-slate focus:border-navy focus:outline-none"
+          className="tp-field h-10 w-full rounded-xl border border-ink/15 bg-white pr-3 pl-9 text-sm text-navy placeholder:text-slate focus:border-navy focus:outline-none"
         />
       </div>
       {state === 'error' && (
-        <p className="text-xs text-rose-900">
+        <p className="tp-error text-xs text-rose-900">
           Search is not working right now; type the place by hand.
         </p>
       )}
@@ -93,13 +95,13 @@ export function PlaceSearchField({
         <ul
           id={`${id}-list`}
           aria-live="polite"
-          className="flex max-h-48 flex-col overflow-y-auto rounded-xl bg-white ring-1 ring-ink/10"
+          className="tp-results flex max-h-48 flex-col overflow-y-auto rounded-xl bg-white ring-1 ring-ink/10"
         >
           {state === 'searching' && results.length === 0 && (
-            <li className="px-3 py-2 text-xs text-ink-muted">Searching…</li>
+            <li className="tp-muted px-3 py-2 text-xs text-ink-muted">Searching…</li>
           )}
           {state === 'done' && results.length === 0 && (
-            <li className="px-3 py-2 text-xs text-ink-muted">No places found.</li>
+            <li className="tp-muted px-3 py-2 text-xs text-ink-muted">No places found.</li>
           )}
           {results.map((place) => (
             <li key={place.id}>
@@ -111,19 +113,23 @@ export function PlaceSearchField({
                   setResults([])
                   setState('idle')
                 }}
-                className="flex w-full items-start gap-2 px-3 py-2 text-left text-sm hover:bg-sky-light"
+                className="tp-result flex w-full items-start gap-2 px-3 py-2 text-left text-sm hover:bg-sky-light"
               >
                 <PinSolidIcon className="mt-0.5 size-4 shrink-0 text-brand" />
                 <span className="min-w-0">
-                  <span className="block truncate font-bold text-navy">{place.name}</span>
+                  <span className="tp-result-name block truncate font-bold text-navy">
+                    {place.name}
+                  </span>
                   {place.address !== null && (
-                    <span className="block truncate text-xs text-ink-muted">{place.address}</span>
+                    <span className="tp-muted block truncate text-xs text-ink-muted">
+                      {place.address}
+                    </span>
                   )}
                 </span>
               </button>
             </li>
           ))}
-          <li className="px-3 py-1 text-[0.65rem] text-ink-muted">
+          <li className="tp-muted px-3 py-1 text-[0.65rem] text-ink-muted">
             © OpenStreetMap contributors · Geoapify
           </li>
         </ul>

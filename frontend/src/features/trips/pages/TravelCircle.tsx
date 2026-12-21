@@ -1,140 +1,114 @@
 import { type CSSProperties, useEffect, useId, useRef, useState } from 'react'
 import { ArrowRightIcon, CloseIcon, PlusIcon } from '../../../components/icons.tsx'
-import { LogoEarth } from '../../../components/brand/Logo.tsx'
 import { useAuth } from '../../auth/authContext.ts'
 import { Avatar, TravelTogetherDialog } from '../sharing/TravelTogether.tsx'
 import { useTravellers } from '../sharing/useTravellers.ts'
 import { useTrips } from '../tripsContext.ts'
 import { type Trip, formatTripDates, isTripOwner, tripStatus } from '../types.ts'
-import { useInView } from './midnightMotion.ts'
-import { PlaneGlyph, mjPrimary } from './midnightUi.tsx'
+import { useReducedMotion } from './midnightMotion.ts'
 import { RouteLine, StatusChip, TripPhoto } from './TripCard.tsx'
 import './travelCircle.css'
 
-/** Where the travellers sit on the outer orbit (degrees, clockwise from the top). */
-const OUTER = [18, 92, 160, 228, 300]
-/** The light lines between them: around the circle, and from "you" across it. */
-const LINKS: [number, number][] = [
-  [0, 1],
-  [1, 2],
-  [2, 3],
-  [3, 4],
-  [4, 0],
-  [0, 2],
-  [0, 3],
+/** You, on the left of the network (in the drawing's 360 × 220 box). */
+const YOU = { x: 74, y: 112 }
+/** The open seats a friend can take: an invitation not sent yet, not a person. */
+const SEATS = [
+  { x: 262, y: 44 },
+  { x: 312, y: 122 },
+  { x: 236, y: 190 },
 ]
-
-const onRing = (degrees: number, radius = 50): [number, number] => {
-  const radians = (degrees * Math.PI) / 180
-  return [radius * Math.sin(radians), -radius * Math.cos(radians)]
-}
-
-/** A traveller of the circle: a symbol, not a person (nobody is shown who is not real). */
-function TravellerGlyph({ variant }: { variant: number }) {
-  if (variant === 3) return <PlaneGlyph className="size-[55%] text-[#FFD2AD]" />
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[52%]" fill="currentColor">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 20.5c0-4.1 3.6-6.9 8-6.9s8 2.8 8 6.9c0 .3-.2.5-.5.5h-15a.5.5 0 0 1-.5-.5Z" />
-    </svg>
-  )
-}
+/** Routes from you to each seat, then the faint links between the seats. */
+const ROUTES = [
+  'M74 112C128 46 196 34 262 44',
+  'M74 112C160 100 238 104 312 122',
+  'M74 112C120 176 176 196 236 190',
+]
+const LINKS = ['M262 44C300 64 314 92 312 122', 'M312 122C296 158 270 182 236 190']
 
 /**
- * The orbit: the TRIPLY Earth at the centre, travellers circling it on two orbits, joined
- * by thin amber light. It moves once when it comes into view and drifts a little further
- * while hovered, then rests: never a loop.
+ * The journey network: you, joined by gold routes to open seats waiting for your friends.
+ * The routes draw themselves once the section comes into view; then a soft light travels
+ * along them. Decorative only (the section's text says what it is).
  */
-function CircleOrbit() {
+function JourneyNetwork({ active }: { active: boolean }) {
   const { user } = useAuth()
-  const [ref, inView] = useInView<HTMLDivElement>()
-  const points = OUTER.map((angle) => onRing(angle))
+  const percent = (value: number, of: number) => `${(value / of) * 100}%`
   return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      className={`tc-orbit relative mx-auto aspect-square w-full max-w-[19rem] sm:max-w-[23rem] ${inView ? 'tc-on' : ''}`}
-    >
-      <div className="tc-glow absolute inset-[12%] rounded-full" />
-      <div className="tc-ring absolute inset-[6%] rounded-full" />
-      <div className="tc-ring tc-ring-inner absolute inset-[27%] rounded-full" />
-
-      {/* The inner orbit: two small lights. */}
-      <div className="tc-spin-inner absolute inset-[27%]">
-        {[70, 250].map((angle, index) => (
-          <span
-            key={angle}
-            className="tc-seat absolute inset-0"
-            style={{ '--a': `${angle}deg`, '--i': index + 5 } as CSSProperties}
-          >
-            <span className="tc-spark absolute top-0 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full" />
-          </span>
+    <div aria-hidden="true" className={`ic-network ${active ? 'is-on' : ''}`}>
+      <svg viewBox="0 0 360 220" className="absolute inset-0 size-full overflow-visible">
+        <defs>
+          <linearGradient id="ic-route" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#f3dfae" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#c8a96e" stopOpacity="0.35" />
+          </linearGradient>
+          <radialGradient id="ic-halo">
+            <stop offset="0%" stopColor="#e0c58c" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#e0c58c" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        {/* A faint globe behind the routes. */}
+        <g className="ic-globe">
+          <ellipse cx="190" cy="112" rx="168" ry="98" />
+          <ellipse cx="190" cy="112" rx="112" ry="98" />
+          <ellipse cx="190" cy="112" rx="52" ry="98" />
+          <path d="M22 112h336M40 62h300M40 162h300" />
+        </g>
+        <circle cx={YOU.x} cy={YOU.y} r="58" fill="url(#ic-halo)" />
+        {LINKS.map((d, index) => (
+          <path
+            key={d}
+            d={d}
+            pathLength={1}
+            className="ic-link"
+            style={{ '--ic-delay': `${0.9 + index * 0.15}s` } as CSSProperties}
+          />
         ))}
-      </div>
-
-      {/* The outer orbit: the travellers and the light between them. */}
-      <div className="tc-spin absolute inset-[6%]">
-        <svg viewBox="-50 -50 100 100" className="absolute inset-0 size-full overflow-visible">
-          <defs>
-            <linearGradient id="tc-line" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#FFB27A" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="#F47721" stopOpacity="0.25" />
-            </linearGradient>
-          </defs>
-          {LINKS.map(([from, to], index) => {
-            const [x1, y1] = points[from] ?? [0, 0]
-            const [x2, y2] = points[to] ?? [0, 0]
-            return (
-              <line
-                key={`${from}-${to}`}
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                pathLength={1}
-                className={`tc-line ${index > 4 ? 'tc-line-cross' : ''}`}
-                style={{ '--i': index } as CSSProperties}
-              />
-            )
-          })}
-        </svg>
-        {OUTER.map((angle, index) => (
-          <span
-            key={angle}
-            className="tc-seat absolute inset-0"
-            style={{ '--a': `${angle}deg`, '--i': index } as CSSProperties}
-          >
-            <span className="tc-traveller absolute top-0 left-1/2">
-              <span className="tc-pop">
-                {index === 0 && user !== null ? (
-                  <span className="tc-you block rounded-full">
-                    <Avatar
-                      member={{
-                        displayName: user.displayName,
-                        avatarUrl: user.avatarUrl,
-                        role: 'owner',
-                      }}
-                      className="size-12 text-sm sm:size-14"
-                    />
-                  </span>
-                ) : (
-                  <span
-                    className={`tc-symbol flex size-10 items-center justify-center rounded-full sm:size-11 ${index % 2 === 0 ? 'tc-symbol-warm' : ''}`}
-                  >
-                    <TravellerGlyph variant={index} />
-                  </span>
-                )}
-              </span>
-            </span>
-          </span>
+        {ROUTES.map((d, index) => (
+          <g key={d}>
+            <path
+              d={d}
+              pathLength={1}
+              className="ic-route"
+              style={{ '--ic-delay': `${0.15 + index * 0.18}s` } as CSSProperties}
+            />
+            <path
+              d={d}
+              pathLength={1}
+              className="ic-pulse"
+              style={{ '--ic-pulse-delay': `${1.6 + index * 1.3}s` } as CSSProperties}
+            />
+          </g>
         ))}
-      </div>
+      </svg>
 
-      <div className="absolute inset-0 flex items-center justify-center">
-        <span className="tc-earth rounded-full">
-          <LogoEarth className="size-24 sm:size-28" />
+      <span
+        className="ic-node ic-you"
+        style={{ left: percent(YOU.x, 360), top: percent(YOU.y, 220) }}
+      >
+        {user !== null ? (
+          <Avatar
+            member={{ displayName: user.displayName, avatarUrl: user.avatarUrl, role: 'owner' }}
+            className="size-14 text-sm"
+          />
+        ) : (
+          <span className="ic-you-dot" />
+        )}
+      </span>
+      {SEATS.map((seat, index) => (
+        <span
+          key={`${seat.x}-${seat.y}`}
+          className="ic-node ic-seat"
+          style={
+            {
+              left: percent(seat.x, 360),
+              top: percent(seat.y, 220),
+              '--ic-delay': `${0.55 + index * 0.18}s`,
+            } as CSSProperties
+          }
+        >
+          <PlusIcon className="size-4" strokeWidth="2.4" />
         </span>
-      </div>
+      ))}
     </div>
   )
 }
@@ -255,6 +229,9 @@ function InviteFor({ trip, onClose }: { trip: Trip; onClose: () => void }) {
  */
 export function TravelCircle({ trips, onCreate }: { trips: Trip[]; onCreate: () => void }) {
   const context = useTrips()
+  const sectionRef = useRef<HTMLElement>(null)
+  const reducedMotion = useReducedMotion()
+  const [ready, setReady] = useState(reducedMotion)
   const [step, setStep] = useState<{ kind: 'pick' } | { kind: 'invite'; tripId: string } | null>(
     null,
   )
@@ -267,6 +244,34 @@ export function TravelCircle({ trips, onCreate }: { trips: Trip[]; onCreate: () 
       : null
   const shared = trips.length - trips.filter(isTripOwner).length
 
+  // Without motion, or without IntersectionObserver, the section is revealed at once. Set during
+  // render rather than in an effect; once revealed it stays revealed (ready never goes back).
+  if (!ready && (reducedMotion || typeof IntersectionObserver === 'undefined')) setReady(true)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (section === null || ready) return
+
+    let observer: IntersectionObserver | null = null
+    try {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.12)) {
+            setReady(true)
+            observer?.disconnect()
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+      )
+      observer.observe(section)
+    } catch {
+      observer?.disconnect()
+      // The observer could not start: reveal anyway (queued, as the effect body may not set state).
+      queueMicrotask(() => setReady(true))
+    }
+    return () => observer?.disconnect()
+  }, [ready, reducedMotion])
+
   function invite() {
     if (only !== undefined) setStep({ kind: 'invite', tripId: only.id })
     else setStep({ kind: 'pick' })
@@ -274,58 +279,50 @@ export function TravelCircle({ trips, onCreate }: { trips: Trip[]; onCreate: () 
 
   return (
     <section
+      ref={sectionRef}
+      data-ready={ready ? '' : undefined}
       aria-labelledby="travel-circle-title"
-      className="tc-surface mt-rise relative isolate grid items-center gap-8 overflow-hidden rounded-[2rem] px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 lg:px-14 lg:py-14"
+      className="ic-surface"
     >
-      <div aria-hidden="true" className="tc-stars pointer-events-none absolute inset-0 -z-10" />
-      <CircleOrbit />
-      <div className="flex flex-col items-start gap-5 text-left">
-        <p className="flex items-center gap-3 text-[0.7rem] font-extrabold tracking-[0.3em] text-[#FF9A52] uppercase">
-          <span aria-hidden="true" className="h-px w-8 bg-[#F47721]/70" />
-          Travel circle
-        </p>
-        <h2
-          id="travel-circle-title"
-          className="mt-display text-[clamp(2.3rem,4.6vw,3.9rem)] leading-[0.98] font-medium tracking-[-0.015em] text-[#F4F7FC]"
-        >
-          Travel is better <span className="mt-italic text-[#FFB27A]">together.</span>
+      <span aria-hidden="true" className="ic-light" />
+      <JourneyNetwork active={ready} />
+      <div className="ic-copy">
+        <h2 id="travel-circle-title" className="ic-title">
+          {only !== undefined ? (
+            <>
+              Invite friends to <em>{only.name}</em>
+            </>
+          ) : (
+            <>
+              Invite friends <em>along</em>
+            </>
+          )}
         </h2>
-        <p className="max-w-md text-base leading-7 text-[#C9D3E1] sm:text-lg">
-          Bring your travel circle into your next adventure.
-        </p>
         {ownAll.length > 0 ? (
-          <div className="flex flex-col items-start gap-3 pt-1">
-            <button type="button" onClick={invite} className={`${mjPrimary} h-13 px-7`}>
-              <PeopleIcon />
-              Invite Friends
-            </button>
-            <p className="max-w-md text-sm leading-6 text-[#9AAAC0]">
-              {only !== undefined ? (
-                <>
-                  A private link to{' '}
-                  <span className="font-semibold text-[#F4F7FC]">{only.name}</span>: friends join as
-                  editors or viewers, and you can withdraw it any time.
-                </>
-              ) : (
-                <>
-                  Choose one of your {ownAll.length} trips, then share a private link: friends join
-                  as editors or viewers.
-                </>
-              )}
+          <>
+            <p className="ic-lead">
+              {only !== undefined
+                ? 'One private link: they join as editors or viewers, and you can withdraw it any time.'
+                : `Choose one of your ${ownAll.length} trips, then share a private link: friends join as editors or viewers.`}
             </p>
-          </div>
+            <button type="button" onClick={invite} className="ic-invite">
+              <PeopleIcon />
+              Invite friends
+              <ArrowRightIcon className="ic-invite-arrow size-4" strokeWidth="2.4" />
+            </button>
+          </>
         ) : (
-          <div className="tc-empty flex max-w-md flex-col items-start gap-3 rounded-[1.4rem] p-5">
-            <p className="text-sm leading-6 text-[#C9D3E1]">
+          <>
+            <p className="ic-lead">
               {shared > 0
                 ? 'Only a trip’s owner can invite friends to it. Plan a trip of your own and your circle can join it.'
                 : 'Plan a trip first: then invite your friends to it with a private link.'}
             </p>
-            <button type="button" onClick={onCreate} className={`${mjPrimary} h-11`}>
+            <button type="button" onClick={onCreate} className="ic-invite">
               <PlusIcon className="size-4" strokeWidth="2.6" />
               Plan a trip
             </button>
-          </div>
+          </>
         )}
       </div>
 

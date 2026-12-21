@@ -66,6 +66,45 @@ export function useInView<T extends Element>(): [RefObject<T | null>, boolean] {
   return [ref, inView]
 }
 
+/** How much of an element must show before its entrance starts. */
+const ENTRANCE_RATIO = 0.16
+
+/**
+ * A scroll-driven entrance that replays: true while the element is on screen inside the
+ * page's scroller (.mj-scroll), false again once it has left it completely, so scrolling it
+ * back in plays the entrance again (up or down). No visited set: the state lives in the
+ * observer alone. Nothing is observed until `ready` (My Trips' opening video has finished).
+ * With reduced motion, or without IntersectionObserver, it is always true.
+ */
+export function useScrollEntrance<T extends Element>(
+  ready: boolean,
+): [RefObject<T | null>, boolean] {
+  const ref = useRef<T>(null)
+  const reduced = useReducedMotion()
+  const supported = typeof IntersectionObserver !== 'undefined'
+  const [inView, setInView] = useState(false)
+  useEffect(() => {
+    const element = ref.current
+    if (element === null || reduced || !ready || !supported) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          // Two thresholds give a little hysteresis: in at 16 %, out only when fully gone.
+          if (!entry.isIntersecting) setInView(false)
+          else if (entry.intersectionRatio >= ENTRANCE_RATIO) setInView(true)
+        }
+      },
+      { root: element.closest('.mj-scroll'), threshold: [0, ENTRANCE_RATIO] },
+    )
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+      setInView(false)
+    }
+  }, [reduced, ready, supported])
+  return [ref, reduced || !supported || (ready && inView)]
+}
+
 /** Counts from 0 (or the last shown value) up to `target` once `active`, easing out. */
 export function useCountUp(target: number, active: boolean, duration = 1400): number {
   const reduced = useReducedMotion()
