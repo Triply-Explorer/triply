@@ -2,12 +2,16 @@ import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'rea
 import { ApiError } from '../../lib/api/client.ts'
 import {
   type AuthSession,
+  type ProfileChanges,
   login,
   logout,
   refreshSession,
   register as registerAccount,
   type UserProfile,
+  changePassword as changePasswordRequest,
   deleteAccount as deleteAccountRequest,
+  logoutEverywhere,
+  updateProfile as updateProfileRequest,
 } from './api.ts'
 import { AuthContext, type AuthDialogMode, type AuthStatus } from './authContext.ts'
 import AuthDialog from './AuthDialog.tsx'
@@ -137,6 +141,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } finally {
         clearSession()
       }
+    },
+    updateProfile: async (changes: ProfileChanges) => {
+      const profile = await withToken((token) => updateProfileRequest(token, changes))
+      setUser((current) => (current?.id === profile.id ? profile : current))
+    },
+    changePassword: async (currentPassword: string, newPassword: string) => {
+      await withToken((token) => changePasswordRequest(token, currentPassword, newPassword))
+      clearSession()
+    },
+    signOutEverywhere: async () => {
+      await withToken((token) => logoutEverywhere(token))
+      clearSession()
     },
     deleteAccount: async (password: string) => {
       await withToken((token) => deleteAccountRequest(token, password))

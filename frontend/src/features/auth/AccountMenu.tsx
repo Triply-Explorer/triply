@@ -10,6 +10,7 @@ import {
 import type { DashboardSection } from '../../app/experience.ts'
 import type { NavVariant } from '../../components/layout/Navbar.tsx'
 import { initialsOf, useAuth } from './authContext.ts'
+import AccountSettingsDialog from './AccountSettingsDialog.tsx'
 import DeleteAccountDialog from './DeleteAccountDialog.tsx'
 
 interface AccountMenuProps {
@@ -26,6 +27,7 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
   const { status, user, openDialog, signOut } = useAuth()
   const [open, setOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [settings, setSettings] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
@@ -189,6 +191,16 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
                   <button
                     type="button"
                     className={itemClass}
+                    onClick={() => choose(() => setSettings(true))}
+                  >
+                    <UserIcon className="size-5 text-slate" />
+                    Account settings
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className={itemClass}
                     onClick={() => choose(() => void signOut())}
                   >
                     <LogOutIcon className={`size-5 ${night ? 'text-[#9AAAC0]' : 'text-slate'}`} />
@@ -230,6 +242,7 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
           )}
         </div>
       )}
+      {signedIn && settings && <AccountSettingsDialog onClose={() => setSettings(false)} />}
       {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
     </div>
   )
