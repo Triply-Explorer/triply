@@ -49,6 +49,10 @@ import { filterSaved, savedStatus } from '../features/favorites/savedFilter.ts'
 import CountryPanel from '../features/countries/CountryPanel.tsx'
 import { HomeHero } from '../features/home/HomeHero.tsx'
 import { usePassport } from '../features/passport/passportContext.ts'
+import { SpinResultCard } from '../features/spin/SpinResultCard.tsx'
+import { SpinTheWorldButton } from '../features/spin/SpinTheWorldButton.tsx'
+import { spinTripRequest } from '../features/spin/spinTheWorld.ts'
+import { useSpinTheWorld } from '../features/spin/useSpinTheWorld.ts'
 import { useReducedMotion } from '../features/trips/pages/midnightMotion.ts'
 import { SpaceTransition } from '../features/trips/pages/SpaceTransition.tsx'
 import { useTrips } from '../features/trips/tripsContext.ts'
@@ -263,6 +267,17 @@ function ExperiencePage() {
   // Day & night on the Explore globe (the real sun); on unless the user switched it off.
   const [dayNight, setDayNight] = useState(isDayNightOn)
   const [spinError, setSpinError] = useState<string | null>(null)
+  // Spin the World (Explore): the globe spins onto a random country and offers to plan a trip.
+  const worldSpin = useSpinTheWorld(
+    (code) => earthRef.current?.spinToCountry(code) ?? Promise.resolve(),
+  )
+  const worldSpinState = worldSpin.state
+  const worldSpinning = worldSpinState.phase === 'spinning'
+  const worldCountry =
+    worldSpinState.phase === 'spinning' || worldSpinState.phase === 'result'
+      ? worldSpinState.country
+      : null
+  const worldResult = worldSpinState.phase === 'result' ? worldSpinState.country : null
 
   // Search starts 300 ms after the user stops typing; clearing the box applies immediately.
   const typedText = cleanQuery(query)
@@ -316,7 +331,9 @@ function ExperiencePage() {
     mapView === 'street' && mode === 'destination' && selectedDestination !== null
   // In Explore the Earth keeps turning; it holds still only while the user types a search
   // or reads a country card. An open results panel or a country filter does not stop it.
-  const rotationBlocked = mode !== 'explore' || searchFocused || countryCard !== null
+  // Spin the World turns the globe itself and then holds it on the chosen country.
+  const rotationBlocked =
+    mode !== 'explore' || searchFocused || countryCard !== null || worldCountry !== null
 
   let heading = 'Search results'
   if (featured) heading = 'Featured destinations'
@@ -352,7 +369,10 @@ function ExperiencePage() {
 
   function show(next: Partial<ExperienceState> & Pick<ExperienceState, 'mode'>) {
     setMapView('satellite')
-    if (next.mode !== 'explore') setCountryCard(null)
+    if (next.mode !== 'explore') {
+      setCountryCard(null)
+      worldSpin.reset()
+    }
     go({ city: null, section: experience.section, trip: null, ...next })
   }
 
@@ -416,6 +436,7 @@ function ExperiencePage() {
   /** A click on a country: its card opens at once (replacing a city card) and the camera flies there. */
   function handleCountryPickOnGlobe(code: string | null, name: string) {
     if (code === null) return
+    worldSpin.reset()
     if (countryOptions.some((option) => option.code === code)) {
       selectCountry(code, true)
     } else {
@@ -438,7 +459,8 @@ function ExperiencePage() {
 
   /** "Spin the globe": the Earth spins while the server picks a destination, then flies there. */
   async function handleSpin() {
-    if (spinning) return
+    // One globe animation at a time: Spin the World may be turning the Earth already.
+    if (spinning || worldSpinning) return
     setSpinning(true)
     setSpinError(null)
     try {
@@ -452,6 +474,26 @@ function ExperiencePage() {
     } finally {
       setSpinning(false)
     }
+  }
+
+  /** "Spin the World": the result card replaces a country card; the phone's results sheet closes. */
+  function handleSpinTheWorld() {
+    if (spinning) return
+    setSpinError(null)
+    setCountryCard(null)
+    if (isPhone()) setPanelOpen(false)
+    worldSpin.spin(countryOptions)
+  }
+
+  /**
+   * "Plan This Trip": My Trips opens with the existing trip planner, prefilled with the
+   * country and its suggested cities. Nothing is saved until the user creates the trip.
+   */
+  function handlePlanSpunTrip(cities: Destination[]) {
+    if (worldResult === null) return
+    const request = spinTripRequest(worldResult, cities)
+    show({ mode: 'dashboard', section: 'trips' })
+    trips.openPlanner(request)
   }
 
   function handleReset() {
@@ -559,7 +601,9 @@ function ExperiencePage() {
             onActivate={() => show({ mode: 'explore' })}
             countries={countryOptions}
             selectedCountryCode={
-              countryCard?.code ?? (countryCode === ALL_COUNTRIES ? null : countryCode)
+              countryCard?.code ??
+              worldResult?.code ??
+              (countryCode === ALL_COUNTRIES ? null : countryCode)
             }
             selectedDestination={selectedDestination}
             onCountryPick={handleCountryPickOnGlobe}
@@ -742,6 +786,58 @@ function ExperiencePage() {
               : undefined
           }
         />
+      )}
+
+      {mode === 'explore' && (
+        <SpinTheWorldButton
+          spinning={worldSpinning}
+          disabled={spinning}
+          onSpin={handleSpinTheWorld}
+          hideOnPhone={panelOpen || countryCard !== null || worldResult !== null}
+        />
+      )}
+
+      {mode === 'explore' && (
+        <p role="status" className="sr-only">
+          {worldSpinning
+            ? 'Spinning the world…'
+            : worldResult !== null
+              ? `The globe stopped on ${worldResult.name}.`
+              : ''}
+        </p>
+      )}
+
+      {mode === 'explore' && worldSpinState.phase === 'error' && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
+          <p
+            role="alert"
+            className="pointer-events-auto rounded-full bg-white px-4 py-2 text-sm font-semibold text-rose-900 shadow-lg"
+          >
+            {worldSpinState.message}
+          </p>
+        </div>
+      )}
+
+      {mode === 'explore' && countryCard === null && worldCountry !== null && (
+        <div
+          data-earth-obstacle=""
+          hidden={worldResult === null}
+          className="fixed inset-x-0 bottom-0 z-30 flex max-h-[60dvh] flex-col p-2 sm:absolute sm:inset-x-auto sm:top-[5.75rem] sm:bottom-auto sm:left-4 sm:max-h-[calc(100dvh-6.75rem)] sm:w-[min(36vw,25rem)] sm:min-w-[21rem] sm:p-0"
+        >
+          <SpinResultCard
+            key={worldCountry.code}
+            country={worldCountry}
+            revealed={worldResult !== null}
+            onPlan={handlePlanSpunTrip}
+            onSpinAgain={handleSpinTheWorld}
+            onClose={() => {
+              worldSpin.reset()
+              requestAnimationFrame(() =>
+                document.querySelector<HTMLElement>('[data-spin-world]')?.focus(),
+              )
+            }}
+          />
+        </div>
       )}
 
       {mode === 'explore' && countryCard !== null && (

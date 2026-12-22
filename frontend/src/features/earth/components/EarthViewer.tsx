@@ -264,6 +264,7 @@ function EarthViewer({
       },
       focus: () => hostRef.current?.focus(),
       spin: () => controllerRef.current?.spin() ?? Promise.resolve(),
+      spinToCountry: (code) => controllerRef.current?.spinToCountry(code) ?? Promise.resolve(),
     }),
     [],
   )

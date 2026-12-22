@@ -21,6 +21,7 @@ import { ALL_COUNTRIES } from '../destinations/filtering.ts'
 import { useCountryCities } from '../countries/api.ts'
 import { useDestinations } from '../destinations/hooks/useDestinations.ts'
 import { describeTripError } from './api.ts'
+import { initialDraftCities } from './plannerDraft.ts'
 import { type PlannerRequest, useTrips } from './tripsContext.ts'
 import {
   formatTripDates,
@@ -257,6 +258,8 @@ function CountrySuggestions({
   const list = (result.data?.items ?? [])
     .filter((item) => !exclude.has(item.id))
     .slice(0, SUGGESTION_COUNT)
+  // Every suggestion is already in the trip (e.g. a prefilled draft): nothing left to offer.
+  if (result.data !== null && list.length === 0) return null
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-xs font-semibold text-ink-muted">Suggested in {country.name}</p>
@@ -288,11 +291,14 @@ function CountrySuggestions({
 function CreateTrip({
   initial,
   country,
+  prefilled,
   onCreated,
   onCancel,
 }: {
   initial?: PickedCity
   country?: { code: string; name: string }
+  /** Cities the draft starts with (still editable); nothing is saved before "Create trip". */
+  prefilled?: PickedCity[]
   onCreated: (trip: Trip) => void
   onCancel: () => void
 }) {
@@ -302,7 +308,7 @@ function CreateTrip({
     startDate: '',
     endDate: '',
   })
-  const [cities, setCities] = useState<PickedCity[]>(initial ? [initial] : [])
+  const [cities, setCities] = useState<PickedCity[]>(() => initialDraftCities(initial, prefilled))
   const [submitted, setSubmitted] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -708,6 +714,7 @@ function TripDialog({ request, onClose }: TripDialogProps) {
           <CreateTrip
             initial={request.destination}
             country={request.country}
+            prefilled={request.cities}
             onCancel={onClose}
             onCreated={(trip) => trips.completeSave(trip, 'created')}
           />
