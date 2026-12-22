@@ -15,14 +15,16 @@ import type {
   ApplyItineraryBody,
   CitySuggestionsBody,
   GenerateItineraryBody,
+  Preferences,
 } from '../../validators/ai.validators.js';
 import { MAX_TRIP_NAME_LENGTH } from '../../validators/trip.validators.js';
-import { dateOfDay, dayCountOf, insertStopTx } from '../itinerary.service.js';
+import { dateOfDay, dayCountOf, insertStopsTx } from '../itinerary.service.js';
 import { distanceKm } from '../routeSuggestion.service.js';
 import { findTripFor, insertTripTx } from '../trip.service.js';
 import {
   type Candidate,
   type CandidateCategory,
+  type CandidateSet,
   type CityInfo,
   describeCandidates,
   loadCandidates,
@@ -338,9 +340,21 @@ export function resolveDraft(
   };
 }
 
-export async function generateItinerary(userId: string, body: GenerateItineraryBody): Promise<ItineraryPreview> {
-  const cities = await loadCities(body.cities);
-  const candidates = await loadCandidates(cities);
+/**
+ * Asks the model for a day-by-day plan of these cities and dates and resolves it against the
+ * candidates (resolveDraft). Shared by new trips (generateItinerary) and saved trips
+ * (planTripItinerary in tripAssistant.service). `instructions` are extra lines for the request.
+ */
+export async function draftItinerary(input: {
+  cities: CityInfo[];
+  candidates: CandidateSet;
+  startDate: string;
+  endDate: string;
+  name?: string;
+  preferences?: Preferences;
+  instructions?: string[];
+}): Promise<{ draft: ItineraryDraft; skipped: string[] }> {
+  const { cities, candidates, startDate, endDate } = input;
   if (candidates.list.length === 0) {
     throw new AppError(
       'No verified places are available for these destinations right now. Please try again later.',
@@ -348,7 +362,7 @@ export async function generateItinerary(userId: string, body: GenerateItineraryB
       'AI_UNAVAILABLE',
     );
   }
-  const dayCount = dayCountOf(body.startDate, body.endDate);
+  const dayCount = dayCountOf(startDate, endDate);
   const output = await aiProvider().generateStructured({
     system: ITINERARY_SYSTEM,
     schema: itineraryOutputSchema,
@@ -356,10 +370,11 @@ export async function generateItinerary(userId: string, body: GenerateItineraryB
       {
         role: 'user',
         content: [
-          `Trip: ${dayCount} day${dayCount === 1 ? '' : 's'}, ${body.startDate} to ${body.endDate}.`,
+          `Trip: ${dayCount} day${dayCount === 1 ? '' : 's'}, ${startDate} to ${endDate}.`,
           `Destinations in the traveller's order: ${cities.map((city) => `${city.name} (${city.slug})`).join(', ')}`,
-          body.name ? `Trip name chosen by the traveller: ${body.name}` : '',
-          describePreferences(body.preferences),
+          input.name ? `Trip name chosen by the traveller: ${input.name}` : '',
+          ...(input.instructions ?? []),
+          describePreferences(input.preferences),
           describeLegs(legsOf(cities)),
           `Candidates (ref | category | name | coordinates | address | description):\n\n${describeCandidates(cities, candidates)}`,
         ]
@@ -368,12 +383,25 @@ export async function generateItinerary(userId: string, body: GenerateItineraryB
       },
     ],
   });
-  const { draft, skipped } = resolveDraft(output, {
+  return resolveDraft(output, {
     cities,
     candidates: candidates.byRef,
+    startDate,
+    endDate,
+    ...(input.name === undefined ? {} : { name: input.name }),
+  });
+}
+
+export async function generateItinerary(userId: string, body: GenerateItineraryBody): Promise<ItineraryPreview> {
+  const cities = await loadCities(body.cities);
+  const candidates = await loadCandidates(cities);
+  const { draft, skipped } = await draftItinerary({
+    cities,
+    candidates,
     startDate: body.startDate,
     endDate: body.endDate,
     ...(body.name === undefined ? {} : { name: body.name }),
+    ...(body.preferences === undefined ? {} : { preferences: body.preferences }),
   });
   const { proposalId, expiresAt } = store.put(userId, draft);
   return { proposalId, expiresAt, draft, skipped, placesUnavailable: candidates.placesUnavailable, aiGenerated: true };
@@ -394,10 +422,11 @@ export function applyItinerary(userId: string, proposalId: string, body: ApplyIt
         coverImageUrl: null,
         cityIds: draft.cities.map((city) => city.slug),
       });
-      for (const day of draft.days) {
-        for (const stop of day.stops) {
-          if (omit.has(stop.ref)) continue;
-          await insertStopTx(tx, tripId, {
+      // One batched insert for the whole plan (see insertStopsTx).
+      const stops = draft.days.flatMap((day) =>
+        day.stops
+          .filter((stop) => !omit.has(stop.ref))
+          .map((stop) => ({
             dayNumber: day.dayNumber,
             name: stop.name,
             note: stopNoteOf(
@@ -419,9 +448,9 @@ export function applyItinerary(userId: string, proposalId: string, body: ApplyIt
             latitude: stop.latitude,
             longitude: stop.longitude,
             destinationId: linkIdBySlug.get(day.citySlug) ?? null,
-          });
-        }
-      }
+          })),
+      );
+      await insertStopsTx(tx, tripId, stops);
       return findTripFor(tx, userId, tripId);
     }),
   );

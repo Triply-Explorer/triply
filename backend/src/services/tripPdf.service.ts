@@ -1,15 +1,19 @@
 /**
  * The trip as a printable A4 PDF (api-contract §7.9): a midnight cover (destination photo when
- * available), the route with a straight-line overview map coloured by day, then every day with
- * its stops, notes and up to two photos per stop. Built with PDFKit and an embedded DejaVu Sans
+ * available), the route with a straight-line overview map coloured by day, the destinations,
+ * then every day in morning / afternoon / evening sections with its stops, notes, up to two
+ * photos per stop and distance-based tips for getting around, and a closing "Good to know". Built with PDFKit and an embedded DejaVu Sans
  * subset (assets/fonts), so Turkish and other Latin letters (ş, ğ, İ, ł, ő…) print correctly.
  * WebP photos are left out: PDFKit embeds only JPEG and PNG.
  */
 import { fileURLToPath } from 'node:url';
 import PDFDocument from 'pdfkit';
 import type { SharedTrip } from '../types/collaboration.js';
-import type { TripStop } from '../types/trip.js';
+import type { TripDestination, TripStop } from '../types/trip.js';
+import { straightLineKm } from './ai/aiText.js';
+import { PART_OF_DAY_LABEL, daySections, transferHint, travelHint } from './itineraryInsights.js';
 import type { PhotoFile } from './photo.service.js';
+import { distanceKm } from './routeSuggestion.service.js';
 
 const FONT_REGULAR = fileURLToPath(new URL('../../assets/fonts/DejaVuSans.ttf', import.meta.url));
 const FONT_BOLD = fileURLToPath(new URL('../../assets/fonts/DejaVuSans-Bold.ttf', import.meta.url));
@@ -34,17 +38,22 @@ export function formatDateRange(startDate: string, endDate: string): string {
   return `${range} · ${days} ${days === 1 ? 'day' : 'days'}`;
 }
 
-/** A safe file name for Content-Disposition: letters, digits and dashes. */
+/**
+ * A safe, recognisable file name for Content-Disposition: ASCII letters, digits and dashes,
+ * "Ibadan" → "Triply-Ibadan-Itinerary.pdf". The frontend uses the same rule (planApi pdfName).
+ */
 export function pdfFileName(tripName: string): string {
   const base = tripName
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/ı/g, 'i')
-    .replace(/[^A-Za-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .split(/[^A-Za-z0-9]+/)
+    .filter((word) => word !== '')
+    .map((word) => word[0]!.toUpperCase() + word.slice(1))
+    .join('-')
     .slice(0, 60)
-    .toLowerCase();
-  return `${base || 'trip'}-itinerary.pdf`;
+    .replace(/-+$/, '');
+  return `Triply-${base || 'Trip'}-Itinerary.pdf`;
 }
 
 async function loadPhotos(stop: TripStop, loadPhoto: PhotoLoader): Promise<Buffer[]> {
@@ -59,10 +68,37 @@ export interface CoverPhoto {
   credit: string;
 }
 
+/** A destination of the trip as the catalog describes it (for "Your destinations"). */
+export interface DestinationNote {
+  name: string;
+  country: string;
+  description: string;
+}
+
 export interface PdfExtras {
   /** Shown on the cover when available; the cover works without it. */
   cover?: CoverPhoto | null;
+  /** Catalog descriptions of the trip's cities; the section is left out without them. */
+  destinations?: DestinationNote[];
 }
+
+/** The city a day is spent in: the city most of its stops belong to (null without one). */
+export function dayCityOf(stops: TripStop[], destinations: TripDestination[]): TripDestination | null {
+  const counts = new Map<string, number>();
+  for (const stop of stops) {
+    if (stop.destinationId !== null) counts.set(stop.destinationId, (counts.get(stop.destinationId) ?? 0) + 1);
+  }
+  let best: string | null = null;
+  for (const [id, count] of counts) if (best === null || count > counts.get(best)!) best = id;
+  return best === null ? null : (destinations.find((destination) => destination.id === best) ?? null);
+}
+
+/** Closing notes: what the PDF does not contain, so nobody mistakes a plan for verified facts. */
+export const GOOD_TO_KNOW = [
+  'Opening hours, prices and tickets are not included: Triply only prints data it can verify. Check them locally or on the venue’s own website before you go.',
+  'Distances are straight lines between stops, not roads or travel times. The tips for getting around are based on distance only.',
+  'Stops suggested by Triply AI come from OpenStreetMap and the Triply catalog; their notes and times are suggestions, not facts.',
+];
 
 /** The same day colours as the Triply AI map, so the PDF and the screen match. */
 const DAY_COLORS = ['#e5c879', '#6fc7d9', '#ef9a7a', '#a99cf0', '#8fd1a1', '#f0b35c', '#e993b9', '#7fa8f0'] as const;
@@ -332,61 +368,137 @@ export async function renderTripPdf(trip: SharedTrip, loadPhoto: PhotoLoader, ex
     );
     doc.moveDown(0.8);
   }
+  const notes = extras.destinations ?? [];
+  if (notes.length > 0) {
+    ensureSpace(70);
+    doc.font('Bold').fontSize(11).fillColor(NAVY).text('Your destinations');
+    doc.moveDown(0.3);
+    for (const note of notes) {
+      doc.font('Regular').fontSize(10);
+      ensureSpace(28 + doc.heightOfString(note.description, { width }));
+      doc.font('Bold').fontSize(10.5).fillColor(NAVY).text(note.name, { continued: true });
+      doc.font('Regular').fontSize(9.5).fillColor(MUTED).text(`   ${note.country}`);
+      doc.font('Regular').fontSize(10).fillColor(NAVY).text(note.description, { width });
+      doc.moveDown(0.5);
+    }
+    doc.moveDown(0.3);
+  }
   doc.moveTo(MARGIN, doc.y).lineTo(MARGIN + width, doc.y).strokeColor(LINE).lineWidth(1).stroke();
   doc.moveDown(0.8);
 
   const cityName = new Map(trip.destinations.map((d) => [d.id, d.name]));
+  let previousCity: TripDestination | null = null;
 
   for (const day of trip.days) {
     ensureSpace(60);
     const color = pdfDayColor(day.dayNumber);
     const headerTop = doc.y;
     doc.roundedRect(MARGIN, headerTop + 2, 4, 16, 2).fill(color);
+    const dayCity = dayCityOf(day.stops, trip.destinations);
     doc.font('Bold').fontSize(15).fillColor(NAVY).text(`Day ${day.dayNumber}`, MARGIN + 12, headerTop, { continued: true });
-    doc.font('Regular').fontSize(12).fillColor(MUTED).text(`   ${DAY_FORMAT.format(asDate(day.date))}`);
+    doc
+      .font('Regular')
+      .fontSize(12)
+      .fillColor(MUTED)
+      .text(`   ${DAY_FORMAT.format(asDate(day.date))}${dayCity === null ? '' : `  ·  ${dayCity.name}`}`);
     doc.x = MARGIN;
     doc.moveDown(0.3);
+    if (dayCity !== null && previousCity !== null && dayCity.id !== previousCity.id) {
+      const km = Math.round(distanceKm(previousCity, dayCity));
+      doc
+        .font('Regular')
+        .fontSize(9.5)
+        .fillColor(MUTED)
+        .text(`Transfer from ${previousCity.name} (about ${km} km in a straight line). ${transferHint(km)}`, MARGIN + 12, doc.y, {
+          width: width - 12,
+        });
+      doc.x = MARGIN;
+      doc.moveDown(0.3);
+    }
+    if (dayCity !== null) previousCity = dayCity;
     if (day.stops.length === 0) {
       doc.font('Regular').fontSize(10.5).fillColor(MUTED).text('Free day — nothing planned yet.', { indent: 14 });
       doc.moveDown(0.8);
       continue;
     }
-    for (const [index, stop] of day.stops.entries()) {
-      const photos = await loadPhotos(stop, loadPhoto);
-      const meta = [stop.startTime, stop.destinationId ? cityName.get(stop.destinationId) : undefined, stop.address]
-        .filter((part): part is string => typeof part === 'string' && part.length > 0)
-        .join(' · ');
-      doc.font('Regular').fontSize(10.5);
-      const noteHeight = stop.note ? doc.heightOfString(stop.note, { width: width - 18 }) : 0;
-      ensureSpace(36 + noteHeight + (photos.length > 0 ? PHOTO_HEIGHT + 10 : 0));
+    const sections = daySections(day.stops);
+    // Headings only when the day has times; an untimed day stays a simple list.
+    const headed = sections.some((section) => section.part !== 'anytime');
+    let index = 0;
+    for (const section of sections) {
+      if (headed) {
+        ensureSpace(48);
+        doc.moveDown(0.2);
+        doc
+          .font('Bold')
+          .fontSize(8.5)
+          .fillColor(ACCENT)
+          .text(PART_OF_DAY_LABEL[section.part].toUpperCase(), MARGIN + 18, doc.y, { characterSpacing: 1.6 });
+        doc.x = MARGIN;
+        doc.moveDown(0.35);
+      }
+      for (const stop of section.stops) {
+        const photos = await loadPhotos(stop, loadPhoto);
+        const meta = [stop.startTime, stop.destinationId ? cityName.get(stop.destinationId) : undefined, stop.address]
+          .filter((part): part is string => typeof part === 'string' && part.length > 0)
+          .join(' · ');
+        doc.font('Regular').fontSize(10.5);
+        const noteHeight = stop.note ? doc.heightOfString(stop.note, { width: width - 18 }) : 0;
+        ensureSpace(36 + noteHeight + (photos.length > 0 ? PHOTO_HEIGHT + 10 : 0));
 
-      const top = doc.y;
-      doc.circle(MARGIN + 6, top + 7, 6.5).fill(MIDNIGHT_SOFT);
-      doc.font('Bold').fontSize(7.5).fillColor(color).text(String(index + 1), MARGIN, top + 3.4, { width: 12, align: 'center', lineBreak: false });
-      doc.font('Bold').fontSize(12).fillColor(NAVY).text(stop.name, MARGIN + 18, top, { width: width - 18 });
-      if (meta) doc.font('Regular').fontSize(9.5).fillColor(MUTED).text(meta, { width: width - 18 });
-      if (stop.note) {
-        doc.moveDown(0.15);
-        doc.font('Regular').fontSize(10.5).fillColor(NAVY).text(stop.note, { width: width - 18 });
+        const top = doc.y;
+        doc.circle(MARGIN + 6, top + 7, 6.5).fill(MIDNIGHT_SOFT);
+        index += 1;
+        doc.font('Bold').fontSize(7.5).fillColor(color).text(String(index), MARGIN, top + 3.4, { width: 12, align: 'center', lineBreak: false });
+        doc.font('Bold').fontSize(12).fillColor(NAVY).text(stop.name, MARGIN + 18, top, { width: width - 18 });
+        if (meta) doc.font('Regular').fontSize(9.5).fillColor(MUTED).text(meta, { width: width - 18 });
+        if (stop.note) {
+          doc.moveDown(0.15);
+          doc.font('Regular').fontSize(10.5).fillColor(NAVY).text(stop.note, { width: width - 18 });
+        }
+        if (photos.length > 0) {
+          doc.moveDown(0.4);
+          const y = doc.y;
+          const photoWidth = (width - 18 - 10 * (PHOTOS_PER_STOP - 1)) / PHOTOS_PER_STOP;
+          photos.forEach((data, photoIndex) => {
+            try {
+              doc.image(data, MARGIN + 18 + photoIndex * (photoWidth + 10), y, { fit: [photoWidth, PHOTO_HEIGHT] });
+            } catch {
+              // A damaged image is left out; the rest of the PDF is still useful.
+            }
+          });
+          doc.y = y + PHOTO_HEIGHT;
+        }
+        doc.x = MARGIN;
+        doc.moveDown(0.8);
       }
-      if (photos.length > 0) {
-        doc.moveDown(0.4);
-        const y = doc.y;
-        const photoWidth = (width - 18 - 10 * (PHOTOS_PER_STOP - 1)) / PHOTOS_PER_STOP;
-        photos.forEach((data, photoIndex) => {
-          try {
-            doc.image(data, MARGIN + 18 + photoIndex * (photoWidth + 10), y, { fit: [photoWidth, PHOTO_HEIGHT] });
-          } catch {
-            // A damaged image is left out; the rest of the PDF is still useful.
-          }
-        });
-        doc.y = y + PHOTO_HEIGHT;
-      }
+    }
+    const hint = travelHint(straightLineKm(day.stops));
+    if (hint !== null) {
+      doc.font('Regular').fontSize(9.5);
+      ensureSpace(20 + doc.heightOfString(hint.text, { width: width - 18 }));
+      doc.font('Bold').fontSize(9.5).fillColor(NAVY).text('Getting around  ', MARGIN + 18, doc.y, { continued: true, width: width - 18 });
+      doc.font('Regular').fillColor(MUTED).text(hint.text);
       doc.x = MARGIN;
-      doc.moveDown(0.8);
+      doc.moveDown(0.4);
     }
     doc.moveDown(0.3);
   }
+
+  // ---- Good to know: what this plan does not contain. ----
+  doc.font('Regular').fontSize(9.5);
+  const goodToKnowHeight = GOOD_TO_KNOW.reduce((sum, line) => sum + doc.heightOfString(line, { width: width - 40 }) + 6, 0);
+  ensureSpace(goodToKnowHeight + 52);
+  doc.moveDown(0.4);
+  const boxTop = doc.y;
+  doc.roundedRect(MARGIN, boxTop, width, goodToKnowHeight + 40, 12).fill(MIDNIGHT);
+  doc.font('Bold').fontSize(9).fillColor(GOLD).text('GOOD TO KNOW', MARGIN + 20, boxTop + 14, { characterSpacing: 2 });
+  doc.moveDown(0.4);
+  for (const line of GOOD_TO_KNOW) {
+    doc.font('Regular').fontSize(9.5).fillColor(MOON).text(line, MARGIN + 20, doc.y, { width: width - 40 });
+    doc.moveDown(0.35);
+  }
+  doc.x = MARGIN;
 
   // Footer on every page but the cover
   const range = doc.bufferedPageRange();

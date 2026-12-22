@@ -19,14 +19,23 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { aiProvider } from '../../integrations/anthropic/anthropic.client.js';
 import type { TripDetail, TripStop } from '../../types/trip.js';
 import { AppError } from '../../utils/AppError.js';
-import type { ChatBody } from '../../validators/ai.validators.js';
+import { type ChatBody, MAX_AI_CITIES, MAX_AI_DAYS, type TripItineraryBody } from '../../validators/ai.validators.js';
 import { MAX_STOP_ADDRESS_LENGTH } from '../../validators/itinerary.validators.js';
-import { MAX_ITINERARY_DAYS, MAX_STOPS_PER_DAY, dateOfDay, daysOf, insertStopTx, plannableDays } from '../itinerary.service.js';
+import {
+  MAX_ITINERARY_DAYS,
+  MAX_STOPS_PER_DAY,
+  dateOfDay,
+  dayCountOf,
+  daysOf,
+  insertStopsTx,
+  plannableDays,
+} from '../itinerary.service.js';
 import { findTripFor } from '../trip.service.js';
 import { type Db, requireTripRole, touchTrip } from '../tripAccess.js';
 import { type Candidate, type CityInfo, describeCandidates, loadCandidates, loadCities } from './aiCatalog.js';
 import { cleanText, cleanTime, refNames, stopNameOf, stopNoteOf, straightLineKm, withoutRefs } from './aiText.js';
-import { ProposalStore } from './proposalStore.js';
+import { type ItineraryDraft, draftItinerary } from './itineraryPlanner.service.js';
+import { PROPOSAL_TTL_MS, ProposalStore } from './proposalStore.js';
 import { ASSISTANT_SYSTEM, describePreferences } from './prompts.js';
 
 /** Cities whose places are offered to the model (the first ones of the trip). */
@@ -495,6 +504,221 @@ export async function chatAboutTrip(userId: string, tripId: string, body: ChatBo
   return answer;
 }
 
+// ---- A complete itinerary for a saved trip ----
+
+/** Extra lines for the planner when it plans a trip the traveller already saved. */
+export const TRIP_ITINERARY_INSTRUCTIONS = [
+  'This plan is for a trip the traveller already saved: keep its dates and its cities.',
+  'Spread every day over the morning (08:00-12:00), the afternoon (12:00-17:00) and the evening (17:00-22:00): give every stop a startTime, in visiting order.',
+  'When food places or dishes are listed for a city, include one on most days there.',
+  'Fill each day to its pace: about 2-3 stops when relaxed, 3-5 when balanced (or no pace is given) and 5-7 when packed. Mix sights with food: a day of dishes only is not a plan when places are listed for its city.',
+];
+
+export interface TripItinerary {
+  /** Applied with POST /trips/:tripId/ai/proposals/:proposalId/apply, like a chat proposal. */
+  proposal: EditProposal;
+  /** The plan with its details (themes, places, notes) for the preview. */
+  draft: ItineraryDraft;
+  skipped: string[];
+  placesUnavailable: string[];
+  /** True when an identical preview that is still open was returned instead of asking again. */
+  reused: boolean;
+  aiGenerated: true;
+}
+
+/**
+ * Avoids asking the model twice for the same plan: identical requests (same user, trip version,
+ * preferences and replace flag) share one running request, and get the open preview back while
+ * it can still be applied. In memory, like the proposals themselves.
+ */
+const RECENT_LIMIT = 500;
+const recentItineraries = new Map<string, { result: TripItinerary; userId: string; expiresAt: number }>();
+const runningItineraries = new Map<string, Promise<TripItinerary>>();
+
+/** Tests only. */
+export function clearItineraryCache(): void {
+  recentItineraries.clear();
+  runningItineraries.clear();
+}
+
+function sortedJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(sortedJson).join(',')}]`;
+  if (value !== null && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, item]) => item !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${sortedJson(item)}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function recentItinerary(key: string, userId: string): TripItinerary | null {
+  const now = Date.now();
+  for (const [entryKey, entry] of recentItineraries) {
+    if (entry.expiresAt <= now) recentItineraries.delete(entryKey);
+  }
+  const entry = recentItineraries.get(key);
+  if (entry === undefined || !store.isPending(entry.result.proposal.proposalId, userId)) return null;
+  return entry.result;
+}
+
+function rememberItinerary(key: string, userId: string, result: TripItinerary): void {
+  while (recentItineraries.size >= RECENT_LIMIT) {
+    const oldest = recentItineraries.keys().next().value;
+    if (oldest === undefined) break;
+    recentItineraries.delete(oldest);
+  }
+  recentItineraries.set(key, { result, userId, expiresAt: Date.now() + PROPOSAL_TTL_MS });
+}
+
+/** The preview that was regenerated: never answered again, and no longer applicable. */
+function forgetItinerary(userId: string, proposalId: string): void {
+  for (const [key, entry] of recentItineraries) {
+    if (entry.userId === userId && entry.result.proposal.proposalId === proposalId) recentItineraries.delete(key);
+  }
+  store.discard(proposalId, userId);
+}
+
+/**
+ * A complete day-by-day itinerary for a saved trip (owner or editor), from its cities and dates,
+ * as a proposal: nothing is saved until the traveller applies it. Places are verified the same
+ * way as for a new trip (draftItinerary). An empty trip gets stops; a trip with stops needs
+ * `replace`, and its stops are listed as removals that applying must confirm.
+ */
+export async function planTripItinerary(userId: string, tripId: string, body: TripItineraryBody): Promise<TripItinerary> {
+  // The preview being regenerated stays applicable until a new one exists: if this request
+  // fails, the traveller can still save the plan they see, or try again.
+  const previous = body.previousProposalId;
+  const result = await newItinerary(userId, tripId, body);
+  if (previous !== undefined && previous !== result.proposal.proposalId) forgetItinerary(userId, previous);
+  return result;
+}
+
+async function newItinerary(userId: string, tripId: string, body: TripItineraryBody): Promise<TripItinerary> {
+  const context = await readTrip(userId, tripId);
+  const { trip } = context;
+  if (!context.canEdit) {
+    throw new AppError('Only the trip owner and editors can plan this trip with Triply AI.', 403, 'FORBIDDEN');
+  }
+  if (trip.destinations.length === 0) {
+    throw new AppError('Add a city to this trip before asking Triply AI for an itinerary.', 422, 'TRIP_HAS_NO_CITIES');
+  }
+  if (dayCountOf(trip.startDate, trip.endDate) > MAX_AI_DAYS) {
+    throw new AppError(`Triply AI plans trips of up to ${MAX_AI_DAYS} days.`, 422, 'TRIP_TOO_LONG');
+  }
+  const planned = trip.days.reduce((sum, day) => sum + day.stops.length, 0);
+  if (planned > 0 && body.replace !== true) {
+    throw new AppError(
+      'This trip already has an itinerary. Regenerate it to replace the planned stops.',
+      409,
+      'ITINERARY_EXISTS',
+    );
+  }
+
+  const replace = planned > 0;
+  const key = `${userId}|${tripId}|${context.version}|${replace}|${sortedJson(body.preferences ?? {})}`;
+  const recent = recentItinerary(key, userId);
+  // Regenerating never answers with the preview being replaced.
+  if (recent !== null && recent.proposal.proposalId !== body.previousProposalId) return { ...recent, reused: true };
+  const running = runningItineraries.get(key);
+  if (running !== undefined) return running;
+
+  const request = itineraryFor(userId, context, replace, body).finally(() => runningItineraries.delete(key));
+  runningItineraries.set(key, request);
+  const result = await request;
+  rememberItinerary(key, userId, result);
+  return result;
+}
+
+async function itineraryFor(
+  userId: string,
+  context: TripContext,
+  replace: boolean,
+  body: TripItineraryBody,
+): Promise<TripItinerary> {
+  const { trip } = context;
+  const destinations = trip.destinations.slice(0, MAX_AI_CITIES);
+  const cities = await loadCities(destinations.map((destination) => destination.cityId));
+  const candidates = await loadCandidates(cities);
+  const { draft, skipped } = await draftItinerary({
+    cities,
+    candidates,
+    startDate: trip.startDate,
+    endDate: trip.endDate,
+    name: trip.name,
+    instructions: TRIP_ITINERARY_INSTRUCTIONS,
+    ...(body.preferences === undefined ? {} : { preferences: body.preferences }),
+  });
+  if (trip.destinations.length > destinations.length) {
+    skipped.push(`Triply AI planned the first ${destinations.length} cities of this trip; the others get no stops in this plan.`);
+  }
+
+  const linkOfCity = new Map(trip.destinations.map((destination) => [destination.cityId, destination.id]));
+  const cityName = new Map(cities.map((city) => [city.slug, city.name]));
+  const draftDay = new Map(draft.days.map((day) => [day.dayNumber, day]));
+  const removals = replace
+    ? trip.days.flatMap((day) => day.stops.map((stop) => ({ id: stop.id, name: stop.name, dayNumber: day.dayNumber })))
+    : [];
+  const plan = new Map<number, PlanStop[]>();
+  const changes: ProposedChange[] = [];
+  for (const day of trip.days) {
+    const planned = draftDay.get(day.dayNumber);
+    const stops: PlanStop[] = (planned?.stops ?? []).map((stop) => ({
+      id: null,
+      ref: stop.ref,
+      name: stop.name,
+      startTime: stop.startTime,
+      latitude: stop.latitude,
+      longitude: stop.longitude,
+      candidate: candidates.byRef.get(stop.ref)!,
+      aiNote: stop.aiNote,
+      destinationId: linkOfCity.get(planned!.citySlug) ?? null,
+    }));
+    plan.set(day.dayNumber, stops);
+    if (planned !== undefined && stops.length > 0) {
+      changes.push({
+        kind: 'add',
+        description: `Day ${day.dayNumber} in ${cityName.get(planned.citySlug) ?? 'the trip'}: ${stops.length} ${stops.length === 1 ? 'stop' : 'stops'}`,
+        dayNumber: day.dayNumber,
+      });
+    }
+  }
+  if (removals.length > 0) {
+    changes.unshift({
+      kind: 'remove',
+      description: `Replace the ${removals.length} ${removals.length === 1 ? 'stop' : 'stops'} already planned`,
+      dayNumber: null,
+    });
+  }
+
+  const simulation: Simulation = {
+    changes,
+    skipped,
+    removals,
+    plan,
+    dayCount: trip.days.length,
+    changedDays: new Set(trip.days.map((day) => day.dayNumber)),
+  };
+  const { stored, days } = buildEdit(context, simulation);
+  const { proposalId, expiresAt } = store.put(userId, stored);
+  return {
+    proposal: {
+      proposalId,
+      expiresAt,
+      changes,
+      removals: stored.removals,
+      requiresConfirmation: stored.removals.length > 0,
+      newEndDate: null,
+      days,
+    },
+    draft,
+    skipped,
+    placesUnavailable: candidates.placesUnavailable,
+    reused: false,
+    aiGenerated: true,
+  };
+}
+
 // ---- Applying ----
 
 const stale = () =>
@@ -515,9 +739,14 @@ async function applyEdit(userId: string, edit: StoredEdit, confirmRemovals: bool
     if (edit.newEndDate !== null) {
       await tx.$executeRaw`UPDATE trips SET end_date = ${edit.newEndDate}::date WHERE id = ${tripId}::uuid`;
     }
-    for (const removal of edit.removals) {
-      const deleted = await tx.$executeRaw`DELETE FROM trip_stops WHERE id = ${removal.id}::uuid AND trip_id = ${tripId}::uuid`;
-      if (deleted !== 1) throw stale();
+    // A fixed number of statements however big the edit (a whole itinerary on a distant
+    // database must fit in the transaction time limit): one delete, one insert, one count check
+    // and one position update for all days.
+    if (edit.removals.length > 0) {
+      const removalIds = edit.removals.map((removal) => removal.id);
+      const deleted = await tx.$executeRaw`
+        DELETE FROM trip_stops WHERE id = ANY(${removalIds}::uuid[]) AND trip_id = ${tripId}::uuid`;
+      if (deleted !== removalIds.length) throw stale();
     }
     for (const update of edit.updates) {
       const updated = await tx.$executeRaw`
@@ -525,16 +754,12 @@ async function applyEdit(userId: string, edit: StoredEdit, confirmRemovals: bool
         WHERE id = ${update.id}::uuid AND trip_id = ${tripId}::uuid`;
       if (updated !== 1) throw stale();
     }
-    for (const day of edit.days) {
-      const ids: string[] = [];
-      for (const stop of day.stops) {
-        if (stop.id !== null) {
-          ids.push(stop.id);
-          continue;
-        }
-        const candidate = stop.candidate!;
-        ids.push(
-          await insertStopTx(tx, tripId, {
+    const newStops = edit.days.flatMap((day) =>
+      day.stops
+        .filter((stop) => stop.id === null)
+        .map((stop) => {
+          const candidate = stop.candidate!;
+          return {
             dayNumber: day.dayNumber,
             name: stop.name,
             note: stopNoteOf(candidate, stop.aiNote ?? ''),
@@ -543,17 +768,28 @@ async function applyEdit(userId: string, edit: StoredEdit, confirmRemovals: bool
             latitude: candidate.latitude,
             longitude: candidate.longitude,
             destinationId: stop.destinationId ?? null,
-          }),
-        );
-      }
-      // The day must now hold exactly these stops; then they get their final positions.
-      const count = await tx.$queryRaw<{ n: number }[]>`
-        SELECT count(*)::int AS n FROM trip_stops WHERE trip_id = ${tripId}::uuid AND day_number = ${day.dayNumber}::int`;
-      if (count[0]!.n !== ids.length) throw stale();
+          };
+        }),
+    );
+    const newIds = (await insertStopsTx(tx, tripId, newStops)).values();
+    const order = edit.days.map((day) => ({
+      dayNumber: day.dayNumber,
+      ids: day.stops.map((stop) => stop.id ?? newIds.next().value!),
+    }));
+    if (order.length > 0) {
+      // Every changed day must now hold exactly its planned stops; then they get their positions.
+      const counts = await tx.$queryRaw<{ day: number; n: number }[]>`
+        SELECT day_number AS day, count(*)::int AS n FROM trip_stops
+        WHERE trip_id = ${tripId}::uuid AND day_number = ANY(${order.map((day) => day.dayNumber)}::int[])
+        GROUP BY day_number`;
+      const countOf = new Map(counts.map((row) => [row.day, row.n]));
+      if (order.some((day) => (countOf.get(day.dayNumber) ?? 0) !== day.ids.length)) throw stale();
+      const ids = order.flatMap((day) => day.ids);
       if (ids.length > 0) {
+        const positions = order.flatMap((day) => day.ids.map((_, index) => index));
         await tx.$executeRaw`
-          UPDATE trip_stops AS s SET position = o.ord - 1
-          FROM unnest(${ids}::uuid[]) WITH ORDINALITY AS o(id, ord)
+          UPDATE trip_stops AS s SET position = o.position
+          FROM unnest(${ids}::uuid[], ${positions}::int[]) AS o(id, position)
           WHERE s.id = o.id AND s.trip_id = ${tripId}::uuid`;
       }
     }

@@ -1,7 +1,9 @@
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
-import { PlusIcon, SparklesIcon } from '../../../components/icons.tsx'
+import { PlusIcon } from '../../../components/icons.tsx'
+import { AiItinerary } from '../../ai/LazyAiItinerary.tsx'
 import { TriplyAi } from '../../ai/LazyTriplyAi.tsx'
 import type { AiWorkspaceStart } from '../../ai/TriplyAiWorkspace.tsx'
+import { TriplyAiLauncher } from '../../ai/TriplyAiLauncher.tsx'
 import { useAuth } from '../../auth/authContext.ts'
 import { describeTripError } from '../api.ts'
 import { pickNextTrip } from '../tripInsights.ts'
@@ -47,11 +49,9 @@ let lastCover: { tripId: string } | null = null
 function JournalHeader({
   counts,
   onCreate,
-  onPlanWithAi,
 }: {
   counts: Record<TripStatus, number> | null
   onCreate: () => void
-  onPlanWithAi: () => void
 }) {
   return (
     <header className="mt-dashboard-head flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -71,14 +71,6 @@ function JournalHeader({
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={onPlanWithAi}
-          className="ja-button-ghost mt-ai-button h-11 px-5"
-        >
-          <SparklesIcon className="size-5" />
-          Plan with Triply AI
-        </button>
         <button
           type="button"
           onClick={onCreate}
@@ -140,6 +132,15 @@ export function MyTripsPage({
       return
     }
     setAiStart(start)
+  }
+  // The AI itinerary of one trip (view, generate, save, PDF).
+  const [itineraryId, setItineraryId] = useState<string | null>(null)
+  const openItinerary = (trip: Trip) => {
+    if (status !== 'signed-in') {
+      openDialog('sign-in', 'Sign in to see AI itineraries of your trips.')
+      return
+    }
+    setItineraryId(trip.id)
   }
 
   // A trip just created or saved scrolls into view.
@@ -242,6 +243,7 @@ export function MyTripsPage({
               animationReady={transitionComplete}
               onOpen={(trip, cover) => open(trip, cover)}
               onPlan={(trip) => setPlanningId(trip.id)}
+              onItinerary={openItinerary}
             />
           ) : (
             <NextTripEmpty
@@ -295,6 +297,7 @@ export function MyTripsPage({
                 onOpen={(trip, cover) => open(trip, cover)}
                 onEdit={edit}
                 onAddCity={(trip) => addCity(trip.id)}
+                onItinerary={openItinerary}
               />
             )}
           </section>
@@ -307,11 +310,10 @@ export function MyTripsPage({
 
   return (
     <MidnightShell label="My Trips" className="ja-paper">
-      <div className="ja-page mt-dashboard-page relative mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-4 pt-24 pb-20 sm:gap-10 sm:px-8 sm:pt-28 lg:px-12">
+      <div className="ja-page mt-dashboard-page relative mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-4 pt-24 pb-32 sm:gap-10 sm:px-8 sm:pt-28 lg:px-12">
         <JournalHeader
           counts={status === 'signed-in' && items !== null ? counts : null}
           onCreate={create}
-          onPlanWithAi={() => openAi({ kind: 'new' })}
         />
         {/* E-mail invitations waiting for an answer (api-contract §7.8); nothing when none. */}
         <InvitationsCard onOpenTrip={onOpenTrip} />
@@ -327,6 +329,18 @@ export function MyTripsPage({
           }}
         />
       )}
+      {itineraryId !== null && (
+        <AiItinerary
+          tripId={itineraryId}
+          onClose={() => setItineraryId(null)}
+          onRefine={() => {
+            setItineraryId(null)
+            openAi({ kind: 'trip', tripId: itineraryId })
+          }}
+        />
+      )}
+      {/* Triply AI's floating launcher (the page keeps pb-32 free for it at the bottom). */}
+      <TriplyAiLauncher onClick={() => openAi({ kind: 'new' })} />
       {aiStart !== null && <TriplyAi start={aiStart} onClose={() => setAiStart(null)} />}
       {adding !== null && (
         <AddCityDialog

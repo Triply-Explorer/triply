@@ -322,8 +322,21 @@ export async function deleteStopPhoto(
   await apiSend('DELETE', photoPath(tripId, stopId, photoId), { token })
 }
 
-export function downloadTripPdf(token: string, tripId: string): Promise<Blob> {
-  return apiBlob(`${tripPath(tripId)}/pdf`, { token })
+/**
+ * The answer as a PDF file, or a thrown ApiError: an error page, JSON or anything else that is
+ * not a PDF is never handed to saveBlob, so a download is always a real, openable PDF.
+ */
+export async function asPdf(blob: Blob): Promise<Blob> {
+  const head = new Uint8Array(await blob.slice(0, 5).arrayBuffer())
+  const isPdf = String.fromCharCode(...head) === '%PDF-'
+  if (!isPdf || !/^application\/pdf\b/.test(blob.type)) {
+    throw new ApiError('invalid-response', 'The server did not send a PDF')
+  }
+  return blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' })
+}
+
+export async function downloadTripPdf(token: string, tripId: string): Promise<Blob> {
+  return asPdf(await apiBlob(`${tripPath(tripId)}/pdf`, { token }))
 }
 
 // ---- People ------------------------------------------------------------------------------
@@ -456,8 +469,8 @@ export async function fetchSharedTrip(
 export const sharedPhotoPath = (shareToken: string, photoId: string) =>
   `/shared/${encodeURIComponent(shareToken)}/photos/${encodeURIComponent(photoId)}`
 
-export function downloadSharedPdf(shareToken: string): Promise<Blob> {
-  return apiBlob(`/shared/${encodeURIComponent(shareToken)}/pdf`)
+export async function downloadSharedPdf(shareToken: string): Promise<Blob> {
+  return asPdf(await apiBlob(`/shared/${encodeURIComponent(shareToken)}/pdf`))
 }
 
 /** Saves a downloaded file with the browser's normal download. */
@@ -472,17 +485,19 @@ export function saveBlob(blob: Blob, fileName: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
-/** "Ege Turu: İzmir" → "ege-turu-izmir-itinerary.pdf" (same rule as the backend). */
+/** "Ibadan" → "Triply-Ibadan-Itinerary.pdf" (same rule as the backend's pdfFileName). */
 export function pdfName(tripName: string): string {
   const base = tripName
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/ı/g, 'i')
-    .replace(/[^A-Za-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .split(/[^A-Za-z0-9]+/)
+    .filter((word) => word !== '')
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join('-')
     .slice(0, 60)
-    .toLowerCase()
-  return `${base || 'trip'}-itinerary.pdf`
+    .replace(/-+$/, '')
+  return `Triply-${base || 'Trip'}-Itinerary.pdf`
 }
 
 // ---- Place search and route suggestion -----------------------------------------------------

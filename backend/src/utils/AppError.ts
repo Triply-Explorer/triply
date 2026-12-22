@@ -29,7 +29,12 @@ export type ErrorCode =
   | 'AI_REFUSED'
   | 'PROPOSAL_EXPIRED'
   | 'PROPOSAL_STALE'
-  | 'CONFIRMATION_REQUIRED';
+  | 'CONFIRMATION_REQUIRED'
+  // A complete itinerary for a saved trip: the trip has no cities yet or is longer than Triply AI
+  // plans (422), or it already has stops and the request did not ask to replace them (409).
+  | 'TRIP_HAS_NO_CITIES'
+  | 'TRIP_TOO_LONG'
+  | 'ITINERARY_EXISTS';
 
 export interface ErrorDetail {
   field: string;

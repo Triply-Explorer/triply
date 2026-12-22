@@ -1,0 +1,198 @@
+/*
+ * Triply AI's sun mascot (TriplyAiMark.tsx). Global, because the mark appears in launch
+ * buttons on My Trips and in the planner as well as inside the Triply AI workspace.
+ * A soft bob, slowly turning rays and an occasional blink; a warmer glow while the button or
+ * tile around it is hovered or focused; quicker rays and a pulsing glow while thinking.
+ */
+
+.ai-mark {
+  flex: none;
+  overflow: visible;
+  filter: drop-shadow(0 0 3px rgb(255 196 64 / 0.4));
+  transition: filter 0.35s ease;
+}
+
+.ai-sun,
+.ai-sun-glow,
+.ai-sun-rays,
+.ai-sun-eyes {
+  transform-box: view-box;
+  transform-origin: 20px 20px;
+}
+
+.ai-sun {
+  animation: ai-sun-bob 3.6s ease-in-out infinite;
+}
+
+.ai-sun-rays {
+  animation: ai-sun-turn 28s linear infinite;
+}
+
+.ai-sun-glow {
+  opacity: 0.7;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+
+.ai-sun-eyes {
+  transform-origin: 20px 18.6px;
+  animation: ai-sun-blink 5.5s ease-in-out infinite;
+}
+
+/* Hover or keyboard focus on whatever holds the mark: a warmer glow, and the rays reach out. */
+:is(button, a, [role='button']):is(:hover, :focus-visible) .ai-mark,
+.ai-mark:hover {
+  filter: drop-shadow(0 0 7px rgb(255 196 64 / 0.75));
+}
+
+:is(button, a, [role='button']):is(:hover, :focus-visible) .ai-sun-glow,
+.ai-mark:hover .ai-sun-glow {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.ai-mark[data-thinking='true'] .ai-sun-rays {
+  animation-duration: 6s;
+}
+
+.ai-mark[data-thinking='true'] .ai-sun {
+  animation-duration: 2.2s;
+}
+
+.ai-mark[data-thinking='true'] .ai-sun-glow {
+  animation: ai-sun-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes ai-sun-bob {
+  0%,
+  100% {
+    transform: translateY(0.6px);
+  }
+  50% {
+    transform: translateY(-1.6px);
+  }
+}
+
+@keyframes ai-sun-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ai-sun-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes ai-sun-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* ---- The floating launcher (TriplyAiLauncher.tsx): the sun alone, large, in the corner ---- */
+.ai-launcher {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgb(255 200 80 / 0.16), transparent 68%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ai-launcher-sun {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 10px rgb(255 196 64 / 0.45)) drop-shadow(0 6px 14px rgb(0 0 0 / 0.45));
+  animation: ai-launcher-bounce 3.2s ease-in-out infinite;
+}
+
+/* The launcher's bounce replaces the small built-in bob (one motion, not two). */
+.ai-launcher-sun .ai-sun {
+  animation: none;
+}
+
+.ai-launcher:is(:hover, :focus-visible) .ai-launcher-sun {
+  filter: drop-shadow(0 0 18px rgb(255 196 64 / 0.85)) drop-shadow(0 6px 14px rgb(0 0 0 / 0.45));
+}
+
+.ai-launcher:focus-visible {
+  outline: 2px solid #ffd457;
+  outline-offset: 2px;
+}
+
+.ai-launcher:active .ai-launcher-sun {
+  transform: scale(0.94);
+}
+
+/* A gentle bounce in place: up, a soft landing, a short rest. */
+@keyframes ai-launcher-bounce {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-7px);
+  }
+  40% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+}
+
+@media (max-width: 40rem) {
+  .ai-launcher {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-launcher-sun {
+    animation: none;
+  }
+
+  .ai-launcher:active .ai-launcher-sun {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-sun,
+  .ai-sun-rays,
+  .ai-sun-eyes,
+  .ai-mark[data-thinking='true'] .ai-sun-glow {
+    animation: none;
+  }
+
+  .ai-sun-glow {
+    transition: opacity 0.35s ease;
+  }
+
+  :is(button, a, [role='button']):is(:hover, :focus-visible) .ai-sun-glow,
+  .ai-mark:hover .ai-sun-glow {
+    transform: none;
+  }
+}

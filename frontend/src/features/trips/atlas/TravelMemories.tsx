@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { TriplyAiMark } from '../../ai/TriplyAiMark.tsx'
 import { useDestinationPhotos } from '../../destinations/media.ts'
 import { type Trip, canEditTrip, formatTripDates } from '../types.ts'
 import { RouteLine, ShareTripButton, TripPhoto, TripPhotoCredit } from '../pages/TripCard.tsx'
@@ -17,6 +18,7 @@ export function TravelMemories({
   onOpen,
   onEdit,
   onAddCity,
+  onItinerary,
   transitionComplete,
 }: {
   trips: Trip[]
@@ -26,6 +28,7 @@ export function TravelMemories({
   onOpen: (trip: Trip, cover: HTMLElement | null) => void
   onEdit: (trip: Trip) => void
   onAddCity: (trip: Trip) => void
+  onItinerary: (trip: Trip) => void
   transitionComplete: boolean
 }) {
   return (
@@ -41,6 +44,7 @@ export function TravelMemories({
           onOpen={onOpen}
           onEdit={onEdit}
           onAddCity={onAddCity}
+          onItinerary={onItinerary}
         />
       ))}
     </ol>
@@ -56,6 +60,7 @@ function MemoryCard({
   onOpen,
   onEdit,
   onAddCity,
+  onItinerary,
 }: {
   trip: Trip
   highlighted: boolean
@@ -66,6 +71,7 @@ function MemoryCard({
   onOpen: (trip: Trip, cover: HTMLElement | null) => void
   onEdit: (trip: Trip) => void
   onAddCity: (trip: Trip) => void
+  onItinerary: (trip: Trip) => void
 }) {
   const coverRef = useRef<HTMLDivElement | null>(null)
   const [cardRef, entered] = useScrollEntrance<HTMLLIElement>(animationReady)
@@ -123,6 +129,10 @@ function MemoryCard({
           <div className="mt-mem-actions">
             <button type="button" onClick={open} className="mt-pill mt-pill-gold">
               Open journey<span className="sr-only">: {trip.name}</span>
+            </button>
+            <button type="button" onClick={() => onItinerary(trip)} className="mt-pill mt-pill-ai">
+              <TriplyAiMark className="size-5" />
+              View AI itinerary<span className="sr-only">: {trip.name}</span>
             </button>
             {editable && (
               <button type="button" onClick={() => onAddCity(trip)} className="mt-pill">

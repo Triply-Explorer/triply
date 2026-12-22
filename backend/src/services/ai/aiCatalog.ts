@@ -52,7 +52,8 @@ export interface CandidateSet {
 
 /** Cities sent to the model for a country-only request. */
 export const COUNTRY_CITY_LIMIT = 30;
-/** Places per search; two searches per city (sights, food and drink). */
+/** Places per city: sights (one search per category, an equal share of SIGHTS_LIMIT each) and food and drink. */
+const SIGHT_CATEGORIES: SupportedPlaceCategory[] = ['attraction', 'historic', 'museum', 'nature'];
 const SIGHTS_LIMIT = 40;
 const FOOD_PLACES_LIMIT = 15;
 const SIGHTS_RADIUS_M = 10_000;
@@ -127,33 +128,38 @@ function placesUnavailable(error: unknown): boolean {
 async function placesOf(city: CityInfo): Promise<{ places: Candidate[]; available: boolean }> {
   const search = (categories: SupportedPlaceCategory[], radius: number, limit: number) =>
     getDestinationPlaces(city.slug, { categories, radius, limit });
-  try {
-    const [sights, food] = await Promise.all([
-      search(['attraction', 'historic', 'museum', 'nature'], SIGHTS_RADIUS_M, SIGHTS_LIMIT),
-      search(['restaurant', 'cafe'], FOOD_PLACES_RADIUS_M, FOOD_PLACES_LIMIT),
-    ]);
-    const seen = new Set<string>();
-    const places: Candidate[] = [];
-    for (const place of [...(sights?.places ?? []), ...(food?.places ?? [])]) {
-      if (seen.has(place.id)) continue;
-      seen.add(place.id);
-      places.push({
-        ref: '',
-        citySlug: city.slug,
-        name: place.name,
-        category: place.category,
-        description: place.description,
-        address: place.address,
-        latitude: place.latitude,
-        longitude: place.longitude,
-        attribution: place.source.attribution,
-      });
-    }
-    return { places, available: true };
-  } catch (error) {
-    if (!placesUnavailable(error)) throw error;
-    return { places: [], available: false };
+  // Each sight category is searched on its own: one slow category (Geoapify's historic search
+  // times out around some cities, e.g. Ibadan) then costs only its own places, not every place.
+  const results = await Promise.allSettled([
+    ...SIGHT_CATEGORIES.map((category) =>
+      search([category], SIGHTS_RADIUS_M, Math.ceil(SIGHTS_LIMIT / SIGHT_CATEGORIES.length)),
+    ),
+    search(['restaurant', 'cafe'], FOOD_PLACES_RADIUS_M, FOOD_PLACES_LIMIT),
+  ]);
+  const failed = results.flatMap((result) => (result.status === 'rejected' ? [result.reason] : []));
+  const unexpected = failed.find((error) => !placesUnavailable(error));
+  if (unexpected !== undefined) throw unexpected;
+  if (failed.length === results.length) return { places: [], available: false };
+
+  const lists = results.map((result) => (result.status === 'fulfilled' ? (result.value?.places ?? []) : []));
+  const seen = new Set<string>();
+  const places: Candidate[] = [];
+  for (const place of lists.flat()) {
+    if (seen.has(place.id)) continue;
+    seen.add(place.id);
+    places.push({
+      ref: '',
+      citySlug: city.slug,
+      name: place.name,
+      category: place.category,
+      description: place.description,
+      address: place.address,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      attribution: place.source.attribution,
+    });
   }
+  return { places, available: true };
 }
 
 async function foodsOf(city: CityInfo): Promise<Candidate[]> {

@@ -120,6 +120,25 @@ export const chatBodySchema = z.strictObject({
 });
 export type ChatBody = z.output<typeof chatBodySchema>;
 
+/**
+ * POST /trips/:tripId/ai/itinerary: a complete day-by-day plan for a saved trip, as a proposal.
+ * `replace` is required when the trip already has stops (they would be replaced; applying asks
+ * for confirmRemovals as well). `previousProposalId` names the preview being regenerated, so it
+ * is discarded and a fresh plan is made instead of answering the same one again.
+ */
+export const tripItineraryBodySchema = z
+  .strictObject({
+    preferences: preferencesSchema.optional(),
+    replace: z.boolean().optional(),
+    previousProposalId: z
+      .string({ error: 'Must be a proposal id (UUID)' })
+      .refine(isUuid, 'Must be a proposal id (UUID)')
+      .optional(),
+  })
+  .optional()
+  .transform((body) => body ?? {});
+export type TripItineraryBody = z.output<typeof tripItineraryBodySchema>;
+
 /** POST /trips/:tripId/ai/proposals/:proposalId/apply */
 export const applyEditBodySchema = z
   .strictObject({ confirmRemovals: z.boolean().optional() })

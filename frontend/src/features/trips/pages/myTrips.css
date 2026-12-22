@@ -307,17 +307,6 @@
 
 .mt-plan-button:hover { transform: translateY(-1px); filter: brightness(1.07); box-shadow: 0 15px 30px -16px rgb(220 181 105 / 0.75); }
 
-/* "Plan with Triply AI": the gold-outlined companion of the gold "Plan a new trip" button. */
-.mt-ai-button {
-  min-height: 2.8rem;
-  background: rgb(10 18 32 / 0.55);
-  color: #ecd49b;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: background-color 180ms ease, border-color 180ms ease;
-}
-.mt-ai-button:hover { border-color: rgb(236 212 155 / 0.75); background: rgb(224 194 135 / 0.12); }
-
 .ja-paper .ja-memory {
   --ja-ink: #f1f4f8;
   --ja-ink-2: #d1d8e2;
@@ -492,11 +481,10 @@
   .mt-dashboard-stat dt { font-size: 0.59rem; letter-spacing: 0.04em; }
   .mt-dashboard-stat dd { font-size: 1.1rem; }
   .mt-plan-button { align-self: flex-start; }
-  .mt-ai-button { align-self: flex-start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mt-plan-button, .mt-ai-button { transition: none; }
+  .mt-plan-button { transition: none; }
   .mt-plan-button:hover { transform: none; }
 }
 

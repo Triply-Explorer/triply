@@ -19,7 +19,7 @@ const { signAccessToken } = await import('../src/auth/tokens.js');
 const { createStopBodySchema, updateStopBodySchema, reorderStopsBodySchema } = await import('../src/validators/itinerary.validators.js');
 const { inviteBodySchema } = await import('../src/validators/collaboration.validators.js');
 const { sniffImageType } = await import('../src/services/photo.service.js');
-const { dateOfDay, dayCountOf, plannableDays } = await import('../src/services/itinerary.service.js');
+const { MAX_STOPS_PER_DAY, dateOfDay, dayCountOf, insertStopsTx, plannableDays } = await import('../src/services/itinerary.service.js');
 const { formatDateRange, pdfFileName } = await import('../src/services/tripPdf.service.js');
 const { hashShareToken } = await import('../src/services/share.service.js');
 
@@ -120,9 +120,11 @@ describe('image type detection', () => {
 
 describe('PDF helpers', () => {
   it('makes a safe ASCII file name', () => {
-    expect(pdfFileName('Ege Turu: İzmir & Çeşme')).toBe('ege-turu-izmir-cesme-itinerary.pdf');
-    expect(pdfFileName('"; rm -rf /')).toBe('rm-rf-itinerary.pdf');
-    expect(pdfFileName('🌍🌍')).toBe('trip-itinerary.pdf');
+    expect(pdfFileName('Ibadan')).toBe('Triply-Ibadan-Itinerary.pdf');
+    expect(pdfFileName('Ege Turu: İzmir & Çeşme')).toBe('Triply-Ege-Turu-Izmir-Cesme-Itinerary.pdf');
+    expect(pdfFileName('"; rm -rf /')).toBe('Triply-Rm-Rf-Itinerary.pdf');
+    expect(pdfFileName('🌍🌍')).toBe('Triply-Trip-Itinerary.pdf');
+    expect(pdfFileName('x'.repeat(80))).toMatch(/^Triply-X{1}x{59}-Itinerary\.pdf$/);
   });
 
   it('writes the date range with the number of days', () => {
@@ -178,5 +180,55 @@ describe('route protection', () => {
     const badDelete = await request(app).delete('/api/v1/users/me').set(auth).send({});
     expect(badDelete.status).toBe(400);
     expect(transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe('insertStopsTx (batched stops, as an AI itinerary saves them)', () => {
+  const TRIP = '11111111-1111-4111-8111-111111111111';
+  const CITY = '22222222-2222-4222-8222-222222222222';
+  // A 3-day trip with one city; `used` is what each day already holds.
+  function fakeTx(used: { day: number; n: number; next: number }[] = [], cities: string[] = [CITY]) {
+    const queryRaw = vi.fn(async (strings: TemplateStringsArray, ...values: unknown[]) => {
+      const sql = strings.join('?');
+      if (sql.includes('FROM trips')) return [{ start_date: '2027-05-01', end_date: '2027-05-03' }];
+      if (sql.includes('FROM trip_destinations')) return (values[1] as string[]).filter((id) => cities.includes(id)).map((id) => ({ id }));
+      if (sql.includes('FROM trip_stops')) return used;
+      throw new Error(`unexpected query: ${sql}`);
+    });
+    const executeRaw = vi.fn(async () => 1);
+    return { tx: { $queryRaw: queryRaw, $executeRaw: executeRaw } as never, executeRaw };
+  }
+  const stop = (dayNumber: number, destinationId: string | null = CITY) => ({ dayNumber, name: `Stop on day ${dayNumber}`, destinationId });
+
+  it('adds the stops after the ones already on their days, with one insert', async () => {
+    const { tx, executeRaw } = fakeTx([{ day: 1, n: 2, next: 2 }]);
+    const ids = await insertStopsTx(tx, TRIP, [stop(1), stop(1), stop(2)]);
+    expect(ids).toHaveLength(3);
+    expect(executeRaw).toHaveBeenCalledTimes(1);
+    const values = executeRaw.mock.calls[0]!.slice(1) as unknown[];
+    expect(values).toContainEqual([2, 3, 0]); // positions: after day 1's two stops; day 2 starts at 0
+  });
+
+  it('refuses a day outside the trip and writes nothing', async () => {
+    const { tx, executeRaw } = fakeTx();
+    const error = await insertStopsTx(tx, TRIP, [stop(1), stop(4)]).catch((caught: unknown) => caught);
+    expect(error).toMatchObject({ statusCode: 400, code: 'VALIDATION_ERROR', details: [{ field: 'dayNumber' }] });
+    expect(executeRaw).not.toHaveBeenCalled();
+  });
+
+  it('refuses a city that is not part of the trip and writes nothing', async () => {
+    const { tx, executeRaw } = fakeTx();
+    const elsewhere = '33333333-3333-4333-8333-333333333333';
+    const error = await insertStopsTx(tx, TRIP, [stop(1), stop(2, elsewhere)]).catch((caught: unknown) => caught);
+    expect(error).toMatchObject({ statusCode: 400, code: 'VALIDATION_ERROR', details: [{ field: 'destinationId' }] });
+    expect(executeRaw).not.toHaveBeenCalled();
+  });
+
+  it('refuses more than MAX_STOPS_PER_DAY stops on a day (409) and writes nothing', async () => {
+    const { tx, executeRaw } = fakeTx([{ day: 1, n: MAX_STOPS_PER_DAY - 1, next: MAX_STOPS_PER_DAY - 1 }]);
+    await expect(insertStopsTx(tx, TRIP, [stop(1)])).resolves.toHaveLength(1);
+    const error = await insertStopsTx(tx, TRIP, [stop(2), stop(1), stop(1)]).catch((caught: unknown) => caught);
+    expect(error).toMatchObject({ statusCode: 409, code: 'CONFLICT' });
+    expect(executeRaw).toHaveBeenCalledTimes(1); // only the first, allowed call inserted
   });
 });

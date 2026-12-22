@@ -88,50 +88,18 @@ html:has(.ai-ws[open]) .plane-cursor-trail {
   border: 1px solid rgb(229 200 121 / 0.35);
   border-radius: 0.9rem;
   background:
-    radial-gradient(circle at 30% 20%, rgb(255 239 196 / 0.35), transparent 60%),
-    linear-gradient(145deg, rgb(229 200 121 / 0.28), rgb(201 166 94 / 0.08));
+    radial-gradient(circle at 50% 45%, rgb(255 200 80 / 0.22), transparent 68%),
+    linear-gradient(145deg, #142540, #0b1628);
   color: var(--ai-gold);
   box-shadow: 0 0 24px rgb(229 200 121 / 0.18);
 }
 
-/* Triply AI's animated mark (TriplyAiMark.tsx): the orbit turns, the halo breathes, the star
-   glints. "Thinking" (an answer is being prepared) makes it quicker and brighter. */
-.ai-mark {
-  width: 78%;
-  height: 78%;
-  overflow: visible;
-  filter: drop-shadow(0 0 4px rgb(229 200 121 / 0.35));
-}
-
-.ai-mark-orbit,
-.ai-mark-halo,
-.ai-mark-core {
-  transform-box: view-box;
-  transform-origin: 20px 20px;
-}
-
-.ai-mark-orbit {
-  animation: ai-mark-orbit 14s linear infinite;
-}
-
-.ai-mark-halo {
-  animation: ai-mark-breathe 4.8s ease-in-out infinite;
-}
-
-.ai-mark-core {
-  animation: ai-mark-glint 4.8s ease-in-out infinite;
-}
-
-.ai-mark[data-thinking='true'] .ai-mark-orbit {
-  animation-duration: 3.2s;
-}
-
-.ai-mark[data-thinking='true'] .ai-mark-halo {
-  animation-duration: 1.6s;
-}
-
-.ai-mark[data-thinking='true'] .ai-mark-core {
-  animation-duration: 1.6s;
+/* Triply AI's sun (TriplyAiMark.tsx, styled in triplyAiMark.css) fills most of its tile. */
+.ai-header-mark .ai-mark,
+.ai-chat-mark .ai-mark,
+.ai-empty-mark .ai-mark {
+  width: 82%;
+  height: 82%;
 }
 
 /* The tile around a thinking mark glows a little more. */
@@ -160,28 +128,6 @@ html:has(.ai-ws[open]) .plane-cursor-trail {
 @keyframes ai-mark-orbit {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes ai-mark-breathe {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(0.88);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.12);
-  }
-}
-
-@keyframes ai-mark-glint {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-  50% {
-    transform: scale(1.06) rotate(8deg);
   }
 }
 
@@ -1614,10 +1560,7 @@ select.ai-input option {
   .ai-proposal,
   .ai-empty-mark,
   .ai-shimmer,
-  .ai-loading,
-  .ai-mark-orbit,
-  .ai-mark-halo,
-  .ai-mark-core {
+  .ai-loading {
     animation: none;
   }
 

@@ -30,6 +30,7 @@ const db = vi.hoisted(() => ({
   stops: [] as FakeStop[],
   executed: [] as string[],
   nextId: 1,
+  noCities: false,
 }));
 
 const sqlOf = (strings: TemplateStringsArray | readonly string[]) => Array.from(strings).join('?');
@@ -45,7 +46,11 @@ const queryRaw = vi.hoisted(() =>
     if (sql.includes('AS role FROM trips')) return db.role === null ? [] : [{ role: db.role }];
     if (sql.includes('AS version FROM trips')) return [{ version: String(db.version) }];
     if (sql.includes('count(*)::int AS n FROM trip_stops')) {
-      return [{ n: db.stops.filter((stop) => stop.dayNumber === values[1]).length }];
+      // Batched: one row per requested day that has stops (GROUP BY day_number).
+      const days = values[1] as number[];
+      return days
+        .map((day) => ({ day, n: db.stops.filter((stop) => stop.dayNumber === day).length }))
+        .filter((row) => row.n > 0);
     }
     if (sql.includes('FROM cities c JOIN countries co')) return CITY_ROWS;
     if (sql.includes('FROM countries WHERE code')) return values[0] === 'TR' ? [{ code: 'TR', name: 'Türkiye' }] : [];
@@ -58,8 +63,9 @@ const executeRaw = vi.hoisted(() =>
     const sql = sqlOf(strings);
     db.executed.push(sql);
     if (sql.includes('DELETE FROM trip_stops')) {
+      const ids = values[0] as string[];
       const before = db.stops.length;
-      db.stops = db.stops.filter((stop) => stop.id !== values[0]);
+      db.stops = db.stops.filter((stop) => !ids.includes(stop.id));
       return before - db.stops.length;
     }
     if (sql.includes('UPDATE trip_stops SET day_number')) {
@@ -70,9 +76,10 @@ const executeRaw = vi.hoisted(() =>
       return 1;
     }
     if (sql.includes('UPDATE trip_stops AS s SET position')) {
+      const positions = values[1] as number[];
       (values[0] as string[]).forEach((id, index) => {
         const stop = db.stops.find((item) => item.id === id);
-        if (stop) stop.position = index;
+        if (stop) stop.position = positions[index]!;
       });
       return (values[0] as string[]).length;
     }
@@ -106,7 +113,7 @@ const tripOf = () => ({
   coverImageUrl: null,
   role: db.role ?? 'OWNER',
   owner: { displayName: 'Ada' },
-  destinations: [
+  destinations: db.noCities ? [] : [
     { id: 'link-izmir', cityId: 'izmir', name: 'İzmir', country: 'Türkiye', countryCode: 'TR', continent: 'Asia', latitude: 38.4237, longitude: 27.1428, imageUrl: null, addedAt: '2027-01-01T00:00:00.000Z' },
   ],
   createdAt: '2027-01-01T00:00:00.000Z',
@@ -121,11 +128,21 @@ vi.mock('../src/services/trip.service.js', async (importOriginal) => ({
 }));
 
 const insertStopTx = vi.hoisted(() => vi.fn());
+// The batched insert's SQL runs against PostgreSQL in tests/integration; here it adds each stop
+// through the per-stop fake, so the assertions on insertStopTx's calls keep their meaning.
+const insertStopsTx = vi.hoisted(() =>
+  vi.fn(async (tx: unknown, tripId: string, stops: unknown[]) => {
+    const ids: string[] = [];
+    for (const stop of stops) ids.push((await insertStopTx(tx, tripId, stop)) as string);
+    return ids;
+  }),
+);
 vi.mock('../src/services/itinerary.service.js', async (importOriginal) => {
   const original = await importOriginal<typeof import('../src/services/itinerary.service.js')>();
   return {
     ...original,
     insertStopTx,
+    insertStopsTx,
     daysOf: vi.fn(async (_db: unknown, _tripId: string, startDate: string, endDate: string) => {
       const count = original.dayCountOf(startDate, endDate);
       return Array.from({ length: count }, (_, i) => ({
@@ -150,10 +167,13 @@ const { app } = await import('../src/app.js');
 const { env } = await import('../src/config/env.js');
 const { signAccessToken } = await import('../src/auth/tokens.js');
 const { AppError } = await import('../src/utils/AppError.js');
+const { ExternalServiceError } = await import('../src/integrations/externalServiceError.js');
 const anthropicClient = await import('../src/integrations/anthropic/anthropic.client.js');
 const { setAiProviderForTests, parseStructured, readStructuredResponse, describeProviderError } = anthropicClient;
 const { itineraryProposals } = await import('../src/services/ai/itineraryPlanner.service.js');
-const { editProposals, assistantOutputSchema } = await import('../src/services/ai/tripAssistant.service.js');
+const { editProposals, assistantOutputSchema, clearItineraryCache, TRIP_ITINERARY_INSTRUCTIONS } = await import(
+  '../src/services/ai/tripAssistant.service.js'
+);
 const { ProposalStore } = await import('../src/services/ai/proposalStore.js');
 
 const OWNER = '6f1c2a4e-8b3d-4c5e-9f00-1a2b3c4d5e6f';
@@ -200,12 +220,13 @@ beforeEach(() => {
   db.endDate = '2027-05-02';
   db.executed = [];
   db.nextId = 1;
+  db.noCities = false;
   db.stops = [
     { id: '11111111-1111-4111-8111-111111111111', dayNumber: 1, position: 0, name: 'Breakfast by the sea', startTime: '09:00', latitude: null, longitude: null, note: 'My own plan', destinationId: 'link-izmir' },
     { id: '22222222-2222-4222-8222-222222222222', dayNumber: 2, position: 0, name: 'Clock Tower', startTime: null, latitude: 38.4189, longitude: 27.1287, note: null, destinationId: 'link-izmir' },
   ];
   getDestinationPlaces.mockReset().mockImplementation(async (slug: string, query: { categories: string[] }) => ({
-    places: query.categories.includes('museum') ? (SIGHTS[slug] ?? []) : (FOOD_PLACES[slug] ?? []),
+    places: [...(SIGHTS[slug] ?? []), ...(FOOD_PLACES[slug] ?? [])].filter((p) => query.categories.includes((p as { category: string }).category)),
     meta: {},
   }));
   listDestinationFoods.mockReset().mockImplementation(async (slug: string) =>
@@ -214,6 +235,7 @@ beforeEach(() => {
       : [],
   );
   insertTripTx.mockReset().mockResolvedValue({ tripId: TRIP_ID, linkIdBySlug: new Map([['izmir', 'link-izmir'], ['selcuk', 'link-selcuk']]) });
+  insertStopsTx.mockClear();
   insertStopTx.mockReset().mockImplementation(async (_tx: unknown, _tripId: string, body: FakeStop & { note: string }) => {
     const id = `00000000-0000-4000-8000-${String(db.nextId++).padStart(12, '0')}`;
     db.stops.push({ ...body, id, position: 99 });
@@ -371,6 +393,21 @@ describe('itinerary generation', () => {
     expect(res.status).toBe(200);
     expect(res.body.data.placesUnavailable).toEqual(['izmir']);
     expect(res.body.data.draft.days[0].stops[0].name).toBe('Boyoz');
+  });
+
+  it('keeps the other places when one sight category times out', async () => {
+    const places = getDestinationPlaces.getMockImplementation()!;
+    getDestinationPlaces.mockImplementation(async (slug: string, query: { categories: string[] }) => {
+      if (query.categories.includes('historic')) throw new ExternalServiceError('geoapify', 'TIMEOUT');
+      return places(slug, query);
+    });
+    nextAnswer = { tripName: 'x', days: [{ dayNumber: 1, citySlug: 'izmir', theme: '', stops: [{ ref: 'P1', startTime: null, note: '' }] }], notes: [] };
+    const res = await request(app).post('/api/v1/ai/itineraries').set(await auth()).send({ ...GENERATE, cities: ['izmir'] });
+    expect(res.status).toBe(200);
+    expect(res.body.data.placesUnavailable).toEqual([]);
+    expect(res.body.data.draft.days[0].stops[0].name).toBe('Clock Tower');
+    const prompt = (generateStructured.mock.calls[0]![0] as unknown as { messages: { content: string }[] }).messages[0]!.content;
+    for (const name of ['Clock Tower', 'Kemeraltı Bazaar', 'İzmir Archaeology Museum', 'Sakız']) expect(prompt).toContain(name);
   });
 
   it('answers 503 when there is no verified data at all', async () => {
@@ -593,6 +630,232 @@ describe('trip chat', () => {
     const res = await chat(await auth(), 'Add Ephesus to the first day');
     expect(res.status).toBe(200);
     expect(res.body.data).toMatchObject({ proposal: null, impractical: 'Ephesus is not among the places near İzmir.' });
+  });
+});
+
+describe('complete itinerary for a saved trip', () => {
+  // Its own user, so these model calls do not count against the other tests' rate limit.
+  const PLANNER = '6f1c2a4e-8b3d-4c5e-9f00-1a2b3c4d5e61';
+  const plan = (headers: Record<string, string>, body: object = {}) =>
+    request(app).post(`/api/v1/trips/${TRIP_ID}/ai/itinerary`).set(headers).send(body);
+  const apply = (headers: Record<string, string>, proposalId: string, body: object = {}) =>
+    request(app).post(`/api/v1/trips/${TRIP_ID}/ai/proposals/${proposalId}/apply`).set(headers).send(body);
+  // İzmir only (the trip's one city): P1-P3 sights, P4 Sakız (restaurant), F1 Boyoz.
+  const TRIP_PLAN = {
+    tripName: 'Something else',
+    days: [
+      { dayNumber: 1, citySlug: 'izmir', theme: 'Old town', stops: [
+        { ref: 'P1', startTime: '09:30', note: 'Start early at the square.' },
+        { ref: 'P4', startTime: '13:00', note: 'Lunch near the bay.' },
+        { ref: 'P99', startTime: '15:00', note: 'Invented place' },
+      ] },
+      { dayNumber: 2, citySlug: 'izmir', theme: 'Museums', stops: [
+        { ref: 'P3', startTime: '10:00', note: 'Allow time for the collection.' },
+        { ref: 'F1', startTime: '19:30', note: 'Try it warm.' },
+      ] },
+    ],
+    notes: ['Check opening times before you go.'],
+  };
+
+  beforeEach(() => {
+    clearItineraryCache();
+    db.stops = [];
+    nextAnswer = TRIP_PLAN;
+  });
+
+  it('plans every day of an empty trip with verified places and saves it only when applied', async () => {
+    const headers = await auth(PLANNER);
+    const res = await plan(headers);
+    expect(res.status).toBe(200);
+    const { proposal, draft, skipped, reused } = res.body.data;
+    expect(reused).toBe(false);
+    expect(proposal.requiresConfirmation).toBe(false);
+    expect(proposal.removals).toEqual([]);
+    expect(proposal.days.map((day: { stops: { name: string }[] }) => day.stops.map((stop) => stop.name))).toEqual([
+      ['Clock Tower', 'Sakız'],
+      ['İzmir Archaeology Museum', 'Boyoz'],
+    ]);
+    expect(draft).toMatchObject({ name: 'Aegean weekend', startDate: '2027-05-01', endDate: '2027-05-02' });
+    expect(draft.days[0]).toMatchObject({ theme: 'Old town', citySlug: 'izmir' });
+    expect(skipped.some((reason: string) => reason.includes('not among the verified places'))).toBe(true);
+    // The planner gets the trip's dates and the morning / afternoon / evening instruction.
+    const content = generateStructured.mock.calls[0]![0] as unknown as { messages: { content: string }[] };
+    expect(content.messages[0]!.content).toContain('2027-05-01 to 2027-05-02');
+    for (const line of TRIP_ITINERARY_INSTRUCTIONS) expect(content.messages[0]!.content).toContain(line);
+    // Nothing is written until the traveller applies it.
+    expect(db.executed).toEqual([]);
+    expect(insertStopTx).not.toHaveBeenCalled();
+
+    const applied = await apply(headers, proposal.proposalId);
+    expect(applied.status).toBe(200);
+    const saved = db.stops.sort((a, b) => a.dayNumber - b.dayNumber || a.position - b.position);
+    expect(saved.map((stop) => [stop.dayNumber, stop.name, stop.startTime])).toEqual([
+      [1, 'Clock Tower', '09:30'],
+      [1, 'Sakız', '13:00'],
+      [2, 'İzmir Archaeology Museum', '10:00'],
+      [2, 'Boyoz', '19:30'],
+    ]);
+    expect(saved.every((stop) => stop.destinationId === 'link-izmir')).toBe(true);
+    expect(saved[0]!.note).toContain('Suggested by Triply AI');
+    expect(saved[0]!.note).not.toMatch(/\b[PFS]\d+\b/);
+  });
+
+  it('refuses to replace planned stops unless asked, without calling the model', async () => {
+    db.stops = [
+      { id: '11111111-1111-4111-8111-111111111111', dayNumber: 1, position: 0, name: 'Breakfast by the sea', startTime: '09:00', latitude: null, longitude: null, note: 'My own plan', destinationId: 'link-izmir' },
+    ];
+    const res = await plan(await auth(PLANNER));
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('ITINERARY_EXISTS');
+    expect(generateStructured).not.toHaveBeenCalled();
+  });
+
+  it('regenerates over planned stops only after the removal is confirmed', async () => {
+    db.stops = [
+      { id: '11111111-1111-4111-8111-111111111111', dayNumber: 1, position: 0, name: 'Breakfast by the sea', startTime: '09:00', latitude: null, longitude: null, note: 'My own plan', destinationId: 'link-izmir' },
+    ];
+    const headers = await auth(PLANNER);
+    const { proposal } = (await plan(headers, { replace: true })).body.data;
+    expect(proposal.requiresConfirmation).toBe(true);
+    expect(proposal.removals).toEqual([{ id: '11111111-1111-4111-8111-111111111111', name: 'Breakfast by the sea', dayNumber: 1 }]);
+    expect(proposal.changes[0]).toMatchObject({ kind: 'remove', dayNumber: null });
+
+    const refused = await apply(headers, proposal.proposalId);
+    expect(refused.status).toBe(409);
+    expect(refused.body.code).toBe('CONFIRMATION_REQUIRED');
+    expect(db.stops.map((stop) => stop.name)).toEqual(['Breakfast by the sea']);
+
+    db.executed = [];
+    const confirmed = await apply(headers, proposal.proposalId, { confirmRemovals: true });
+    expect(confirmed.status).toBe(200);
+    expect(db.stops.map((stop) => stop.name).sort()).toEqual(['Boyoz', 'Clock Tower', 'Sakız', 'İzmir Archaeology Museum'].sort());
+    // A whole plan is saved in a fixed number of statements (one delete, one insert batch, one
+    // position update), not one per stop, so it fits the transaction time limit on a slow link.
+    expect(insertStopsTx).toHaveBeenCalledTimes(1);
+    expect(db.executed.filter((sql) => sql.includes('DELETE FROM trip_stops'))).toHaveLength(1);
+    expect(db.executed.filter((sql) => sql.includes('SET position'))).toHaveLength(1);
+  });
+
+  it('lets only owners and editors plan, and hides trips from non-members', async () => {
+    db.role = 'VIEWER';
+    const viewer = await plan(await auth(PLANNER));
+    expect(viewer.status).toBe(403);
+    expect(viewer.body.code).toBe('FORBIDDEN');
+    db.role = null;
+    expect((await plan(await auth(OTHER))).status).toBe(404);
+    expect(generateStructured).not.toHaveBeenCalled();
+  });
+
+  it('explains trips it cannot plan: no cities, too long, no AI configured', async () => {
+    const headers = await auth(PLANNER);
+    db.noCities = true;
+    const noCities = await plan(headers);
+    expect(noCities.status).toBe(422);
+    expect(noCities.body.code).toBe('TRIP_HAS_NO_CITIES');
+
+    db.noCities = false;
+    db.endDate = '2027-05-25';
+    const tooLong = await plan(headers);
+    expect(tooLong.status).toBe(422);
+    expect(tooLong.body.code).toBe('TRIP_TOO_LONG');
+    expect(generateStructured).not.toHaveBeenCalled();
+
+    db.endDate = '2027-05-02';
+    setAiProviderForTests(null);
+    env.ANTHROPIC_API_KEY = undefined;
+    env.GEMINI_API_KEY = undefined;
+    const notConfigured = await plan(headers);
+    expect(notConfigured.status).toBe(503);
+    expect(notConfigured.body.code).toBe('SERVICE_NOT_CONFIGURED');
+    expect(insertStopTx).not.toHaveBeenCalled();
+  });
+
+  it('rejects unknown fields and invalid preferences before calling the model', async () => {
+    const headers = await auth(PLANNER);
+    expect((await plan(headers, { replace: 'yes' })).status).toBe(400);
+    expect((await plan(headers, { preferences: { pace: 'sprint' } })).status).toBe(400);
+    expect((await plan(headers, { stops: [] })).status).toBe(400);
+    expect((await plan(headers, { previousProposalId: 'nope' })).status).toBe(400);
+    expect(generateStructured).not.toHaveBeenCalled();
+  });
+
+  it('answers a repeated or simultaneous identical request with the same open preview', async () => {
+    const headers = await auth(PLANNER);
+    const [first, second] = await Promise.all([plan(headers), plan(headers)]);
+    expect(generateStructured).toHaveBeenCalledTimes(1);
+    expect(second.body.data.proposal.proposalId).toBe(first.body.data.proposal.proposalId);
+
+    const again = await plan(headers);
+    expect(again.body.data.reused).toBe(true);
+    expect(again.body.data.proposal.proposalId).toBe(first.body.data.proposal.proposalId);
+    expect(generateStructured).toHaveBeenCalledTimes(1);
+
+    // Different preferences are a different request.
+    await plan(headers, { preferences: { pace: 'relaxed' } });
+    expect(generateStructured).toHaveBeenCalledTimes(2);
+  });
+
+  it('makes a fresh plan when regenerating, and the replaced preview can no longer be applied', async () => {
+    const headers = await auth(PLANNER);
+    const first = (await plan(headers)).body.data.proposal;
+    const fresh = (await plan(headers, { previousProposalId: first.proposalId })).body.data;
+    expect(generateStructured).toHaveBeenCalledTimes(2);
+    expect(fresh.reused).toBe(false);
+    expect(fresh.proposal.proposalId).not.toBe(first.proposalId);
+    const old = await apply(headers, first.proposalId);
+    expect(old.status).toBe(410);
+    expect(old.body.code).toBe('PROPOSAL_EXPIRED');
+    expect((await apply(headers, fresh.proposal.proposalId)).status).toBe(200);
+  });
+
+  it('keeps the preview being regenerated applicable when regenerating fails, and replaces it once a retry succeeds', async () => {
+    const headers = await auth(PLANNER);
+    const first = (await plan(headers)).body.data.proposal;
+
+    // Regenerate fails (the AI provider is busy): an error, and the plan on screen stays valid.
+    generateStructured.mockRejectedValueOnce(new AppError('Triply AI is unavailable right now.', 503, 'AI_UNAVAILABLE'));
+    const failed = await plan(headers, { previousProposalId: first.proposalId });
+    expect(failed.status).toBe(503);
+    expect(failed.body.code).toBe('AI_UNAVAILABLE');
+    expect(db.executed).toEqual([]);
+
+    // Retrying makes a fresh plan (not the preview it replaces), and only then retires the old one.
+    const retry = (await plan(headers, { previousProposalId: first.proposalId })).body.data;
+    expect(generateStructured).toHaveBeenCalledTimes(3);
+    expect(retry.reused).toBe(false);
+    expect(retry.proposal.proposalId).not.toBe(first.proposalId);
+    expect((await apply(headers, first.proposalId)).status).toBe(410);
+    expect((await apply(headers, retry.proposal.proposalId)).status).toBe(200);
+  });
+
+  it('can still save the previous preview after a failed regenerate', async () => {
+    const headers = await auth(PLANNER);
+    const first = (await plan(headers)).body.data.proposal;
+    generateStructured.mockRejectedValueOnce(new AppError('Triply AI is unavailable right now.', 503, 'AI_UNAVAILABLE'));
+    expect((await plan(headers, { previousProposalId: first.proposalId })).status).toBe(503);
+    const saved = await apply(headers, first.proposalId);
+    expect(saved.status).toBe(200);
+    expect(db.stops.map((stop) => stop.name).sort()).toEqual(['Boyoz', 'Clock Tower', 'Sakız', 'İzmir Archaeology Museum'].sort());
+  });
+
+  it('does not answer again after the trip changed, and refuses a stale preview', async () => {
+    const headers = await auth(PLANNER);
+    const first = (await plan(headers)).body.data.proposal;
+    db.version++; // someone edited the trip meanwhile
+    const stale = await apply(headers, first.proposalId);
+    expect(stale.status).toBe(409);
+    expect(stale.body.code).toBe('PROPOSAL_STALE');
+    const next = (await plan(headers)).body.data;
+    expect(next.reused).toBe(false);
+    expect(generateStructured).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not let another user discard or apply someone else’s preview', async () => {
+    const first = (await plan(await auth(PLANNER))).body.data.proposal;
+    const other = await plan(await auth(OTHER), { previousProposalId: first.proposalId });
+    expect(other.status).toBe(200);
+    expect((await apply(await auth(OTHER), first.proposalId)).status).toBe(410);
+    expect((await apply(await auth(PLANNER), first.proposalId)).status).toBe(200);
   });
 });
 

@@ -1,5 +1,6 @@
 import { type ReactNode, useRef } from 'react'
 import { PlusIcon, RouteIcon } from '../../../components/icons.tsx'
+import { TriplyAiMark } from '../../ai/TriplyAiMark.tsx'
 import { RoleChip } from '../sharing/RoleChip.tsx'
 import { tripDays } from '../tripInsights.ts'
 import { type Trip, formatTripDates } from '../types.ts'
@@ -39,11 +40,13 @@ export function NextTripHero({
   trip,
   onOpen,
   onPlan,
+  onItinerary,
   animationReady,
 }: {
   trip: Trip
   onOpen: (trip: Trip, cover: HTMLElement | null) => void
   onPlan: (trip: Trip) => void
+  onItinerary: (trip: Trip) => void
   animationReady: boolean
 }) {
   const coverRef = useRef<HTMLDivElement>(null)
@@ -112,6 +115,10 @@ export function NextTripHero({
             <button type="button" onClick={() => onPlan(trip)} className="mt-pill">
               <RouteIcon className="size-4" />
               Day-by-day plan
+            </button>
+            <button type="button" onClick={() => onItinerary(trip)} className="mt-pill mt-pill-ai">
+              <TriplyAiMark className="size-5" />
+              View AI itinerary
             </button>
           </div>
         </div>

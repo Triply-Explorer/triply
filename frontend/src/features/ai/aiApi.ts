@@ -116,6 +116,16 @@ export interface ItineraryPreview {
   }
 }
 
+/** A complete day-by-day plan for a saved trip; saved with applyTripProposal like a chat proposal. */
+export interface TripItinerary {
+  proposal: EditProposal
+  draft: ItineraryPreview['draft']
+  skipped: string[]
+  placesUnavailable: string[]
+  /** True when the server returned a still-open identical preview instead of asking the AI again. */
+  reused: boolean
+}
+
 export type ChangeKind = 'add' | 'remove' | 'move' | 'time' | 'reorder' | 'add_days'
 
 export interface ProposalStop {
@@ -231,34 +241,38 @@ function toDraftStop(value: unknown): DraftStop {
   }
 }
 
+function toDraft(value: unknown): ItineraryPreview['draft'] {
+  const draft = rec(value)
+  return {
+    name: str(draft.name),
+    startDate: str(draft.startDate),
+    endDate: str(draft.endDate),
+    cities: list(draft.cities, toCity),
+    legs: list(draft.legs, toLeg),
+    notes: strings(draft.notes),
+    days: list(draft.days, (item) => {
+      const day = rec(item)
+      return {
+        dayNumber: num(day.dayNumber),
+        date: str(day.date),
+        citySlug: str(day.citySlug),
+        theme: str(day.theme),
+        stops: list(day.stops, toDraftStop),
+        straightLineKm: optNum(day.straightLineKm),
+        transfer: day.transfer === null ? null : toLeg(day.transfer),
+      }
+    }),
+  }
+}
+
 function toPreview(value: unknown): ItineraryPreview {
   const data = rec(value)
-  const draft = rec(data.draft)
   return {
     proposalId: str(data.proposalId),
     expiresAt: str(data.expiresAt),
     skipped: strings(data.skipped),
     placesUnavailable: strings(data.placesUnavailable),
-    draft: {
-      name: str(draft.name),
-      startDate: str(draft.startDate),
-      endDate: str(draft.endDate),
-      cities: list(draft.cities, toCity),
-      legs: list(draft.legs, toLeg),
-      notes: strings(draft.notes),
-      days: list(draft.days, (item) => {
-        const day = rec(item)
-        return {
-          dayNumber: num(day.dayNumber),
-          date: str(day.date),
-          citySlug: str(day.citySlug),
-          theme: str(day.theme),
-          stops: list(day.stops, toDraftStop),
-          straightLineKm: optNum(day.straightLineKm),
-          transfer: day.transfer === null ? null : toLeg(day.transfer),
-        }
-      }),
-    },
+    draft: toDraft(data.draft),
   }
 }
 
@@ -302,6 +316,17 @@ function toProposal(value: unknown): EditProposal {
         }),
       }
     }),
+  }
+}
+
+export function toTripItinerary(value: unknown): TripItinerary {
+  const data = rec(value)
+  return {
+    proposal: toProposal(data.proposal),
+    draft: toDraft(data.draft),
+    skipped: strings(data.skipped),
+    placesUnavailable: strings(data.placesUnavailable),
+    reused: data.reused === true,
   }
 }
 
@@ -368,6 +393,25 @@ export async function chatAboutTrip(
   return toChatAnswer(data)
 }
 
+/**
+ * Asks for a complete itinerary for a saved trip (owner or editor). replace: the plan may replace
+ * the trip's stops (otherwise 409 ITINERARY_EXISTS when it has some); previousProposalId: a
+ * preview the caller is done with, so a fresh plan is made instead of returning it again.
+ */
+export async function generateTripItinerary(
+  token: string,
+  tripId: string,
+  body: { preferences?: AiPreferences; replace?: boolean; previousProposalId?: string },
+  signal?: AbortSignal,
+): Promise<TripItinerary> {
+  const { data } = await apiSend('POST', `${tripPath(tripId)}/ai/itinerary`, {
+    token,
+    body,
+    signal,
+  })
+  return toTripItinerary(data)
+}
+
 export async function applyTripProposal(
   token: string,
   tripId: string,
@@ -401,6 +445,12 @@ export function describeAiError(error: ApiError): string {
       return 'The trip changed since this suggestion was made, so it was not applied. Ask again.'
     case 'CONFIRMATION_REQUIRED':
       return 'This change removes stops. Confirm the removal to apply it.'
+    case 'TRIP_HAS_NO_CITIES':
+      return 'Add at least one city to this trip first, then Triply AI can plan its days.'
+    case 'TRIP_TOO_LONG':
+      return `Triply AI plans trips of up to ${MAX_AI_DAYS} days. Shorten the dates to generate a plan.`
+    case 'ITINERARY_EXISTS':
+      return 'This trip already has stops. Choose Regenerate to replace them with a new plan.'
     case 'COUNTRY_NOT_FOUND':
       return 'That country has no destinations in Triply yet.'
     case 'DESTINATION_NOT_FOUND':
