@@ -144,6 +144,275 @@ test('Triply AI: database and upstream outages get their own message, not the ge
   assert.equal(describeAiError(new ApiError('http', 'x', 500, 'INTERNAL_ERROR')), generic)
 })
 
+// ---- AI itinerary (My Trips) -------------------------------------------------------------
+
+const insightsModule = () => vite.ssrLoadModule('/src/features/ai/itineraryInsights.ts')
+const savedStop = (id, startTime, coords, note = null, destinationId = 'link-1') => ({
+  id,
+  dayNumber: 1,
+  position: 0,
+  name: `Stop ${id}`,
+  note,
+  startTime,
+  address: null,
+  latitude: coords?.[0] ?? null,
+  longitude: coords?.[1] ?? null,
+  destinationId,
+  photos: [],
+})
+const cityLink = (id, name, latitude, longitude) => ({
+  id,
+  cityId: name.toLowerCase(),
+  name,
+  country: 'Türkiye',
+  countryCode: 'TR',
+  latitude,
+  longitude,
+})
+
+test('AI itinerary: start times fall into morning, afternoon and evening without reordering', async () => {
+  const { partOfDay, daySections, travelHint, transferHint } = await insightsModule()
+  assert.equal(partOfDay('08:30'), 'morning')
+  assert.equal(partOfDay('12:00'), 'afternoon')
+  assert.equal(partOfDay('17:00'), 'evening')
+  assert.equal(partOfDay(null), 'anytime')
+  assert.equal(partOfDay('9am'), 'anytime')
+  const sections = daySections([
+    { startTime: '09:00' },
+    { startTime: '14:00' },
+    { startTime: '10:00' },
+  ])
+  assert.deepEqual(
+    sections.map((section) => [section.part, section.stops.length]),
+    [
+      ['morning', 1],
+      ['afternoon', 1],
+      ['morning', 1],
+    ],
+  )
+  assert.equal(travelHint(null), null)
+  assert.equal(travelHint(2).mode, 'walk')
+  assert.equal(travelHint(7).mode, 'mixed')
+  assert.equal(travelHint(30).mode, 'transit')
+  assert.notEqual(transferHint(50), transferHint(500))
+  // No hint ever claims a price, an opening hour or a travel time.
+  for (const text of [
+    travelHint(2).text,
+    travelHint(30).text,
+    transferHint(50),
+    transferHint(2000),
+  ]) {
+    assert.doesNotMatch(text, /\d+\s*(min|hour|h\b)|€|\$|open(s|ing)? (at|from)/i)
+  }
+})
+
+test('AI itinerary: a saved trip becomes days with cities, sections, credits and transfers', async () => {
+  const { planItinerary, splitStopNote, mapLink } = await insightsModule()
+  assert.deepEqual(splitStopNote('Lovely view.\n\nSuggested by Triply AI · Place data © OSM'), {
+    text: 'Lovely view.',
+    credit: 'Suggested by Triply AI · Place data © OSM',
+  })
+  assert.deepEqual(splitStopNote('My own note'), { text: 'My own note', credit: null })
+  assert.deepEqual(splitStopNote(null), { text: null, credit: null })
+  assert.equal(mapLink({ latitude: null, longitude: 3 }), null)
+  assert.match(mapLink({ latitude: 38.4, longitude: 27.1 }), /^https:\/\/www\.openstreetmap\.org\//)
+
+  const plan = {
+    id: 't',
+    name: 'Aegean',
+    startDate: '2027-05-01',
+    endDate: '2027-05-03',
+    role: 'OWNER',
+    owner: { displayName: 'A' },
+    destinations: [
+      cityLink('link-1', 'Izmir', 38.42, 27.14),
+      cityLink('link-2', 'Cesme', 38.32, 26.3),
+    ],
+    days: [
+      {
+        dayNumber: 1,
+        date: '2027-05-01',
+        stops: [
+          savedStop(
+            'a',
+            '09:00',
+            [38.419, 27.128],
+            'Clock tower.\nSuggested by Triply AI · Place data © OSM',
+          ),
+          savedStop('b', '19:00', [38.43, 27.14], 'Dinner with friends'),
+        ],
+      },
+      {
+        dayNumber: 2,
+        date: '2027-05-02',
+        stops: [
+          savedStop(
+            'c',
+            null,
+            [38.32, 26.3],
+            'Suggested by Triply AI · Dish from the Triply local food catalog',
+            'link-2',
+          ),
+        ],
+      },
+      { dayNumber: 3, date: '2027-05-03', stops: [] },
+    ],
+  }
+  const view = planItinerary(plan)
+  assert.equal(view.stopCount, 3)
+  assert.equal(view.aiStopCount, 2)
+  assert.deepEqual(view.cities, ['Izmir', 'Cesme'])
+  const [first, second, third] = view.days
+  assert.equal(first.city, 'Izmir')
+  assert.deepEqual(
+    first.sections.map((section) => section.label),
+    ['Morning', 'Evening'],
+  )
+  assert.equal(first.sections[0].stops[0].note, 'Clock tower.')
+  assert.equal(first.hint.mode, 'walk')
+  assert.equal(first.transfer, null)
+  assert.equal(second.city, 'Cesme')
+  assert.equal(second.transfer.from, 'Izmir')
+  assert.ok(second.transfer.km > 50 && second.transfer.km < 100)
+  assert.equal(second.sections[0].stops[0].isFood, true)
+  assert.equal(second.sections[0].part, 'anytime')
+  assert.equal(third.stopCount, 0)
+  assert.equal(third.city, null)
+})
+
+test('AI itinerary: generate for a saved trip, read the preview, and explain refusals', async (t) => {
+  const next = mockApi(t)
+  const ai = await vite.ssrLoadModule('/src/features/ai/aiApi.ts')
+  const { draftItineraryView } = await insightsModule()
+  const { ApiError } = await vite.ssrLoadModule('/src/lib/api/client.ts')
+  const city = {
+    slug: 'izmir',
+    name: 'Izmir',
+    countryCode: 'TR',
+    countryName: 'Türkiye',
+    latitude: 38.4,
+    longitude: 27.1,
+  }
+  const draftStop = {
+    ref: 'P1',
+    name: 'Clock Tower',
+    category: 'sightseeing',
+    description: 'Landmark of the square.',
+    address: 'Konak',
+    latitude: 38.419,
+    longitude: 27.128,
+    startTime: '09:30',
+    aiNote: 'Start at the square.',
+    attribution: 'Place data © OpenStreetMap contributors',
+  }
+  const response = {
+    proposal: {
+      proposalId: 'prop-1',
+      expiresAt: '2027-01-01T00:30:00.000Z',
+      newEndDate: null,
+      requiresConfirmation: true,
+      changes: [{ kind: 'add', description: 'Add Clock Tower', dayNumber: 1 }],
+      removals: [{ id: 's-old', name: 'Old stop', dayNumber: 1 }],
+      days: [{ dayNumber: 1, date: '2027-05-01', changed: true, straightLineKm: null, stops: [] }],
+    },
+    draft: {
+      name: 'Aegean',
+      startDate: '2027-05-01',
+      endDate: '2027-05-01',
+      cities: [city],
+      legs: [],
+      notes: ['Bring comfortable shoes.'],
+      days: [
+        {
+          dayNumber: 1,
+          date: '2027-05-01',
+          citySlug: 'izmir',
+          theme: 'Old town',
+          stops: [
+            draftStop,
+            { ...draftStop, ref: 'F1', name: 'Boyoz', category: 'local-food', startTime: '19:00' },
+          ],
+          straightLineKm: 1.2,
+          transfer: null,
+        },
+      ],
+    },
+    skipped: ['P9: not in the list'],
+    placesUnavailable: [],
+    reused: false,
+    aiGenerated: true,
+  }
+  next('/trips/t/ai/itinerary', response, 'POST', { replace: true, previousProposalId: 'prop-0' })
+  const itinerary = await ai.generateTripItinerary('mock', 't', {
+    replace: true,
+    previousProposalId: 'prop-0',
+  })
+  assert.equal(itinerary.proposal.proposalId, 'prop-1')
+  assert.equal(itinerary.proposal.removals.length, 1)
+  assert.equal(itinerary.reused, false)
+  assert.deepEqual(itinerary.skipped, ['P9: not in the list'])
+
+  const view = draftItineraryView(itinerary)
+  assert.equal(view.stopCount, 2)
+  assert.equal(view.aiStopCount, 2)
+  const [only] = view.days
+  assert.equal(only.city, 'Izmir')
+  assert.equal(only.theme, 'Old town')
+  assert.deepEqual(
+    only.sections.map((section) => section.part),
+    ['morning', 'evening'],
+  )
+  assert.equal(only.sections[0].stops[0].note, 'Start at the square.\n\nLandmark of the square.')
+  assert.match(only.sections[0].stops[0].credit, /^Suggested by Triply AI · Place data/)
+  assert.equal(only.sections[1].stops[0].isFood, true)
+
+  next('/trips/t/ai/proposals/prop-1/apply', { id: 't' }, 'POST', { confirmRemovals: true })
+  await ai.applyTripProposal('mock', 't', 'prop-1', true)
+
+  next(
+    '/trips/t/ai/itinerary',
+    { ...response, proposal: { ...response.proposal, changes: [{ kind: 'bogus' }] } },
+    'POST',
+    {},
+  )
+  await assert.rejects(ai.generateTripItinerary('mock', 't', {}), { kind: 'invalid-response' })
+
+  assert.match(
+    ai.describeAiError(new ApiError('http', 'x', 422, 'TRIP_HAS_NO_CITIES')),
+    /Add at least one city/,
+  )
+  assert.match(ai.describeAiError(new ApiError('http', 'x', 422, 'TRIP_TOO_LONG')), /up to 21 days/)
+  assert.match(ai.describeAiError(new ApiError('http', 'x', 409, 'ITINERARY_EXISTS')), /Regenerate/)
+  assert.match(
+    ai.describeAiError(new ApiError('http', 'x', 503, 'SERVICE_NOT_CONFIGURED')),
+    /not set up/,
+  )
+})
+
+test('PDF downloads: a recognisable .pdf name, and only real PDF bytes are saved', async () => {
+  assert.equal(trips.pdfName('Ibadan'), 'Triply-Ibadan-Itinerary.pdf')
+  assert.equal(
+    trips.pdfName('Ege Turu: İzmir & Çeşme'),
+    'Triply-Ege-Turu-Izmir-Cesme-Itinerary.pdf',
+  )
+  assert.equal(trips.pdfName('🌍'), 'Triply-Trip-Itinerary.pdf')
+  assert.match(trips.pdfName('a'.repeat(90)), /^Triply-A{1}a{59}-Itinerary\.pdf$/)
+
+  const pdf = new Blob(['%PDF-1.3\n…'], { type: 'application/pdf' })
+  assert.equal((await trips.asPdf(pdf)).type, 'application/pdf')
+  const json = new Blob([JSON.stringify({ success: false })], { type: 'application/json' })
+  await assert.rejects(trips.asPdf(json), { kind: 'invalid-response' })
+  const html = new Blob(['<!doctype html>'], { type: 'text/html' })
+  await assert.rejects(trips.asPdf(html), { kind: 'invalid-response' })
+  // PDF-looking bytes with the wrong type, or the right type with other bytes, are refused too.
+  await assert.rejects(trips.asPdf(new Blob(['%PDF-1.3'], { type: 'text/plain' })), {
+    kind: 'invalid-response',
+  })
+  await assert.rejects(trips.asPdf(new Blob(['{}'], { type: 'application/pdf' })), {
+    kind: 'invalid-response',
+  })
+})
+
 // ---- Spin the World (Explore) ------------------------------------------------------------
 
 const spinModule = () => vite.ssrLoadModule('/src/features/spin/spinTheWorld.ts')

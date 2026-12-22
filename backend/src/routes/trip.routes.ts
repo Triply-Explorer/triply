@@ -1,5 +1,5 @@
 import express, { Router } from 'express';
-import { postApplyTripProposal, postTripChat } from '../controllers/ai.controller.js';
+import { postApplyTripProposal, postTripChat, postTripItinerary } from '../controllers/ai.controller.js';
 import {
   deleteInvitation,
   deleteMember,
@@ -89,4 +89,6 @@ tripRouter.delete('/:tripId/share-link', deleteShareLink);
 // Triply AI inside a trip: chat (any member; proposals for owners and editors) and applying a
 // reviewed proposal (owner or editor, re-checked at apply time).
 tripRouter.post('/:tripId/ai/chat', aiRateLimit, postTripChat);
+// A complete itinerary for the trip (owner or editor), applied through the same proposal route.
+tripRouter.post('/:tripId/ai/itinerary', aiRateLimit, postTripItinerary);
 tripRouter.post('/:tripId/ai/proposals/:proposalId/apply', postApplyTripProposal);

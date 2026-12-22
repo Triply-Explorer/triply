@@ -446,6 +446,24 @@
   transform: translateY(-1px);
 }
 
+/* "View AI itinerary": warm sunlit glass around Triply AI's sun. */
+.mt-pill-ai {
+  border-color: rgb(255 204 102 / 0.45);
+  background:
+    radial-gradient(circle at 18% 50%, rgb(255 200 80 / 0.22), transparent 60%),
+    rgb(255 255 255 / 0.06);
+  color: #fff1cf;
+  padding-left: 0.7rem;
+}
+
+.mt-pill-ai:hover {
+  border-color: rgb(255 210 120 / 0.75);
+  background:
+    radial-gradient(circle at 18% 50%, rgb(255 200 80 / 0.34), transparent 65%),
+    rgb(255 255 255 / 0.08);
+  box-shadow: 0 0 22px -6px rgb(255 196 64 / 0.55);
+}
+
 .mt-pill:focus-visible,
 .mt-mem-title button:focus-visible,
 .ic-invite:focus-visible {

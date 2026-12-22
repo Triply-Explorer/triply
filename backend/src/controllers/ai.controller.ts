@@ -7,7 +7,13 @@ import {
   generateItinerary,
   suggestCities,
 } from '../services/ai/itineraryPlanner.service.js';
-import { type ChatAnswer, applyTripProposal, chatAboutTrip } from '../services/ai/tripAssistant.service.js';
+import {
+  type ChatAnswer,
+  type TripItinerary,
+  applyTripProposal,
+  chatAboutTrip,
+  planTripItinerary,
+} from '../services/ai/tripAssistant.service.js';
 import type { ApiDataResponse } from '../types/api.js';
 import type { Trip, TripDetail } from '../types/trip.js';
 import {
@@ -17,6 +23,7 @@ import {
   citySuggestionsBodySchema,
   generateItineraryBodySchema,
   proposalParamsSchema,
+  tripItineraryBodySchema,
   tripProposalParamsSchema,
 } from '../validators/ai.validators.js';
 import { tripParamsSchema } from '../validators/trip.validators.js';
@@ -49,6 +56,16 @@ export async function postTripChat(req: Request, res: Response<ApiDataResponse<C
   const { tripId } = parseOrThrow(tripParamsSchema, req.params, PATH_ERROR);
   const body = parseOrThrow(chatBodySchema, req.body, BODY_ERROR);
   res.status(200).json({ success: true, data: await chatAboutTrip(authOf(res).userId, tripId, body) });
+}
+
+/**
+ * POST /trips/:tripId/ai/itinerary: a complete day-by-day plan for a saved trip (owner or
+ * editor), as a proposal applied like a chat proposal. Nothing is saved here.
+ */
+export async function postTripItinerary(req: Request, res: Response<ApiDataResponse<TripItinerary>>): Promise<void> {
+  const { tripId } = parseOrThrow(tripParamsSchema, req.params, PATH_ERROR);
+  const body = parseOrThrow(tripItineraryBodySchema, req.body, BODY_ERROR);
+  res.status(200).json({ success: true, data: await planTripItinerary(authOf(res).userId, tripId, body) });
 }
 
 /** POST /trips/:tripId/ai/proposals/:proposalId/apply: applies a reviewed proposal (owner or editor). */

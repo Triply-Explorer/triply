@@ -452,7 +452,9 @@ describe('itinerary, photos, collaboration and sharing against PostgreSQL', () =
       ]) {
         expect(res.status).toBe(200);
         expect(res.headers['content-type']).toBe('application/pdf');
-        expect(res.headers['content-disposition']).toBe('attachment; filename="rome-paris-pizza-itinerary.pdf"');
+        expect(res.headers['content-disposition']).toBe(
+          `attachment; filename="Triply-Rome-Paris-Pizza-Itinerary.pdf"; filename*=UTF-8''Triply-Rome-Paris-Pizza-Itinerary.pdf`,
+        );
         const pdf = res.body as Buffer;
         expect(pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-');
         expect(pdf.length).toBeGreaterThan(5000);

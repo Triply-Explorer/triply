@@ -74,8 +74,21 @@ export class ProposalStore<T, R> {
     }
   }
 
-  /** Drops a proposal (for one that can never be applied, such as a stale edit). */
-  discard(proposalId: string): void {
+  /** True while this user's proposal can still be applied (not expired, not applied yet). */
+  isPending(proposalId: string, userId: string): boolean {
+    this.sweep();
+    const entry = this.entries.get(proposalId);
+    return entry !== undefined && entry.userId === userId && entry.state === 'pending';
+  }
+
+  /**
+   * Drops a proposal (for one that can never be applied, such as a stale edit). With a userId,
+   * only that user's proposal is dropped, so a client cannot discard someone else's.
+   */
+  discard(proposalId: string, userId?: string): void {
+    const entry = this.entries.get(proposalId);
+    if (entry === undefined || entry.state === 'applying') return;
+    if (userId !== undefined && entry.userId !== userId) return;
     this.entries.delete(proposalId);
   }
 

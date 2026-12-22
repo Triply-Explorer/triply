@@ -2,12 +2,13 @@
 import { prisma } from '../config/database.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { SharedTrip } from '../types/collaboration.js';
+import { loadCities } from './ai/aiCatalog.js';
 import { getDestinationImages } from './images.service.js';
 import { getTripPhoto } from './photo.service.js';
 import { sharedTripForPdf } from './share.service.js';
 import { readTripSnapshot } from './trip.service.js';
 import { requireTripRole } from './tripAccess.js';
-import { type CoverPhoto, pdfFileName, renderTripPdf } from './tripPdf.service.js';
+import { type CoverPhoto, type DestinationNote, pdfFileName, renderTripPdf } from './tripPdf.service.js';
 
 export interface PdfFile {
   fileName: string;
@@ -44,6 +45,19 @@ export async function loadCoverPhoto(trip: SharedTrip): Promise<CoverPhoto | nul
   }
 }
 
+/** Catalog descriptions of the trip's cities, for the PDF's destinations section. Decorative: a failure leaves it out. */
+export async function loadDestinationNotes(trip: SharedTrip): Promise<DestinationNote[]> {
+  if (trip.destinations.length === 0) return [];
+  try {
+    const cities = await loadCities([...new Set(trip.destinations.map((d) => d.cityId))]);
+    return cities.flatMap((city) =>
+      city.description ? [{ name: city.name, country: city.countryName, description: city.description }] : [],
+    );
+  } catch {
+    return [];
+  }
+}
+
 const loaderFor = (tripId: string) => (photoId: string) => getTripPhoto(prisma, tripId, photoId).catch(() => undefined);
 
 export async function tripPdf(userId: string, tripId: string): Promise<PdfFile> {
@@ -51,12 +65,12 @@ export async function tripPdf(userId: string, tripId: string): Promise<PdfFile> 
   const trip = await prisma.$transaction((tx) => readTripSnapshot(tx, tripId), {
     isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
   });
-  const cover = await loadCoverPhoto(trip);
-  return { fileName: pdfFileName(trip.name), data: await renderTripPdf(trip, loaderFor(tripId), { cover }) };
+  const [cover, destinations] = await Promise.all([loadCoverPhoto(trip), loadDestinationNotes(trip)]);
+  return { fileName: pdfFileName(trip.name), data: await renderTripPdf(trip, loaderFor(tripId), { cover, destinations }) };
 }
 
 export async function sharedTripPdf(token: string): Promise<PdfFile> {
   const { tripId, trip } = await sharedTripForPdf(token);
-  const cover = await loadCoverPhoto(trip);
-  return { fileName: pdfFileName(trip.name), data: await renderTripPdf(trip, loaderFor(tripId), { cover }) };
+  const [cover, destinations] = await Promise.all([loadCoverPhoto(trip), loadDestinationNotes(trip)]);
+  return { fileName: pdfFileName(trip.name), data: await renderTripPdf(trip, loaderFor(tripId), { cover, destinations }) };
 }

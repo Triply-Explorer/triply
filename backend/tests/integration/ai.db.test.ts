@@ -165,4 +165,44 @@ describe('Triply AI writes against PostgreSQL', () => {
     expect(res.status).toBe(409);
     expect((await client.query('SELECT id FROM trip_stops WHERE trip_id = $1', [tripId])).rowCount).toBe(before);
   });
+
+  it('replaces a saved trip\'s stops with a complete AI itinerary in one transaction', async () => {
+    const tripId = (await client.query<{ id: string }>('SELECT id FROM trips')).rows[0]!.id;
+    const oldIds = (await client.query<{ id: string }>('SELECT id FROM trip_stops WHERE trip_id = $1', [tripId])).rows.map((row) => row.id);
+    expect(oldIds.length).toBeGreaterThan(0);
+    nextAnswer = {
+      tripName: 'Istanbul again',
+      days: [
+        { dayNumber: 1, citySlug: 'istanbul', theme: 'Domes', stops: [{ ref: 'P2', startTime: '09:00', note: 'Morning.' }, { ref: 'P1', startTime: '14:00', note: '' }] },
+        { dayNumber: 2, citySlug: 'istanbul', theme: 'Views', stops: [{ ref: 'P3', startTime: '18:30', note: 'Sunset.' }] },
+      ],
+      notes: [],
+    };
+    const plan = await request(app).post(`/api/v1/trips/${tripId}/ai/itinerary`).set(authed(token)).send({ replace: true });
+    expect(plan.status).toBe(200);
+    const { proposal } = plan.body.data;
+    expect(proposal.removals).toHaveLength(oldIds.length);
+    // Generating writes nothing.
+    expect((await client.query('SELECT id FROM trip_stops WHERE trip_id = $1', [tripId])).rowCount).toBe(oldIds.length);
+
+    const url = `/api/v1/trips/${tripId}/ai/proposals/${proposal.proposalId}/apply`;
+    const refused = await request(app).post(url).set(authed(token)).send({});
+    expect(refused.body.code).toBe('CONFIRMATION_REQUIRED');
+    const saved = await request(app).post(url).set(authed(token)).send({ confirmRemovals: true });
+    expect(saved.status).toBe(200);
+
+    const rows = (
+      await client.query<{ id: string; day_number: number; position: number; name: string; start_time: string | null; linked: boolean }>(
+        `SELECT s.id, s.day_number, s.position, s.name, s.start_time, s.trip_destination_id IS NOT NULL AS linked
+         FROM trip_stops s WHERE s.trip_id = $1 ORDER BY s.day_number, s.position`,
+        [tripId],
+      )
+    ).rows;
+    expect(rows.some((row) => oldIds.includes(row.id))).toBe(false);
+    expect(rows.map((row) => [row.day_number, row.position, row.name, row.start_time, row.linked])).toEqual([
+      [1, 0, 'Topkapı Palace', '09:00', true],
+      [1, 1, 'Hagia Sophia', '14:00', true],
+      [2, 0, 'Galata Tower', '18:30', true],
+    ]);
+  });
 });

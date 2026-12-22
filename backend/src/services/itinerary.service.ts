@@ -4,6 +4,7 @@
  * changed by the owner and editors; every change locks the trip row first, so concurrent edits
  * of the same trip run one after another and positions never collide.
  */
+import { randomUUID } from 'node:crypto';
 import { prisma } from '../config/database.js';
 import { Prisma } from '../generated/prisma/client.js';
 import type { StopPhoto, TripDay, TripStop } from '../types/trip.js';
@@ -198,6 +199,60 @@ export async function insertStopTx(tx: Db, tripId: string, body: CreateStopBody)
       ${body.latitude ?? null}::float8, ${body.longitude ?? null}::float8)
     RETURNING id`;
   return rows[0]!.id;
+}
+
+/**
+ * Adds several stops at the end of their days, in the order given, with the same checks as
+ * insertStopTx (day of the trip, city of the trip, at most MAX_STOPS_PER_DAY a day) but in a
+ * fixed number of queries whatever the count: a whole AI itinerary stays well inside the
+ * transaction time limit on a distant database. Returns the new ids in input order.
+ */
+export async function insertStopsTx(tx: Db, tripId: string, stops: CreateStopBody[]): Promise<string[]> {
+  if (stops.length === 0) return [];
+  const { startDate, endDate } = await tripDates(tx, tripId);
+  const days = plannableDays(startDate, endDate);
+  if (stops.some((stop) => stop.dayNumber > days)) throw invalid('dayNumber', `Must be a day of the trip (1-${days})`);
+
+  const destinationIds = [
+    ...new Set(stops.map((stop) => stop.destinationId).filter((id): id is string => typeof id === 'string')),
+  ];
+  if (destinationIds.length > 0) {
+    const rows = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM trip_destinations WHERE trip_id = ${tripId}::uuid AND id = ANY(${destinationIds}::uuid[])`;
+    if (rows.length !== destinationIds.length) throw invalid('destinationId', 'Must be a city of this trip');
+  }
+
+  const dayNumbers = [...new Set(stops.map((stop) => stop.dayNumber))];
+  const used = await tx.$queryRaw<{ day: number; n: number; next: number }[]>`
+    SELECT day_number AS day, count(*)::int AS n, coalesce(max(position) + 1, 0)::int AS next
+    FROM trip_stops WHERE trip_id = ${tripId}::uuid AND day_number = ANY(${dayNumbers}::int[])
+    GROUP BY day_number`;
+  const fill = new Map(dayNumbers.map((day) => [day, { n: 0, next: 0 }]));
+  for (const row of used) fill.set(row.day, { n: row.n, next: row.next });
+  const positions = stops.map((stop) => {
+    const day = fill.get(stop.dayNumber)!;
+    if (day.n >= MAX_STOPS_PER_DAY) {
+      throw new AppError(`A day can have at most ${MAX_STOPS_PER_DAY} stops`, 409, 'CONFLICT');
+    }
+    day.n += 1;
+    day.next += 1;
+    return day.next - 1;
+  });
+
+  const ids = stops.map(() => randomUUID());
+  await tx.$executeRaw`
+    INSERT INTO trip_stops
+      (id, trip_id, trip_destination_id, day_number, position, name, note, start_time, address, latitude, longitude)
+    SELECT s.id, ${tripId}::uuid, s.destination_id, s.day_number, s.position, s.name, s.note, s.start_time,
+      s.address, s.latitude, s.longitude
+    FROM unnest(
+      ${ids}::uuid[], ${stops.map((stop) => stop.destinationId ?? null)}::uuid[],
+      ${stops.map((stop) => stop.dayNumber)}::int[], ${positions}::int[],
+      ${stops.map((stop) => stop.name)}::text[], ${stops.map((stop) => stop.note ?? null)}::text[],
+      ${stops.map((stop) => stop.startTime ?? null)}::text[], ${stops.map((stop) => stop.address ?? null)}::text[],
+      ${stops.map((stop) => stop.latitude ?? null)}::float8[], ${stops.map((stop) => stop.longitude ?? null)}::float8[]
+    ) AS s(id, destination_id, day_number, position, name, note, start_time, address, latitude, longitude)`;
+  return ids;
 }
 
 /** Adds a stop at the end of its day (owner or editor). */

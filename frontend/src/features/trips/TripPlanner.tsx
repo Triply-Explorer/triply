@@ -5,7 +5,6 @@ import {
   CalendarIcon,
   CloseIcon,
   RouteIcon,
-  SparklesIcon,
 } from '../../components/icons.tsx'
 import { type ApiError, toApiError } from '../../lib/api/client.ts'
 import { describePlanError } from './planErrors.ts'
@@ -35,6 +34,7 @@ import {
 import { prepareImage } from './imageUpload.ts'
 import { SharePanel } from './SharePanel.tsx'
 import { useTrips } from './tripsContext.ts'
+import { TriplyAiMark } from '../ai/TriplyAiMark.tsx'
 import './TripPlanner.css'
 
 type Tab = 'plan' | 'people' | 'share'
@@ -344,7 +344,7 @@ export function TripPlanner({
                 onClick={onOpenAi}
                 className="tp-btn-outline flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold"
               >
-                <SparklesIcon className="size-4" />
+                <TriplyAiMark className="size-5" />
                 <span className="hidden sm:inline">Ask Triply AI</span>
                 <span className="sr-only sm:hidden">Ask Triply AI</span>
               </button>

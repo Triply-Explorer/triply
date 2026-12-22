@@ -31,7 +31,8 @@ export function sendPhoto(res: Response, photo: PhotoFile): void {
 
 export function sendPdf(res: Response, pdf: PdfFile): void {
   res.type('application/pdf');
-  res.set('Content-Disposition', `attachment; filename="${pdf.fileName}"`);
+  // filename is plain ASCII already (pdfFileName); filename* states it for UTF-8 aware clients too.
+  res.set('Content-Disposition', `attachment; filename="${pdf.fileName}"; filename*=UTF-8''${encodeURIComponent(pdf.fileName)}`);
   res.status(200).send(pdf.data);
 }
 

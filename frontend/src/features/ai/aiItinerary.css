@@ -1,0 +1,496 @@
+/*
+ * The AI itinerary of a saved trip (AiItineraryDialog.tsx). Built on the Triply AI workspace's
+ * midnight glass (.ai-ws in aiWorkspace.css: tokens, header, buttons, empty states); this file
+ * adds the reading column: a timeline of days, each split into morning, afternoon and evening.
+ */
+
+.aii-sub {
+  overflow: hidden;
+  margin-top: 0.1rem;
+  color: var(--ai-muted);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aii-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.aii-column {
+  width: min(56rem, 100%);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+.aii-scroll > .aii-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-block: clamp(1.25rem, 3vw, 2.25rem) 2.5rem;
+}
+
+/* ---- Messages and states ---- */
+.aii-notice {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ai-line-strong);
+  border-radius: 0.9rem;
+  background: var(--ai-glass);
+  color: var(--ai-soft);
+  font-size: 0.875rem;
+}
+
+.aii-notice[data-tone='error'] {
+  border-color: rgb(231 163 168 / 0.4);
+  color: var(--ai-danger);
+}
+
+.aii-notice[data-tone='success'] {
+  border-color: rgb(159 216 176 / 0.4);
+  color: var(--ai-ok);
+}
+
+.aii-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.aii-skeleton > div {
+  height: 9rem;
+  border-radius: 1.2rem;
+  background: linear-gradient(90deg, var(--ai-glass), var(--ai-glass-2), var(--ai-glass));
+  background-size: 200% 100%;
+  animation: ai-shimmer 1.8s linear infinite;
+}
+
+.aii-start,
+.aii-generating {
+  min-height: 52vh;
+}
+
+.aii-sun {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin-bottom: 0.5rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgb(255 200 80 / 0.2), transparent 70%);
+}
+
+.aii-sun .ai-mark {
+  width: 84%;
+  height: 84%;
+}
+
+.aii-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid rgb(229 200 121 / 0.35);
+  border-radius: 1rem;
+  background:
+    radial-gradient(28rem 8rem at 0% 0%, rgb(255 200 80 / 0.12), transparent 70%), var(--ai-glass);
+}
+
+.aii-banner-title {
+  color: var(--ai-text);
+  font-weight: 800;
+}
+
+/* ---- Summary ---- */
+.aii-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.aii-summary > div {
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--ai-line);
+  border-radius: 1rem;
+  background: var(--ai-glass);
+}
+
+.aii-summary dt {
+  color: var(--ai-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.aii-summary dd {
+  color: var(--ai-text);
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Days ---- */
+.aii-days {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.aii-day {
+  --aii-day: var(--ai-gold);
+  position: relative;
+  padding: 1.1rem clamp(1rem, 2.4vw, 1.5rem) 1.2rem;
+  border: 1px solid var(--ai-line);
+  border-radius: 1.3rem;
+  background:
+    radial-gradient(
+      30rem 10rem at 0% 0%,
+      color-mix(in srgb, var(--aii-day) 10%, transparent),
+      transparent 70%
+    ),
+    rgb(255 255 255 / 0.03);
+  box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.7);
+  animation: aii-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.aii-day-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.aii-day-num {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid color-mix(in srgb, var(--aii-day) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--aii-day) 16%, transparent);
+  color: var(--aii-day);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.aii-day-title {
+  color: var(--ai-text);
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.aii-day-date,
+.aii-day-city {
+  color: var(--ai-muted);
+  font-weight: 600;
+}
+
+.aii-day-theme {
+  color: var(--aii-day);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.aii-transfer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px dashed var(--ai-line-strong);
+  border-radius: 0.8rem;
+  color: var(--ai-soft);
+  font-size: 0.82rem;
+}
+
+.aii-transfer svg {
+  flex: none;
+  margin-top: 0.1rem;
+  color: var(--aii-day);
+}
+
+.aii-transfer strong {
+  color: var(--ai-text);
+}
+
+.aii-free {
+  margin-top: 0.9rem;
+  color: var(--ai-faint);
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+.aii-part {
+  margin-top: 1rem;
+}
+
+.aii-part-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+  color: var(--ai-gold);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.aii-part-title::after {
+  flex: 1;
+  height: 1px;
+  background: var(--ai-line);
+  content: '';
+}
+
+.aii-part[data-part='afternoon'] .aii-part-title {
+  color: #f0b35c;
+}
+
+.aii-part[data-part='evening'] .aii-part-title {
+  color: #a99cf0;
+}
+
+.aii-part[data-part='anytime'] .aii-part-title {
+  color: var(--ai-muted);
+}
+
+.aii-stops {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.aii-stop {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--ai-line);
+  border-radius: 0.95rem;
+  background: var(--ai-glass);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.aii-stop:hover {
+  border-color: var(--ai-line-strong);
+  background: var(--ai-glass-2);
+}
+
+.aii-stop-order {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-top: 0.05rem;
+  border-radius: 999px;
+  background: var(--aii-day);
+  color: #0b1628;
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+
+.aii-stop-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ai-text);
+  font-weight: 800;
+}
+
+.aii-stop-name svg {
+  flex: none;
+  color: var(--ai-gold);
+}
+
+.aii-stop-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.7rem;
+  margin-top: 0.15rem;
+  color: var(--ai-muted);
+  font-size: 0.78rem;
+}
+
+.aii-time {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: rgb(229 200 121 / 0.14);
+  color: var(--ai-gold);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.aii-stop-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--ai-gold);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgb(229 200 121 / 0.4);
+  text-underline-offset: 2px;
+}
+
+.aii-stop-note {
+  margin-top: 0.4rem;
+  color: var(--ai-soft);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.aii-stop-credit {
+  margin-top: 0.35rem;
+  color: var(--ai-faint);
+  font-size: 0.7rem;
+}
+
+.aii-hint {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--ai-line);
+  color: var(--ai-soft);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.aii-hint-label {
+  margin-right: 0.5rem;
+  color: var(--aii-day);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---- Good to know ---- */
+.aii-caveats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--ai-line);
+  border-radius: 1.1rem;
+  background: rgb(8 16 30 / 0.6);
+  color: var(--ai-soft);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.aii-caveats-title {
+  color: var(--ai-gold);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.aii-caveats summary {
+  color: var(--ai-muted);
+  cursor: pointer;
+}
+
+.aii-caveats ul {
+  margin-top: 0.4rem;
+  padding-left: 1.1rem;
+  list-style: disc;
+  color: var(--ai-muted);
+}
+
+/* ---- Footer actions ---- */
+.aii-footer {
+  border-top: 1px solid var(--ai-line);
+  background: rgb(8 16 30 / 0.75);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.aii-footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-block: 0.9rem calc(0.9rem + env(safe-area-inset-bottom));
+}
+
+.aii-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.aii-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  color: var(--ai-soft);
+  font-size: 0.85rem;
+}
+
+.aii-confirm input {
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.15rem;
+  accent-color: var(--ai-gold);
+}
+
+.aii-style summary {
+  color: var(--ai-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aii-style[open] {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.aii-style[open] summary {
+  margin-bottom: 0.6rem;
+}
+
+.aii-footnote {
+  margin-top: -0.2rem;
+}
+
+@keyframes aii-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .aii-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aii-actions > .ai-btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aii-day,
+  .aii-skeleton > div {
+    animation: none;
+  }
+
+  .aii-stop {
+    transition: none;
+  }
+}

@@ -136,3 +136,35 @@ describe('route overview panels', () => {
     expect(overviewPanels(trip, routePoints(trip))).toHaveLength(1);
   });
 });
+
+describe('itinerary extras', () => {
+  it('finds the city a day is spent in', async () => {
+    const { dayCityOf } = await import('../src/services/tripPdf.service.js');
+    expect(dayCityOf(trip.days[0]!.stops, trip.destinations)?.name).toBe('İzmir');
+    expect(dayCityOf([], trip.destinations)).toBeNull();
+    expect(dayCityOf([{ ...stop('z', 1, 0, null), destinationId: null }], trip.destinations)).toBeNull();
+  });
+
+  it('renders destination notes and part-of-day sections', async () => {
+    const timed: SharedTrip = {
+      ...trip,
+      days: [
+        {
+          dayNumber: 1,
+          date: '2027-05-01',
+          stops: [
+            { ...stop('m', 1, 0, [38.419, 27.128]), startTime: '09:00' },
+            { ...stop('n', 1, 1, [38.43, 27.14]), startTime: '14:00' },
+            { ...stop('o', 1, 2, [38.42, 27.13]), startTime: '19:30' },
+          ],
+        },
+        ...trip.days.slice(1),
+      ],
+    };
+    const pdf = await renderTripPdf(timed, noPhotos, {
+      destinations: [{ name: 'İzmir', country: 'Türkiye', description: 'A port city on the Aegean coast.' }],
+    });
+    expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(pageCount(pdf)).toBeGreaterThanOrEqual(pageCount(await renderTripPdf(timed, noPhotos)));
+  });
+});
