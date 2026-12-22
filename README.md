@@ -23,7 +23,7 @@ We built it as the final project of SE 3355 Web Programming.
 - **Sharing** — Create a read-only public trip link or print a trip as a PDF.
 - **My World** — Completed-trip countries are stamped automatically, and you can add
   stamps by hand. Explore the scratch map, journey timeline and badges.
-- **Pit Stop** — Play Road Trip between journeys and earn My World badges with good rounds.
+- **Pit Stop** — Play "Where am I?": guess where a dish, a photo or a description comes from by dropping a pin on the world map; good games earn My World badges.
 - **Account** — Register or log in, save places, edit your profile or password,
   sign out everywhere, or delete your account.
 
@@ -145,9 +145,9 @@ docs/               deployment guide
 
 | Team member | Contribution |
 | --- | --- |
-| Ayfernaz Baygın | backend foundation: catalog, outside APIs, authentication, favorites, database setup; invitation links; My Trips atlas, trip pages, My World, Road Trip game, saved places |
+| Ayfernaz Baygın | backend foundation: catalog, outside APIs, authentication, favorites, database setup; invitation links; My Trips atlas, trip pages, My World, saved places |
 | Aycan Kurt | frontend: React app, 3D globe, explore and destination screens, API integration |
-| Beril Filibelioğlu | backend: trips, day-by-day planning, collaboration, sharing, PDF, place search, route suggestion, passport stamps from trips; trip planner, account settings and city screens, integration of the branches |
+| Beril Filibelioğlu | backend: trips, day-by-day planning, collaboration, sharing, PDF, place search, route suggestion, passport stamps from trips; trip planner, account settings, city screens, the "Where am I?" game and day and night on the globe; integration of the branches |
 
 ## Data and credits
 

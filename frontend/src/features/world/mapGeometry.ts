@@ -34,6 +34,37 @@ export function project(lon: number, lat: number): [number, number] {
   return [MAP_WIDTH / 2 + x * SCALE, -y * SCALE]
 }
 
+/**
+ * The inverse of project: x/y in SVG units → [longitude, latitude] in degrees, or null off
+ * the map. Equal Earth has no closed-form inverse for the latitude, so θ is found with a few
+ * Newton steps (exact to far below a pixel).
+ */
+export function unproject(x: number, y: number): [number, number] | null {
+  const px = (x - MAP_WIDTH / 2) / SCALE
+  const py = -y / SCALE
+  let theta = py
+  for (let step = 0; step < 12; step += 1) {
+    const t2 = theta * theta
+    const t6 = t2 * t2 * t2
+    const f = theta * (A1 + A2 * t2 + t6 * (A3 + A4 * t2)) - py
+    const fPrime = A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2)
+    const delta = f / fPrime
+    theta -= delta
+    if (Math.abs(delta) < 1e-9) break
+  }
+  const t2 = theta * theta
+  const t6 = t2 * t2 * t2
+  const sinLat = Math.sin(theta) / M
+  if (Math.abs(sinLat) > 1) return null
+  const lambda =
+    (px * 3 * (A1 + 3 * A2 * t2 + t6 * (7 * A3 + 9 * A4 * t2))) /
+    (2 * Math.sqrt(3) * Math.cos(theta))
+  const lon = (lambda * 180) / Math.PI
+  const lat = (Math.asin(sinLat) * 180) / Math.PI
+  if (lon < -180 || lon > 180 || lat < SOUTH || lat > NORTH) return null
+  return [lon, lat]
+}
+
 const TOP = project(0, NORTH)[1]
 const BOTTOM = project(0, SOUTH)[1]
 /** The SVG viewBox of the map: x 0…MAP_WIDTH, y from the northern to the southern edge. */

@@ -15,7 +15,7 @@ import { useTrips } from '../trips/tripsContext.ts'
 import { MidnightShell, Reveal, mjGlassButton, mjPrimary } from '../trips/pages/midnightUi.tsx'
 import { useMediaQuery, usePageIntro, useReducedMotion } from '../trips/pages/midnightMotion.ts'
 import '../trips/pages/myTrips.css'
-import { readRoadTripRecord } from '../games/roadTripRecord.ts'
+import { readGuessRecord } from '../games/guessRecord.ts'
 import { DescentToEarth } from './DescentToEarth.tsx'
 import { focusPassportCountryField, plural } from './format.ts'
 import { PassportReplay } from './PassportReplay.tsx'
@@ -67,7 +67,7 @@ export function MyWorldPage({
   })
   useEffect(() => refreshPassport(), [])
   // Pit Stop's record (this browser), for its badges.
-  const [game] = useState(readRoadTripRecord)
+  const [game] = useState(readGuessRecord)
 
   const passportFailed = passport.error !== null
   const tripsFailed = trips.error !== null
