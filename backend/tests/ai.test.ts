@@ -250,9 +250,10 @@ const GOOD_ITINERARY = {
 };
 
 describe('Triply AI configuration and access', () => {
-  it('answers 503 SERVICE_NOT_CONFIGURED without ANTHROPIC_API_KEY', async () => {
+  it('answers 503 SERVICE_NOT_CONFIGURED without an AI provider key', async () => {
     setAiProviderForTests(null);
     env.ANTHROPIC_API_KEY = undefined;
+    env.GEMINI_API_KEY = undefined;
     const res = await request(app).post('/api/v1/ai/itineraries').set(await auth()).send(GENERATE);
     expect(res.status).toBe(503);
     expect(res.body.code).toBe('SERVICE_NOT_CONFIGURED');
@@ -305,6 +306,38 @@ describe('itinerary generation', () => {
     // Nothing was saved.
     expect(insertTripTx).not.toHaveBeenCalled();
     expect(db.executed).toEqual([]);
+  });
+
+  it('never shows internal reference codes in notes, themes, notes or the trip name', async () => {
+    nextAnswer = {
+      tripName: 'P1 and F1 weekend',
+      days: [
+        { dayNumber: 1, citySlug: 'izmir', theme: 'P2 and old town', stops: [
+          { ref: 'P1', startTime: '10:00', note: 'Start at P1 Clock Tower, then walk to P2.' },
+          { ref: 'F1', startTime: '12:30', note: 'Enjoy a traditional lunch. Remember to try F1 warm, 150 TL a plate.' },
+        ] },
+      ],
+      notes: ['Boyoz (F1) is best in the morning; P4 opens at 12:00.'],
+    };
+    const headers = await auth();
+    const res = await request(app).post('/api/v1/ai/itineraries').set(headers).send(GENERATE);
+    expect(res.status).toBe(200);
+    const { draft, proposalId } = res.body.data;
+    expect(draft.name).toBe('Clock Tower and Boyoz weekend');
+    expect(draft.days[0].theme).toBe('Kemeraltı Bazaar and old town');
+    expect(draft.days[0].stops.map((stop: { aiNote: string }) => stop.aiNote)).toEqual([
+      'Start at Clock Tower, then walk to Kemeraltı Bazaar.',
+      'Enjoy a traditional lunch. Remember to try Boyoz warm, 150 TL a plate.',
+    ]);
+    expect(draft.notes).toEqual(['Boyoz is best in the morning; Sakız opens at 12:00.']);
+
+    // The saved stops carry the cleaned notes too.
+    const applied = await request(app).post(`/api/v1/ai/itineraries/${proposalId}/apply`).set(headers).send({});
+    expect(applied.status).toBe(201);
+    const savedNotes = insertStopTx.mock.calls.map((call) => (call[2] as { note: string }).note);
+    expect(savedNotes).toHaveLength(2);
+    for (const note of savedNotes) expect(note).not.toMatch(/\b[PF]\d+\b/);
+    expect(savedNotes[1]).toContain('Remember to try Boyoz warm, 150 TL a plate.');
   });
 
   it('answers 502 AI_INVALID_OUTPUT for an answer that is not JSON or not the schema', async () => {
@@ -473,6 +506,27 @@ describe('trip chat', () => {
     expect(day1.map((s) => s.name)).toEqual(['İzmir Archaeology Museum', 'Breakfast by the sea', 'Clock Tower']);
     expect(day1[0]).toMatchObject({ latitude: 38.4135, startTime: '10:00', destinationId: 'link-izmir' });
     expect(applied.body.data.days).toHaveLength(3);
+  });
+
+  it('never shows internal reference codes in the reply, its warning or new stop notes', async () => {
+    nextAnswer = {
+      reply: 'I added P3 before S2, and F1 for a snack.',
+      impractical: 'P4 is a restaurant, not a museum.',
+      operations: [{ ...ADD_MUSEUM, note: 'P3 İzmir Archaeology Museum opens at 08:30; allow 2 hours.' }],
+    };
+    const headers = await auth();
+    const res = await chat(headers);
+    expect(res.status).toBe(200);
+    expect(res.body.data.reply).toBe('I added İzmir Archaeology Museum before Clock Tower, and Boyoz for a snack.');
+    expect(res.body.data.impractical).toBe('Sakız is a restaurant, not a museum.');
+
+    const applied = await apply(headers, res.body.data.proposal.proposalId);
+    expect(applied.status).toBe(200);
+    const added = db.stops.find((stop) => stop.name === 'İzmir Archaeology Museum')!;
+    expect(added.note).toContain('İzmir Archaeology Museum opens at 08:30; allow 2 hours.');
+    expect(added.note).not.toMatch(/\b[PFS]\d+\b/);
+    // The traveller's own stops are untouched.
+    expect(db.stops.find((stop) => stop.name === 'Breakfast by the sea')).toMatchObject({ note: 'My own plan', startTime: '09:00' });
   });
 
   it('needs an explicit confirmation before removing the traveller’s stops', async () => {

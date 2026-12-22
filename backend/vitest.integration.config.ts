@@ -14,6 +14,9 @@ export default defineConfig({
       JWT_ACCESS_SECRET: 'test-only-jwt-secret-not-used-anywhere-else-0123456789',
       AUTH_RATE_LIMIT_MAX: '1000',
       INVITE_RATE_LIMIT_MAX: '1000',
+      // Blank AI keys: the suite fakes the model and must never reach a real one.
+      ANTHROPIC_API_KEY: '',
+      GEMINI_API_KEY: '',
     },
     // One shared database: run test files one after another.
     fileParallelism: false,

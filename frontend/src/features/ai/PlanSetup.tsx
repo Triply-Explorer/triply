@@ -14,6 +14,7 @@ import {
   MAX_AI_DAYS,
   suggestCities,
 } from './aiApi.ts'
+import { CountryCombobox } from './CountryCombobox.tsx'
 import { PreferencesFields } from './PreferencesFields.tsx'
 
 export interface SetupCity {
@@ -260,28 +261,15 @@ export function PlanSetup({
           </>
         ) : (
           <div className="ai-country">
-            <label className="ai-field-row" htmlFor={`${id}-country`}>
-              <span className="ai-label">Country</span>
-              <select
-                id={`${id}-country`}
-                className="ai-input"
-                value={countryCode}
-                disabled={working || countries === null}
-                onChange={(event) => {
-                  setCountryCode(event.target.value)
-                  setSuggestions(null)
-                }}
-              >
-                <option value="">
-                  {countries === null ? 'Loading countries…' : 'Choose a country'}
-                </option>
-                {countries?.map((country) => (
-                  <option key={country.code} value={country.code}>
-                    {country.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <CountryCombobox
+              countries={countries}
+              value={countryCode}
+              disabled={working}
+              onChange={(code) => {
+                setCountryCode(code)
+                setSuggestions(null)
+              }}
+            />
             <button
               type="button"
               className="ai-btn ai-btn-outline"

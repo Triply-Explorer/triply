@@ -12,6 +12,10 @@ export default defineConfig({
       DATABASE_URL: 'postgresql://test_user:test_password@localhost:5432/triply_test',
       // Dummy signing key for tests only.
       JWT_ACCESS_SECRET: 'test-only-jwt-secret-not-used-anywhere-else-0123456789',
+      // Blank AI keys: a key set in the machine's environment must never reach a real model
+      // from a unit test (blank means "not configured").
+      ANTHROPIC_API_KEY: '',
+      GEMINI_API_KEY: '',
     },
   },
 });

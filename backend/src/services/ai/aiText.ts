@@ -12,6 +12,47 @@ export function cleanText(text: string, max: number): string {
   return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;
 }
 
+/** The display name of every reference code the model was shown in one request (P…, F…, S…). */
+export type RefNames = ReadonlyMap<string, string>;
+
+/** Ref → name for candidates (P… places, F… dishes) and, in chat, the trip's stops (S…). */
+export function refNames(
+  candidates: ReadonlyMap<string, { name: string }>,
+  stops: ReadonlyMap<string, { name: string }> = new Map(),
+): RefNames {
+  const names = new Map<string, string>();
+  for (const [ref, item] of [...candidates, ...stops]) names.set(ref, item.name);
+  return names;
+}
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Model text without the internal reference codes the data listed (they mean nothing to a
+ * traveller): "F5 Döner" and "Döner (F5)" become "Döner", a bare "try F5" becomes "try Döner".
+ * Only codes of this request's own candidates and stops are touched, so other text ("F1 race",
+ * "Gate 12", prices, dates, times) is left as it is.
+ */
+export function withoutRefs(text: string, names: RefNames): string {
+  if (names.size === 0) return text;
+  let out = text;
+  for (const [ref, name] of names) {
+    if (!out.includes(ref)) continue;
+    const code = escapeRegExp(ref);
+    const label = escapeRegExp(name);
+    const edge = '(?![\\p{L}\\p{N}_])';
+    out = out
+      // "Döner (F5)", "Döner [F5]": the name already stands there.
+      .replace(new RegExp(`(${label})\\s*[([]${code}[)\\]]`, 'giu'), '$1')
+      // "F5 Döner", "F5: Döner", "F5 - Döner", "(F5) Döner".
+      .replace(new RegExp(`[([]?(?<![\\p{L}\\p{N}_])${code}${edge}[)\\]]?\\s*(?:[:–-]\\s*)?(?=${label})`, 'giu'), '')
+      // "(F5)" elsewhere, then a bare "F5": the name instead (a function, so "$" in a name is literal).
+      .replace(new RegExp(`[([](?<![\\p{L}\\p{N}_])${code}${edge}[)\\]]`, 'gu'), () => `(${name})`)
+      .replace(new RegExp(`(?<![\\p{L}\\p{N}_])${code}${edge}`, 'gu'), () => name);
+  }
+  return out;
+}
+
 /** A valid HH:MM or null (a wrong time is dropped, not guessed). */
 export function cleanTime(value: string | null): string | null {
   return value !== null && TIME.test(value.trim()) ? value.trim() : null;

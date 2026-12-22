@@ -12,6 +12,7 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import type { z } from 'zod';
 import { env } from '../../config/env.js';
 import { AppError } from '../../utils/AppError.js';
+import { geminiProvider } from '../gemini/gemini.client.js';
 
 export interface ChatTurn {
   role: 'user' | 'assistant';
@@ -137,9 +138,17 @@ export function describeProviderError(error: unknown): AppError {
 let cached: { key: string; provider: AiProvider } | null = null;
 let override: AiProvider | null = null;
 
-/** The configured provider; 503 SERVICE_NOT_CONFIGURED without ANTHROPIC_API_KEY. */
+/**
+ * The configured provider: AI_PROVIDER if set, else Anthropic when ANTHROPIC_API_KEY is set, else
+ * Gemini when GEMINI_API_KEY is set; 503 SERVICE_NOT_CONFIGURED without the chosen provider's key.
+ */
 export function aiProvider(): AiProvider {
   if (override !== null) return override;
+  const choice = env.AI_PROVIDER ?? (env.ANTHROPIC_API_KEY ? 'anthropic' : 'gemini');
+  if (choice === 'gemini') {
+    if (!env.GEMINI_API_KEY) throw new AppError('Triply AI is not configured', 503, 'SERVICE_NOT_CONFIGURED');
+    return geminiProvider(env.GEMINI_API_KEY);
+  }
   const key = env.ANTHROPIC_API_KEY;
   if (!key) throw new AppError('Triply AI is not configured', 503, 'SERVICE_NOT_CONFIGURED');
   if (cached?.key !== key) cached = { key, provider: new AnthropicProvider(key) };

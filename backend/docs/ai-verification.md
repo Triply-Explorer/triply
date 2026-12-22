@@ -5,7 +5,7 @@ Run these before relying on Triply AI. Each gate needs credentials that live onl
 
 | # | Gate | Needs | Command | Pass when |
 |---|---|---|---|---|
-| 1 | Real Anthropic API smoke test | `ANTHROPIC_API_KEY` | `npm run ai:smoke` | `PASS 1.` with `ok = true` |
+| 1 | Real provider smoke test | `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` | `npm run ai:smoke` | `PASS 1.` with `ok = true` (the first line names the provider and model) |
 | 2 | Country-only generation | key + catalog DB (`DATABASE_URL`) | `npm run ai:smoke -- --country=TR` | `PASS 2.`: 1+ catalog cities with day counts |
 | 3 | Single-city generation | key + catalog DB + `GEOAPIFY_API_KEY` | `npm run ai:smoke -- --single=istanbul` | `PASS 3.`: every day has named, located stops |
 | 4 | Multi-city generation | same as 3 | `npm run ai:smoke -- --multi=istanbul,izmir` | `PASS 4.`: days follow the city order, `skipped` is small |
@@ -14,7 +14,10 @@ Run these before relying on Triply AI. Each gate needs credentials that live onl
 
 Notes
 
-- Gates 1–5 make billed model calls (default model `claude-opus-5-6`, effort `medium`).
+- Gates 1–5 make real model calls: billed with Anthropic (default `claude-opus-5-6`, effort
+  `medium`); within the free tier's limits with Gemini (default `gemini-3.5-flash-lite`), where
+  Google may use the content to improve its products: use test data only.
+- Gate 5 prints `PASS 5. … SKIPPED` when the two variables are not set: that means not run.
 - Gates 2–4 read the public catalog only; previews are kept in memory and nothing is saved.
 - Gate 5 never writes: it returns a proposal. Use a test account, never a real user's trip.
 - Then, in a browser (signed in with a test account): generate a plan in the Triply AI

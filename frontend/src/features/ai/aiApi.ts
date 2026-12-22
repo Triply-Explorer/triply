@@ -405,6 +405,12 @@ export function describeAiError(error: ApiError): string {
       return 'That country has no destinations in Triply yet.'
     case 'DESTINATION_NOT_FOUND':
       return 'One of the chosen cities is no longer available.'
+    // Triply AI reads the catalog and the trip from the database on every request, so a lost
+    // database connection fails it too; nothing was changed or saved.
+    case 'DATABASE_UNAVAILABLE':
+      return 'Triply cannot reach its database right now, so nothing was changed. Please try again in a moment.'
+    case 'UPSTREAM_ERROR':
+      return 'A service Triply AI relies on did not respond, so nothing was changed. Please try again in a moment.'
     default:
       break
   }

@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { buildPoolConfig, prisma, resolveCaPath } from '../src/config/database.js';
+import { buildPoolConfig, prisma, resolveCaPath, TRANSACTION_OPTIONS } from '../src/config/database.js';
+import { env } from '../src/config/env.js';
 
 const POOLER_URL =
   'postgresql://user:p%40ss@pooler.example.com:6543/postgres?pgbouncer=true&sslmode=disable&sslrootcert=x.crt';
@@ -87,5 +88,17 @@ describe('prisma client', () => {
     const reloaded = await import('../src/config/database.js');
 
     expect(reloaded.prisma).toBe(prisma);
+  });
+});
+
+describe('transaction defaults', () => {
+  it('wait as long for a connection as the pool does, so a slow handshake does not raise P2028', () => {
+    expect(TRANSACTION_OPTIONS).toEqual({ maxWait: 15_000, timeout: 10_000 });
+    expect(TRANSACTION_OPTIONS.maxWait).toBeGreaterThanOrEqual(env.DB_CONNECTION_TIMEOUT_MS);
+  });
+
+  it('stay short: a single slow query hits query_timeout before the transaction timeout', () => {
+    expect(TRANSACTION_OPTIONS.timeout).toBeGreaterThanOrEqual(env.DB_QUERY_TIMEOUT_MS);
+    expect(TRANSACTION_OPTIONS.timeout).toBeLessThanOrEqual(10_000);
   });
 });

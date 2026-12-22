@@ -62,6 +62,16 @@ export function buildPoolConfig(connectionString: string, caPath?: string): Pool
   };
 }
 
+/**
+ * Defaults for every interactive transaction ($transaction(async (tx) => …)); a call that passes
+ * only isolationLevel keeps these. Prisma's own defaults (maxWait 2 s, timeout 5 s) are shorter
+ * than the pool's connection timeout (DB_CONNECTION_TIMEOUT_MS, 15 s): on a slow link a
+ * transaction that needed a new connection failed with P2028 while plain queries still waited
+ * for theirs. maxWait covers getting a connection and BEGIN; timeout caps the whole transaction
+ * (each of its queries is also limited by query_timeout).
+ */
+export const TRANSACTION_OPTIONS = { maxWait: 15_000, timeout: 10_000 } as const;
+
 function createPrismaClient(): PrismaClient {
   const adapter = new PrismaPg(buildPoolConfig(env.DATABASE_URL, env.DB_SSL_CA_PATH), {
     onPoolError: (error) => console.error('Database pool error:', describeDatabaseError(error)),
@@ -69,7 +79,7 @@ function createPrismaClient(): PrismaClient {
       console.error('Database connection error:', describeDatabaseError(error)),
   });
 
-  return new PrismaClient({ adapter });
+  return new PrismaClient({ adapter, transactionOptions: TRANSACTION_OPTIONS });
 }
 
 // Reuse one client across module reloads in development and tests so reloads
