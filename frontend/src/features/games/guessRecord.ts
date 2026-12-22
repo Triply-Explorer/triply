@@ -1,5 +1,5 @@
 /**
- * What Pit Stop remembers of "Where am I?", in this browser only: games played, the best
+ * What Guess World remembers, in this browser only: games played, the best
  * game's score and the closest guess. My World turns it into badges. Nothing is sent to the
  * server or written to the real passport.
  */

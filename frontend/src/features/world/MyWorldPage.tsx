@@ -115,7 +115,7 @@ function Timeline({ trips, onOpenTrip }: { trips: Trip[]; onOpenTrip: (tripId: s
 /**
  * My World: where the user has been, looking back (My Trips looks ahead). The passport comes
  * first (stamps by hand and from finished trips, GET /users/me/passport), then the scratch
- * map, the timeline of finished trips and the badges (travel, and Pit Stop's game record).
+ * map, the timeline of finished trips and the badges (travel, and Guess World's game record).
  * Every figure can be traced back to a stamp, a trip or a game round.
  */
 export function MyWorldPage({
@@ -139,7 +139,7 @@ export function MyWorldPage({
     if (status === 'signed-in') passport.retry()
   })
   useEffect(() => refreshPassport(), [])
-  // Pit Stop's record (this browser), for its badges.
+  // Guess World's record (this browser), for its badges.
   const [game] = useState(readGuessRecord)
 
   // Descent to Earth: plays on every entry of the page (each one mounts it). The scene waits

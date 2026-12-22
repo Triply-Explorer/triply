@@ -1,4 +1,4 @@
-/* "Where am I?": the reveal draws the line from the pin to the city, then the city glows. */
+/* Guess World: the reveal draws the line from the pin to the city, then the city glows. */
 .where-line {
   stroke-dashoffset: 0;
   animation: where-draw 0.9s ease-out both;
