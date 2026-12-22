@@ -45,7 +45,7 @@ export function LocalFoods({
           <li
             key={food.id}
             className={`rounded-xl px-3 py-2.5 ring-1 ${
-              food.scope === 'country' ? 'bg-white ring-ink/10' : 'bg-brand-soft ring-brand/25'
+              food.scope === 'country' ? 'bg-surface ring-ink/10' : 'bg-brand-soft ring-brand/25'
             }`}
           >
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

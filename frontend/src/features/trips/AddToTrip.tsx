@@ -64,7 +64,7 @@ export function AddToTrip({ destination }: { destination: { id: string; name: st
               return (
                 <li
                   key={trip.id}
-                  className="flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2"
+                  className="flex items-center gap-2 rounded-xl bg-surface/80 px-3 py-2"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-navy">{trip.name}</span>
@@ -82,7 +82,7 @@ export function AddToTrip({ destination }: { destination: { id: string; name: st
                       type="button"
                       disabled={busy !== null}
                       onClick={() => void add(trip.id, trip.name)}
-                      className="h-9 shrink-0 rounded-full bg-white px-3 text-xs font-bold text-navy ring-1 ring-ink/10 hover:bg-sky-light disabled:opacity-60"
+                      className="h-9 shrink-0 rounded-full bg-surface px-3 text-xs font-bold text-navy ring-1 ring-ink/10 hover:bg-sky-light disabled:opacity-60"
                     >
                       {busy === trip.id ? 'Adding…' : 'Add'}
                       <span className="sr-only"> to {trip.name}</span>

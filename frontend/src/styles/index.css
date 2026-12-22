@@ -33,6 +33,19 @@
   /* Small buttons with white text: AA contrast (5.2:1 and more). */
   --color-accent: #c2410c;
   --color-accent-strong: #9a3412;
+  /* Hover tone of orange text links. */
+  --color-brand-text-strong: #9a3412;
+
+  /* Card, dialog and field background: white on the light pages, midnight glass inside
+     .ui-dark (below). Use it instead of bg-white for surfaces, so both themes follow. */
+  --color-surface: #ffffff;
+  /* Deep navy that stays dark in both themes (dark buttons, dialog backdrops, photo fades);
+     --color-navy is the text colour and turns light inside .ui-dark. */
+  --color-midnight: #071d40;
+  --color-midnight-soft: #12305f;
+  /* Gold of the passport ("stamped" state). */
+  --color-gold-soft: #fff4d6;
+  --color-gold-text: #8a5a00;
 
   --shadow-card: 0 18px 40px -12px rgb(7 29 64 / 0.22), 0 2px 6px rgb(7 29 64 / 0.06);
   --shadow-pill: 0 10px 30px -8px rgb(7 29 64 / 0.25);
@@ -116,47 +129,119 @@
   }
 }
 
-/* Explore controls: warm frosted glass above the dark space scene. */
-[data-mode='explore'] .explore-glass-search,
-[data-mode='explore'] .explore-glass-control,
-[data-mode='explore'] .explore-glass-control-group,
-[data-mode='explore'] .explore-glass-avatar,
-[data-mode='explore'] .explore-glass-menu {
-  background-color: rgb(246 245 241 / 0.82);
-  border: 1px solid rgb(255 255 255 / 0.58);
+/*
+ * Dark surfaces: every overlay of the dark interface (Explore panels, dialogs, menus, the
+ * Saved page) carries .ui-dark on its root. The components keep their usual classes; the
+ * theme tokens they use are re-pointed here, so nested parts and dropdowns follow by
+ * themselves. Palette: the midnight glass of My Trips and Triply AI, orange accents.
+ */
+.ui-dark {
+  color-scheme: dark;
+  --color-surface: rgb(14 23 41 / 0.94);
+  --color-navy: #f3f6fb;
+  --color-navy-soft: #dce4ef;
+  --color-ink: #e6edf6;
+  --color-ink-muted: #a9b7c9;
+  --color-slate: #8d9db3;
+  --color-sky: rgb(255 255 255 / 0.1);
+  --color-sky-light: rgb(255 255 255 / 0.07);
+  --color-sky-deep: #6ea8e6;
+  --color-brand-soft: rgb(255 116 15 / 0.16);
+  --color-brand-text: #ff9a52;
+  --color-brand-text-strong: #ffb27a;
+  /* Messages: tinted dark boxes with light text instead of pastel boxes. */
+  --color-rose-50: rgb(244 63 94 / 0.12);
+  --color-rose-100: rgb(251 113 133 / 0.28);
+  --color-rose-900: #fecdd3;
+  --color-rose-950: #ffe4e6;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-amber-200: rgb(251 191 36 / 0.16);
+  --color-amber-950: #fde68a;
+  --color-gold-soft: rgb(255 197 61 / 0.14);
+  --color-gold-text: #ffd36b;
+  --shadow-card: 0 24px 60px -18px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.25);
+  --shadow-pill: 0 12px 32px -10px rgb(0 0 0 / 0.6);
+
+  color: var(--color-navy);
+}
+
+/* Glass: the outer panel blurs the globe behind it. */
+.ui-dark-glass {
+  border: 1px solid rgb(222 233 247 / 0.12);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+/* Form fields on dark surfaces (the ones on a surface background; transparent fields, like
+   the search pill's, stay transparent): a slightly lighter well than the panel. */
+.ui-dark :is(input, select, textarea).bg-surface {
+  background-color: rgb(255 255 255 / 0.055);
+}
+
+.ui-dark :is(input, select, textarea).bg-surface:hover:not(:disabled) {
+  background-color: rgb(255 255 255 / 0.085);
+}
+
+.ui-dark select option {
+  background-color: #0e1729;
+  color: #f3f6fb;
+}
+
+.ui-dark :disabled {
+  cursor: not-allowed;
+}
+/* Deep-red error and danger text (field errors, "Delete account") stays legible on dark;
+   red button backgrounds keep their shade, so only text is lifted. */
+.ui-dark :is(.text-rose-700, .text-rose-800) {
+  color: var(--color-rose-900);
+}
+
+/* Explore controls (search pill, globe controls, account button): dark glass above the
+   globe, in Explore and in the destination view. Their contents sit inside .ui-dark. */
+:is([data-mode='explore'], [data-mode='destination'])
+  :is(
+    .explore-glass-search,
+    .explore-glass-control,
+    .explore-glass-control-group,
+    .explore-glass-avatar,
+    .explore-glass-menu
+  ) {
+  background-color: rgb(12 20 37 / 0.72);
+  border: 1px solid rgb(222 233 247 / 0.14);
   -webkit-backdrop-filter: blur(16px) saturate(1.18);
   backdrop-filter: blur(16px) saturate(1.18);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.72), 0 10px 28px -12px rgb(0 0 0 / 0.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 10px 28px -12px rgb(0 0 0 / 0.6);
 }
 
-[data-mode='explore'] .explore-glass-search:hover,
-[data-mode='explore'] .explore-glass-control:hover,
-[data-mode='explore'] .explore-glass-avatar:hover {
-  background-color: rgb(255 254 250 / 0.9);
+:is([data-mode='explore'], [data-mode='destination'])
+  :is(.explore-glass-search, .explore-glass-control, .explore-glass-avatar):hover {
+  background-color: rgb(22 34 58 / 0.84);
 }
 
-[data-mode='explore'] .explore-glass-control:active,
-[data-mode='explore'] .explore-glass-avatar:active {
-  background-color: rgb(232 230 223 / 0.9);
+:is([data-mode='explore'], [data-mode='destination'])
+  :is(.explore-glass-control, .explore-glass-avatar):active {
+  background-color: rgb(8 14 28 / 0.88);
 }
 
-[data-mode='explore'] .explore-glass-control:focus-visible,
-[data-mode='explore'] .explore-glass-avatar:focus-visible {
+:is([data-mode='explore'], [data-mode='destination'])
+  :is(.explore-glass-control, .explore-glass-avatar):focus-visible {
   outline: 2px solid rgb(255 255 255 / 0.95);
   outline-offset: 3px;
 }
 
-[data-mode='explore'] .explore-glass-control-group {
+:is([data-mode='explore'], [data-mode='destination']) .explore-glass-control-group {
   border-radius: 9999px;
 }
 
-[data-mode='explore'] .explore-glass-divider {
-  background-color: rgb(7 29 64 / 0.16);
+:is([data-mode='explore'], [data-mode='destination']) .explore-glass-divider {
+  background-color: rgb(222 233 247 / 0.14);
 }
 
-[data-mode='explore'] .explore-glass-menu {
-  background-color: rgb(246 245 241 / 0.9);
-  border-color: rgb(255 255 255 / 0.68);
+:is([data-mode='explore'], [data-mode='destination']) .explore-glass-menu {
+  background-color: rgb(12 20 37 / 0.92);
 }
 
 /* Mode transitions: short fades and slides, switched off for reduced motion. */

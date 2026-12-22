@@ -39,7 +39,7 @@ export function HomeHero({ onSearch, onPlanTrip, onSpin, spinning }: HomeHeroPro
           event.preventDefault()
           onSearch(text.trim().replace(/\s+/g, ' '))
         }}
-        className="enter-fade-up pointer-events-auto mt-6 flex h-14 w-full max-w-[26rem] items-center gap-3 rounded-2xl bg-white pr-2 pl-5 shadow-pill [animation-delay:80ms] md:mt-[6.2vh] md:h-[clamp(3.25rem,9.2vh,4.6rem)] md:w-[min(37vw,38rem)] md:max-w-none md:rounded-[1.1rem]"
+        className="enter-fade-up pointer-events-auto mt-6 flex h-14 w-full max-w-[26rem] items-center gap-3 rounded-2xl bg-surface pr-2 pl-5 shadow-pill [animation-delay:80ms] md:mt-[6.2vh] md:h-[clamp(3.25rem,9.2vh,4.6rem)] md:w-[min(37vw,38rem)] md:max-w-none md:rounded-[1.1rem]"
       >
         <SearchIcon className="size-5 shrink-0 text-slate md:size-6" />
         <label htmlFor="home-search" className="sr-only">
@@ -81,7 +81,7 @@ export function HomeHero({ onSearch, onPlanTrip, onSpin, spinning }: HomeHeroPro
         onClick={onSpin}
         disabled={spinning}
         aria-busy={spinning}
-        className="enter-fade-up group pointer-events-auto mt-3 flex h-11 items-center gap-2.5 rounded-full bg-white/90 px-5 text-base font-bold text-navy shadow-pill ring-1 ring-white transition-[background-color,transform] [animation-delay:240ms] hover:-translate-y-0.5 hover:bg-white disabled:cursor-wait disabled:opacity-80 md:mt-[2.2vh] md:h-[clamp(2.75rem,6.2vh,3.4rem)] md:text-[clamp(0.95rem,2.2vh,1.15rem)]"
+        className="enter-fade-up group pointer-events-auto mt-3 flex h-11 items-center gap-2.5 rounded-full bg-white/90 px-5 text-base font-bold text-navy shadow-pill ring-1 ring-white transition-[background-color,transform] [animation-delay:240ms] hover:-translate-y-0.5 hover:bg-surface disabled:cursor-wait disabled:opacity-80 md:mt-[2.2vh] md:h-[clamp(2.75rem,6.2vh,3.4rem)] md:text-[clamp(0.95rem,2.2vh,1.15rem)]"
       >
         <DiceIcon
           className={`size-5 text-brand ${spinning ? 'motion-safe:animate-spin' : 'transition-transform group-hover:rotate-12'}`}

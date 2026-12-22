@@ -389,7 +389,7 @@ function DestinationPanel({
               aria-pressed={category === item}
               onClick={() => selectTab('places', item)}
               className={`h-8 rounded-full px-3 text-xs font-bold ${
-                category === item ? 'bg-navy text-white' : 'bg-sky-light text-navy hover:bg-sky'
+                category === item ? 'bg-midnight text-white' : 'bg-sky-light text-navy hover:bg-sky'
               }`}
             >
               {item === null ? 'All' : CATEGORY_INFO[item].plural}
@@ -490,7 +490,7 @@ function DestinationPanel({
           else onClose()
         }
       }}
-      className="enter-left flex max-h-full min-h-0 flex-col overflow-hidden rounded-[1.75rem] bg-white text-navy shadow-[0_24px_60px_-18px_rgb(7_29_64/0.55)]"
+      className="ui-dark ui-dark-glass enter-left flex max-h-full min-h-0 flex-col overflow-hidden rounded-[1.75rem] bg-surface text-navy shadow-[0_24px_60px_-18px_rgb(0_0_0/0.7)]"
     >
       {/* One scroll area for the whole panel; the wheel never reaches the globe behind it. */}
       <div
@@ -518,7 +518,7 @@ function DestinationPanel({
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3 left-3 flex size-10 items-center justify-center rounded-full bg-white/90 text-navy shadow-md hover:bg-white"
+            className="absolute top-3 left-3 flex size-10 items-center justify-center rounded-full bg-surface/90 text-navy shadow-md hover:bg-surface"
           >
             <CloseIcon className="size-5" />
             <span className="sr-only">Close details</span>
@@ -528,7 +528,7 @@ function DestinationPanel({
             onClick={() => void handleSave()}
             disabled={saving || place === null}
             aria-pressed={saved}
-            className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full bg-white text-navy shadow-md transition-colors hover:text-brand"
+            className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full bg-surface text-navy shadow-md transition-colors hover:text-brand"
           >
             <HeartIcon
               filled={saved}
@@ -558,8 +558,8 @@ function DestinationPanel({
               aria-pressed={stamped}
               className={`-mt-2 flex h-9 items-center gap-2 self-start rounded-full px-3.5 text-sm font-bold ring-1 transition-colors ${
                 stamped
-                  ? 'bg-[#fff4d6] text-[#8a5a00] ring-[#ffc53d]'
-                  : 'bg-white text-navy ring-ink/15 hover:ring-[#ffb703]'
+                  ? 'bg-gold-soft text-gold-text ring-[#ffc53d]'
+                  : 'bg-surface text-navy ring-ink/15 hover:ring-[#ffb703]'
               }`}
             >
               <StampIcon className="size-4" strokeWidth="2.2" />
@@ -575,7 +575,7 @@ function DestinationPanel({
           <div
             role="tablist"
             aria-label={`About ${name}`}
-            className="sticky top-0 z-10 -mx-2 flex gap-1 border-b border-ink/10 bg-white px-2 pt-2"
+            className="sticky top-0 z-10 -mx-2 flex gap-1 border-b border-ink/10 bg-surface px-2 pt-2"
           >
             {(['overview', 'places'] as const).map((item) => (
               <button
@@ -613,7 +613,7 @@ function DestinationPanel({
           {detail !== null && error === null && (
             <dl className="grid grid-cols-3 gap-2 text-center">
               {detail.population !== null && (
-                <div className="rounded-xl bg-white/70 px-2 py-2 ring-1 ring-ink/5">
+                <div className="rounded-xl bg-surface/70 px-2 py-2 ring-1 ring-ink/5">
                   <dt className="text-[0.7rem] font-semibold tracking-wide text-ink-muted uppercase">
                     People
                   </dt>
@@ -622,14 +622,14 @@ function DestinationPanel({
                   </dd>
                 </div>
               )}
-              <div className="rounded-xl bg-white/70 px-2 py-2 ring-1 ring-ink/5">
+              <div className="rounded-xl bg-surface/70 px-2 py-2 ring-1 ring-ink/5">
                 <dt className="text-[0.7rem] font-semibold tracking-wide text-ink-muted uppercase">
                   Region
                 </dt>
                 <dd className="truncate text-sm font-bold text-navy">{detail.continent}</dd>
               </div>
               {detail.timezone !== null && (
-                <div className="rounded-xl bg-white/70 px-2 py-2 ring-1 ring-ink/5">
+                <div className="rounded-xl bg-surface/70 px-2 py-2 ring-1 ring-ink/5">
                   <dt className="text-[0.7rem] font-semibold tracking-wide text-ink-muted uppercase">
                     Time zone
                   </dt>
@@ -657,7 +657,7 @@ function DestinationPanel({
       </div>
 
       {/* Always reachable: plan a trip, street map and directions. */}
-      <div className="flex shrink-0 flex-col gap-2 border-t border-ink/10 bg-white p-3 sm:px-5 sm:pb-4">
+      <div className="flex shrink-0 flex-col gap-2 border-t border-ink/10 bg-surface p-3 sm:px-5 sm:pb-4">
         <button
           type="button"
           aria-expanded={planOpen}
@@ -683,7 +683,7 @@ function DestinationPanel({
               id="street-map-button"
               aria-pressed={mapView === 'street'}
               onClick={onToggleMapView}
-              className="flex h-11 items-center justify-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 text-sm font-semibold whitespace-nowrap text-navy hover:border-accent hover:text-accent"
+              className="flex h-11 items-center justify-center gap-1.5 rounded-full border border-ink/15 bg-surface px-3 text-sm font-semibold whitespace-nowrap text-navy hover:border-accent hover:text-brand-text"
             >
               {mapView === 'street' ? (
                 <GlobeIcon className="size-5" />

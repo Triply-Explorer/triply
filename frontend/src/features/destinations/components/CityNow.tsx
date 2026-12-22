@@ -45,7 +45,7 @@ function hoursApart(offsetMinutes: number): string {
   return `${amount} h ${diff > 0 ? 'ahead of' : 'behind'} you`
 }
 
-const tile = 'flex min-w-0 flex-col gap-0.5 rounded-xl bg-white/80 px-3 py-2.5 ring-1 ring-ink/5'
+const tile = 'flex min-w-0 flex-col gap-0.5 rounded-xl bg-surface/80 px-3 py-2.5 ring-1 ring-ink/5'
 const label = 'text-[0.7rem] font-semibold tracking-wide text-ink-muted uppercase'
 
 /**
@@ -143,7 +143,10 @@ export function CityNow({
               className="col-span-2 grid grid-cols-3 gap-2 text-center text-xs text-navy"
             >
               {nextDays.map((day) => (
-                <li key={day.date} className="rounded-xl bg-white/60 px-2 py-1.5 ring-1 ring-ink/5">
+                <li
+                  key={day.date}
+                  className="rounded-xl bg-surface/60 px-2 py-1.5 ring-1 ring-ink/5"
+                >
                   <span className="block font-bold">
                     {SHORT_DAY.format(new Date(`${day.date}T00:00:00Z`))}
                   </span>

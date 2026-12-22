@@ -114,7 +114,7 @@ export function PassportBook({
                   type="button"
                   onClick={() => void removeStamp(stamp.countryCode)}
                   disabled={passport.pending.has(stamp.countryCode)}
-                  className="absolute -top-1 right-0 flex size-6 items-center justify-center rounded-full bg-white text-[#6b5a40] opacity-0 shadow ring-1 ring-black/10 transition-opacity group-hover:opacity-100 hover:text-rose-700 focus:opacity-100"
+                  className="absolute -top-1 right-0 flex size-6 items-center justify-center rounded-full bg-surface text-[#6b5a40] opacity-0 shadow ring-1 ring-black/10 transition-opacity group-hover:opacity-100 hover:text-rose-700 focus:opacity-100"
                 >
                   <CloseIcon className="size-3.5" />
                   <span className="sr-only">Remove the stamp of {stamp.country}</span>

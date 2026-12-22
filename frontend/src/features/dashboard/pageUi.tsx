@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { initialsOf } from '../auth/authContext.ts'
 import { useDestinationPhotos } from '../destinations/media.ts'
 import type { Destination } from '../destinations/types.ts'
+import { MidnightShell } from '../trips/pages/midnightUi.tsx'
 import { PhotoCredit } from './DestinationPhoto.tsx'
 
 /**
@@ -12,26 +13,21 @@ import { PhotoCredit } from './DestinationPhoto.tsx'
 export const primaryButton =
   'inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 text-[0.95rem] font-bold text-white shadow-cta transition-colors hover:bg-accent-strong disabled:opacity-60'
 export const secondaryButton =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-navy ring-1 ring-ink/12 transition-colors hover:bg-sky-light disabled:opacity-60'
+  'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-surface px-5 text-sm font-bold text-navy ring-1 ring-ink/12 transition-colors hover:bg-sky-light disabled:opacity-60'
 export const quietButton =
   'inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-bold text-navy transition-colors hover:bg-ink/5 disabled:opacity-50'
 
-/** The full-screen page surface below the navigation bar, scrolling on its own. */
+/**
+ * The full-screen page surface of the Saved page below the navigation bar, scrolling on its
+ * own: a midnight page, with the dark theme tokens (.ui-dark) for the cards on it.
+ */
 export function PageShell({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <>
-      {/* Covers the globe and sky; the transparent navigation bar sits on top of it. */}
-      <div aria-hidden="true" className="enter-fade absolute inset-0 z-30 bg-[#f6f8fb]" />
-      <div
-        role="region"
-        aria-label={label}
-        className="thin-scrollbar absolute inset-x-0 top-[4.5rem] bottom-0 z-30 overflow-y-auto overscroll-contain sm:top-20"
-      >
-        <div className="enter-fade-up mx-auto w-full max-w-[76rem] px-4 pt-4 pb-20 sm:px-8 lg:px-12">
-          {children}
-        </div>
+    <MidnightShell label={label} className="ui-dark">
+      <div className="enter-fade-up mx-auto w-full max-w-[76rem] px-4 pt-[5.5rem] pb-20 sm:px-8 sm:pt-24 lg:px-12">
+        {children}
       </div>
-    </>
+    </MidnightShell>
   )
 }
 
@@ -110,7 +106,7 @@ export function Avatar({
   return (
     <span
       title={name}
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-navy font-extrabold text-white ring-2 ring-white ${className}`}
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-midnight font-extrabold text-white ring-2 ring-white ${className}`}
     >
       {url !== null ? (
         <img src={url} alt="" className="size-full object-cover" />
@@ -140,7 +136,7 @@ export function EmptyState({
     <div
       role={tone === 'error' ? 'alert' : undefined}
       className={`flex flex-col items-center gap-3 rounded-[1.25rem] px-6 py-12 text-center ring-1 ${
-        tone === 'error' ? 'bg-rose-50 ring-rose-100' : 'bg-white ring-ink/6'
+        tone === 'error' ? 'bg-rose-50 ring-rose-100' : 'bg-surface ring-ink/6'
       }`}
     >
       {icon !== undefined && (
@@ -163,7 +159,7 @@ export function EmptyState({
 export function ComingSoon({ children }: { children: ReactNode }) {
   return (
     <p className="flex items-start gap-2 rounded-xl bg-sky-light/70 px-4 py-3 text-sm leading-6 text-ink-muted">
-      <span className="mt-0.5 shrink-0 rounded-full bg-white px-2 py-0.5 text-[0.65rem] font-extrabold tracking-wider text-navy uppercase ring-1 ring-ink/10">
+      <span className="mt-0.5 shrink-0 rounded-full bg-surface px-2 py-0.5 text-[0.65rem] font-extrabold tracking-wider text-navy uppercase ring-1 ring-ink/10">
         Soon
       </span>
       <span>{children}</span>

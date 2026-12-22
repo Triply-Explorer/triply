@@ -11,7 +11,7 @@ interface AuthDialogProps {
 }
 
 const inputClass =
-  'h-12 w-full rounded-xl border border-ink/15 bg-white px-4 text-base text-navy placeholder:text-slate focus:border-navy focus:outline-none'
+  'h-12 w-full rounded-xl border border-ink/15 bg-surface px-4 text-base text-navy placeholder:text-slate focus:border-navy focus:outline-none'
 
 /**
  * Sign in or create an account, in a modal dialog (native <dialog>: focus stays inside,
@@ -69,7 +69,7 @@ function AuthDialog({ initialMode, reason, onClose }: AuthDialogProps) {
         // A click on the backdrop (outside the card) closes the dialog.
         if (event.target === event.currentTarget) onClose()
       }}
-      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-3xl bg-white p-0 text-navy shadow-[0_30px_80px_-20px_rgb(7_29_64/0.55)] backdrop:bg-navy/45 backdrop:backdrop-blur-sm"
+      className="ui-dark ui-dark-glass m-auto w-[min(26rem,calc(100vw-2rem))] rounded-3xl bg-surface p-0 text-navy shadow-[0_30px_80px_-20px_rgb(0_0_0/0.72)] backdrop:bg-midnight/45 backdrop:backdrop-blur-sm"
     >
       <div className="relative flex flex-col gap-5 p-6 sm:p-8">
         <button
@@ -109,7 +109,9 @@ function AuthDialog({ initialMode, reason, onClose }: AuthDialogProps) {
                 setError(null)
               }}
               className={`h-10 rounded-full text-sm font-bold transition-colors ${
-                mode === option ? 'bg-white text-navy shadow-sm' : 'text-ink-muted hover:text-navy'
+                mode === option
+                  ? 'bg-surface text-navy shadow-sm'
+                  : 'text-ink-muted hover:text-navy'
               }`}
             >
               {option === 'sign-in' ? 'Sign in' : 'Create account'}
