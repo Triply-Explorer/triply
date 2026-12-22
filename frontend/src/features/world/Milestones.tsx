@@ -19,7 +19,7 @@ export interface AtlasCounts {
   journeys: number
 }
 
-/** Pit Stop's record in this browser (features/games/guessRecord.ts). */
+/** Guess World's record in this browser (features/games/guessRecord.ts). */
 export interface GameCounts {
   games: number
   best: number
@@ -35,7 +35,7 @@ interface Milestone {
   title: string
   measure: keyof Counts
   goal: number
-  /** Earned in Pit Stop (the game), not by travelling. */
+  /** Earned in Guess World (the game), not by travelling. */
   game?: true
   unit: [string, string]
   Icon: ComponentType<SVGProps<SVGSVGElement>>
@@ -92,7 +92,7 @@ const MILESTONES: Milestone[] = [
   },
   {
     id: 'first-guess-game',
-    title: 'First game of Where am I?',
+    title: 'First game of Guess World',
     measure: 'games',
     goal: 1,
     unit: ['game', 'games'],
@@ -131,7 +131,7 @@ const MILESTONES: Milestone[] = [
 /**
  * Badges: reached ones carry an amber seal, the others show how far along they are ("2 of 5
  * countries") and never look reached. Travel badges are counted from the passport's stamps
- * and the completed trips; Pit Stop badges from the game's record in this browser.
+ * and the completed trips; Guess World badges from the game's record in this browser.
  */
 export function PassportMilestones({ counts, game }: { counts: AtlasCounts; game: GameCounts }) {
   const all: Counts = {
@@ -146,7 +146,7 @@ export function PassportMilestones({ counts, game }: { counts: AtlasCounts; game
       <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">
           <p className="text-[0.7rem] font-extrabold tracking-[0.3em] text-[#9AAAC0] uppercase">
-            Badges · travel and Pit Stop
+            Badges · travel and Guess World
           </p>
           <h2
             id="world-milestones-title"
@@ -187,7 +187,7 @@ export function PassportMilestones({ counts, game }: { counts: AtlasCounts; game
               </span>
               {item.game === true && (
                 <span className="-mt-1.5 text-[0.62rem] font-extrabold tracking-[0.18em] text-[#9AAAC0] uppercase">
-                  Pit Stop
+                  Guess World
                 </span>
               )}
               {done ? (
