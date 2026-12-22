@@ -24,7 +24,7 @@ import {
 import { usePageIntro } from '../trips/pages/midnightMotion.ts'
 import { RouteLine, TripPhoto } from '../trips/pages/TripCard.tsx'
 import '../trips/pages/myTrips.css'
-import { readRoadTripRecord } from '../games/roadTripRecord.ts'
+import { readGuessRecord } from '../games/guessRecord.ts'
 import { CountryPanel } from './CountryPanel.tsx'
 import { DescentToEarth } from './DescentToEarth.tsx'
 import { PassportMilestones } from './Milestones.tsx'
@@ -140,7 +140,7 @@ export function MyWorldPage({
   })
   useEffect(() => refreshPassport(), [])
   // Pit Stop's record (this browser), for its badges.
-  const [game] = useState(readRoadTripRecord)
+  const [game] = useState(readGuessRecord)
 
   // Descent to Earth: plays on every entry of the page (each one mounts it). The scene waits
   // among the stars until the map has its data (the atlas is mounted once the passport and

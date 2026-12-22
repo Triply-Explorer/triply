@@ -32,6 +32,8 @@ export interface EarthViewerProps {
   ref?: Ref<EarthHandle>
   /** Which screen the Earth belongs to (framing, labels, interaction). */
   mode: EarthMode
+  /** Explore lit by the real sun, with the night side and its city lights (dayNight.ts). */
+  dayNight?: boolean
   /** Saved destinations, pinned on the dashboard globe. */
   pins: EarthPin[]
   /** Scratch map: country codes of the user's passport, painted gold. */
@@ -84,6 +86,7 @@ export function EarthLoadingStatus() {
 function EarthViewer({
   ref,
   mode,
+  dayNight = true,
   pins,
   visitedCountries,
   tripRoutes,
@@ -194,6 +197,10 @@ function EarthViewer({
     if (mode !== 'destination') cityFlightRef.current = null
     controllerRef.current?.setMode(mode)
   }, [mode])
+
+  useEffect(() => {
+    controllerRef.current?.setDayNight(dayNight)
+  }, [dayNight])
 
   useEffect(() => {
     controllerRef.current?.setPins(pins)
