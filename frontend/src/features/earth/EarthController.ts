@@ -11,6 +11,7 @@ import {
   GeometryInstance,
   GroundPrimitive,
   HeadingPitchRange,
+  JulianDate,
   type ImageryLayer,
   Material,
   Math as CesiumMath,
@@ -23,6 +24,7 @@ import {
   ScreenSpaceEventHandler,
   ScreenSpaceEventType,
   type Scene,
+  SunLight,
 } from 'cesium'
 import type { Place } from '../destinations/media.ts'
 import type { CountryOption, Destination } from '../destinations/types.ts'
@@ -238,6 +240,11 @@ export class EarthController {
   private readonly pins: PinOverlay
   private readonly places: PlaceOverlay
   private limbKey = ''
+  /** Day & night (dayNight.ts): the real sun lights Explore's globe. */
+  private dayNight = true
+  private readonly viewerLight = new DirectionalLight({ direction: new Cartesian3(1, 0, 0) })
+  private readonly sunLight = new SunLight()
+  private sunTimer = 0
 
   constructor(
     container: HTMLElement,
@@ -603,6 +610,7 @@ export class EarthController {
     this.destroyed = true
     window.clearTimeout(this.dataTimer)
     window.clearTimeout(this.clickTimer)
+    window.clearInterval(this.sunTimer)
     cancelAnimationFrame(this.hoverFrame)
     this.abort.abort()
     this.terrain.destroy()
@@ -636,8 +644,12 @@ export class EarthController {
     // Light comes from just behind the viewer (updated every frame below): the half of the
     // Earth being explored is never in night-time darkness, yet the globe keeps soft shading.
     // Cesium fades lighting out entirely below ≈10 000 km, so close views are never dimmed.
-    scene.light = new DirectionalLight({ direction: new Cartesian3(1, 0, 0) })
+    scene.light = this.viewerLight
     globe.enableLighting = true
+    // Day & night: the city lights show from a whole-Earth view (≈ 22 000 km) and fade as
+    // the camera comes closer, together with the night shading itself.
+    globe.nightFadeInDistance = 2.2e7
+    globe.nightFadeOutDistance = 1.2e7
     globe.dynamicAtmosphereLighting = true
     globe.dynamicAtmosphereLightingFromSun = false
     globe.showGroundAtmosphere = true
@@ -706,12 +718,49 @@ export class EarthController {
     day.brightness = mode === 'explore' ? 0.9 : 1.14
     day.contrast = mode === 'explore' ? 1.14 : 1.06
     if (!interactive || mode === 'destination') this.setLimb(null)
+    this.applyLighting()
     this.applyComposition(animate)
     // A destination flies to its city itself (flyToCity), right after this.
     if (mode !== 'destination') this.flyToModeView(animate ? 2.2 : 0)
     this.updateLayerAlphas(this.currentZoom())
     this.updateRotationState()
     this.scene.requestRender()
+  }
+
+  /** Day & night on or off (Explore only; the other screens keep their soft studio light). */
+  setDayNight(on: boolean): void {
+    if (this.destroyed || this.dayNight === on) return
+    this.dayNight = on
+    this.applyLighting()
+    this.scene.requestRender()
+  }
+
+  /**
+   * Explore with Day & night: Cesium's sun at the real current time; the day maps dim on the
+   * night side, where the city lights come on. Elsewhere: the light from behind the viewer
+   * (see registerSceneEvents), so no part of the globe is ever in night-time darkness.
+   */
+  private applyLighting(): void {
+    const realSun = this.dayNight && this.mode === 'explore'
+    const { day, sentinel, lights, clouds } = this.layers
+    const globe = this.scene.globe
+    window.clearInterval(this.sunTimer)
+    if (realSun) {
+      this.widget.clock.shouldAnimate = false
+      this.widget.clock.currentTime = JulianDate.now()
+      // The sun moves 0.25° a minute: one update a minute keeps the terminator true.
+      this.sunTimer = window.setInterval(() => {
+        this.widget.clock.currentTime = JulianDate.now()
+        this.scene.requestRender()
+      }, 60_000)
+    }
+    this.scene.light = realSun ? this.sunLight : this.viewerLight
+    globe.dynamicAtmosphereLightingFromSun = realSun
+    day.nightAlpha = realSun ? 0.22 : 1
+    sentinel.nightAlpha = realSun ? 0.3 : 1
+    clouds.nightAlpha = realSun ? 0.15 : 1
+    lights.dayAlpha = realSun ? 0 : 1
+    lights.nightAlpha = 1
   }
 
   /** Moves the Earth layer where the screen wants the globe (CSS transform, see composition.ts). */

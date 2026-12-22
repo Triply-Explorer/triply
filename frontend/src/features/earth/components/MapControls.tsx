@@ -4,10 +4,13 @@ import {
   DiceIcon,
   GlobeIcon,
   MinusIcon,
+  MoonIcon,
   PauseIcon,
   PlayIcon,
   PlusIcon,
+  SunIcon,
 } from '../../../components/icons.tsx'
+import { utcClock } from '../dayNight.ts'
 import type { RotationState } from '../autoRotation.ts'
 import { type ExplorationLevel, LEVELS } from '../lod.ts'
 
@@ -22,6 +25,9 @@ interface MapControlsProps {
   onResetNorth: () => void
   onResetView: () => void
   onToggleRotation: () => void
+  /** Day & night: the real sun and the night side (Explore only). */
+  dayNight?: boolean
+  onToggleDayNight?: () => void
   /** "Spin the globe" (Explore only). */
   onSpin?: () => void
   spinning?: boolean
@@ -72,6 +78,8 @@ function MapControls({
   onToggleRotation,
   onSpin,
   spinning = false,
+  dayNight = false,
+  onToggleDayNight,
 }: MapControlsProps) {
   const levelName = LEVELS[level - 1]?.name ?? ''
   const rotationOn = rotation === 'rotating' || rotation === 'waiting'
@@ -137,6 +145,25 @@ function MapControls({
             className={`pointer-events-auto ${roundButton} size-11`}
           >
             {rotationOn ? <PauseIcon className="size-5" /> : <PlayIcon className="size-5" />}
+          </button>
+        )}
+
+        {onToggleDayNight !== undefined && (
+          <button
+            type="button"
+            data-earth-obstacle=""
+            data-day-night-toggle=""
+            onClick={onToggleDayNight}
+            aria-pressed={dayNight}
+            aria-label={
+              dayNight
+                ? `Day and night: on, the sun as it stands now (${utcClock()})`
+                : 'Day and night: off'
+            }
+            title={dayNight ? `Day and night: live, ${utcClock()}` : 'Show day and night'}
+            className={`pointer-events-auto ${roundButton} size-11`}
+          >
+            {dayNight ? <MoonIcon className="size-5" /> : <SunIcon className="size-5" />}
           </button>
         )}
 

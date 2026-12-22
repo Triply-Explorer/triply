@@ -1,113 +1,31 @@
-/* TRIPLY Games (GamesPage.tsx, RoadTrip.tsx): only rt- classes, nothing reaches other pages. */
-
-.rt-glass {
-  border: 1px solid rgb(255 255 255 / 0.1);
-  background: rgb(10 16 30 / 0.58);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 18px 40px -22px rgb(0 0 0 / 0.8);
-  backdrop-filter: blur(14px) saturate(1.4);
+/* "Where am I?": the reveal draws the line from the pin to the city, then the city glows. */
+.where-line {
+  stroke-dashoffset: 0;
+  animation: where-draw 0.9s ease-out both;
 }
 
-.rt-game canvas {
-  /* The whole road on screen under the bar and the page's title (the car at its foot). */
-  max-height: max(20rem, calc(100svh - 15.5rem));
+.where-answer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: where-pop 0.5s 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
-@media (max-width: 39.99rem) {
-  .rt-game canvas {
-    max-height: max(18rem, calc(100svh - 24rem));
-  }
-}
-
-/* Score, combo and passport feedback. */
-.rt-pop {
-  animation: rt-pop 0.32s cubic-bezier(0.2, 1.6, 0.4, 1);
-}
-
-.rt-rise {
-  animation: rt-rise 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
-}
-
-.rt-fade {
-  animation: rt-fade 0.45s ease-out both;
-}
-
-.rt-stamp {
-  animation: rt-stamp 0.42s cubic-bezier(0.2, 1.5, 0.4, 1) both;
-}
-
-.rt-glow {
-  box-shadow: 0 0 12px rgb(143 208 245 / 0.8);
-}
-
-.rt-blink {
-  animation: rt-blink 0.9s ease-in-out infinite;
-}
-
-.rt-cta {
-  animation: rt-breathe 2.4s ease-in-out infinite;
-}
-
-@keyframes rt-pop {
-  0% {
-    transform: scale(1.45);
-    color: #ffd27a;
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes rt-rise {
+@keyframes where-draw {
   from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes rt-fade {
-  from {
+    stroke-dashoffset: 600;
     opacity: 0;
   }
-  to {
-    opacity: 1;
-  }
 }
 
-@keyframes rt-stamp {
+@keyframes where-pop {
   from {
-    opacity: 0;
-    transform: scale(1.8);
+    transform: scale(0);
   }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes rt-blink {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@keyframes rt-breathe {
-  50% {
-    box-shadow: 0 0 0 6px rgb(244 119 33 / 0.18);
-  }
-}
-
-.rt-calm :is(.rt-pop, .rt-rise, .rt-fade, .rt-stamp, .rt-blink, .rt-cta) {
-  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rt-game :is(.rt-pop, .rt-rise, .rt-fade, .rt-stamp, .rt-blink, .rt-cta) {
+  .where-line,
+  .where-answer {
     animation: none;
   }
 }

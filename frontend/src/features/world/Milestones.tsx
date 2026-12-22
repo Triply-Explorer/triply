@@ -19,14 +19,16 @@ export interface AtlasCounts {
   journeys: number
 }
 
-/** The Road Trip record of this browser (features/games/roadTripRecord.ts). */
+/** Pit Stop's record in this browser (features/games/guessRecord.ts). */
 export interface GameCounts {
-  rounds: number
+  games: number
   best: number
-  mostCountries: number
+  /** Kilometres; null before the first guess. */
+  closestKm: number | null
 }
 
-type Counts = AtlasCounts & GameCounts
+/** What a badge can measure: the travel counts and the game's (more is always better). */
+type Counts = AtlasCounts & { games: number; best: number; pinsNearby: number }
 
 interface Milestone {
   id: string
@@ -89,37 +91,37 @@ const MILESTONES: Milestone[] = [
     Icon: PinIcon,
   },
   {
-    id: 'first-road-trip',
-    title: 'First Pit Stop drive',
-    measure: 'rounds',
+    id: 'first-guess-game',
+    title: 'First game of Where am I?',
+    measure: 'games',
     goal: 1,
-    unit: ['round', 'rounds'],
+    unit: ['game', 'games'],
     Icon: SparklesIcon,
     game: true,
   },
   {
-    id: 'four-countries-drive',
-    title: 'Four countries in one drive',
-    measure: 'mostCountries',
-    goal: 4,
-    unit: ['country', 'countries'],
-    Icon: RouteIcon,
+    id: 'spot-on',
+    title: 'Spot on: a pin within 100 km',
+    measure: 'pinsNearby',
+    goal: 1,
+    unit: ['pin', 'pins'],
+    Icon: PinIcon,
     game: true,
   },
   {
-    id: 'road-trip-1000',
-    title: '1,000 points on the road',
+    id: 'guess-15000',
+    title: '15,000 points in one game',
     measure: 'best',
-    goal: 1000,
+    goal: 15000,
     unit: ['point', 'points'],
     Icon: StarIcon,
     game: true,
   },
   {
-    id: 'road-trip-2500',
-    title: 'Road Trip legend: 2,500 points',
+    id: 'guess-20000',
+    title: 'Globetrotter: 20,000 points',
     measure: 'best',
-    goal: 2500,
+    goal: 20000,
     unit: ['point', 'points'],
     Icon: StarIcon,
     game: true,
@@ -132,7 +134,12 @@ const MILESTONES: Milestone[] = [
  * and the completed trips; Pit Stop badges from the game's record in this browser.
  */
 export function PassportMilestones({ counts, game }: { counts: AtlasCounts; game: GameCounts }) {
-  const all: Counts = { ...counts, ...game }
+  const all: Counts = {
+    ...counts,
+    games: game.games,
+    best: game.best,
+    pinsNearby: game.closestKm !== null && game.closestKm <= 100 ? 1 : 0,
+  }
   const reached = MILESTONES.filter((item) => all[item.measure] >= item.goal).length
   return (
     <section aria-labelledby="world-milestones-title" className="flex flex-col gap-6">
