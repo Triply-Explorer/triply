@@ -140,7 +140,7 @@ function StatusPill({ message }: { message: string }) {
     <div className="pointer-events-none absolute inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex justify-center">
       <p
         role="status"
-        className="rounded-full bg-white/85 px-4 py-1.5 text-sm font-medium text-navy shadow-sm backdrop-blur-sm"
+        className="ui-dark rounded-full bg-surface/85 px-4 py-1.5 text-sm font-medium text-navy shadow-sm backdrop-blur-sm"
       >
         {message}
       </p>
@@ -640,7 +640,7 @@ function ExperiencePage() {
         mode={mode}
         section={experience.section}
         onNavigate={handleNavigate}
-        midnight={mode === 'dashboard' && experience.section !== 'saved'}
+        midnight={mode === 'dashboard'}
         renderAccount={(variant) => (
           <AccountMenu variant={variant} onOpenSection={navigateDashboard} />
         )}
@@ -663,7 +663,7 @@ function ExperiencePage() {
         <div className="pointer-events-none absolute inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
           <p
             role="alert"
-            className="pointer-events-auto rounded-full bg-white px-4 py-2 text-sm font-semibold text-rose-900 shadow-lg"
+            className="ui-dark ui-dark-glass pointer-events-auto rounded-full bg-surface px-4 py-2 text-sm font-semibold text-rose-900 shadow-lg"
           >
             {spinError}
           </p>
@@ -811,7 +811,7 @@ function ExperiencePage() {
         <div className="pointer-events-none absolute inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4">
           <p
             role="alert"
-            className="pointer-events-auto rounded-full bg-white px-4 py-2 text-sm font-semibold text-rose-900 shadow-lg"
+            className="ui-dark ui-dark-glass pointer-events-auto rounded-full bg-surface px-4 py-2 text-sm font-semibold text-rose-900 shadow-lg"
           >
             {worldSpinState.message}
           </p>

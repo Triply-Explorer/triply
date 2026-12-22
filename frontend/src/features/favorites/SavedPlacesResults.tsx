@@ -89,7 +89,7 @@ export function SavedPlacesResults({
         <button
           type="button"
           onClick={onOpenCollection}
-          className="self-center rounded-full px-4 py-2 text-sm font-semibold text-accent underline-offset-2 hover:underline"
+          className="self-center rounded-full px-4 py-2 text-sm font-semibold text-brand-text underline-offset-2 hover:underline"
         >
           Open your saved collection
         </button>

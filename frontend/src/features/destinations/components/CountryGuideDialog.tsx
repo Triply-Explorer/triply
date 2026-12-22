@@ -76,7 +76,7 @@ export function CountryGuideDialog({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
-      className="pointer-events-auto m-auto max-h-[min(44rem,calc(100dvh-2rem))] w-[min(34rem,calc(100vw-1.5rem))] overflow-y-auto rounded-[1.75rem] bg-[#f6fbff] p-0 text-navy shadow-[0_30px_80px_-20px_rgb(7_29_64/0.55)] backdrop:bg-navy/45 backdrop:backdrop-blur-sm"
+      className="ui-dark ui-dark-glass pointer-events-auto m-auto max-h-[min(44rem,calc(100dvh-2rem))] w-[min(34rem,calc(100vw-1.5rem))] overflow-y-auto rounded-[1.75rem] bg-surface p-0 text-navy shadow-[0_30px_80px_-20px_rgb(0_0_0/0.72)] backdrop:bg-midnight/45 backdrop:backdrop-blur-sm"
     >
       <div className="flex flex-col gap-5 p-5 sm:p-7">
         <header className="flex items-start gap-3">
@@ -107,7 +107,7 @@ export function CountryGuideDialog({
         {facts.length > 0 && (
           <dl className="grid grid-cols-2 gap-2">
             {facts.map((fact) => (
-              <div key={fact.term} className="rounded-xl bg-white px-3 py-2 ring-1 ring-ink/5">
+              <div key={fact.term} className="rounded-xl bg-surface px-3 py-2 ring-1 ring-ink/5">
                 <dt className="text-[0.7rem] font-semibold tracking-wide text-ink-muted uppercase">
                   {fact.term}
                 </dt>
@@ -131,7 +131,7 @@ export function CountryGuideDialog({
                       onClose()
                       openDestination(city.id)
                     }}
-                    className="flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-left text-sm ring-1 ring-ink/10 hover:ring-brand/50"
+                    className="flex w-full items-center justify-between gap-2 rounded-xl bg-surface px-3 py-2 text-left text-sm ring-1 ring-ink/10 hover:ring-brand/50"
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-bold">
@@ -169,7 +169,7 @@ export function CountryGuideDialog({
               {guide.localFoods.slice(0, 8).map((food) => (
                 <li
                   key={food.id}
-                  className="rounded-xl bg-white px-3 py-2 text-sm ring-1 ring-ink/5"
+                  className="rounded-xl bg-surface px-3 py-2 text-sm ring-1 ring-ink/5"
                 >
                   <span className="font-bold">{food.name}</span>
                   {food.city !== null && (

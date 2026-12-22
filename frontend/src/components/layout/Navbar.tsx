@@ -4,8 +4,8 @@ import { Logo } from '../brand/Logo.tsx'
 import { CloseIcon, MenuIcon } from '../icons.tsx'
 
 export type NavTarget = 'home' | 'explore' | 'trips' | 'world' | 'games'
-/** clear: on the light sky (HOME, Saved); dark: over space (Explore); floating: a white bar
- * over the city view (destination); midnight: a floating dark glass bar over the dark pages
+/** clear: on the light sky (HOME); dark: over space (Explore); floating: a full-width dark
+ * glass bar over the city view (destination); midnight: a floating dark glass bar over the dark pages
  * (My Trips, a trip's journey, My World). */
 export type NavVariant = 'clear' | 'dark' | 'floating' | 'midnight'
 
@@ -45,15 +45,13 @@ function linkClass(variant: NavVariant, active: boolean): string {
   if (variant === 'dark') {
     return `${base} text-white ${active ? '' : 'text-white/85 hover:text-white'}`
   }
-  if (variant === 'midnight') {
+  // The destination view's floating bar shares the midnight look (only its width differs).
+  if (variant === 'midnight' || variant === 'floating') {
     return `${base} h-10 px-4 text-[0.98rem] ${
       active
         ? 'bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] ring-1 ring-white/12'
         : 'text-[#9AAAC0] hover:bg-white/[0.06] hover:text-white'
     }`
-  }
-  if (variant === 'floating') {
-    return `${base} ${active ? 'bg-sky-light text-navy shadow-[inset_0_0_0_1px_rgb(143_208_245/0.6)]' : 'text-navy hover:bg-sky-light/70'}`
   }
   return `${base} ${active ? 'bg-[#d3edfb] text-brand-text shadow-[inset_0_0_0_1px_rgb(255_255_255/0.7)]' : 'text-navy hover:bg-white/45'}`
 }
@@ -103,7 +101,8 @@ export function Navbar({
 
   const floating = variant === 'floating'
   const dark = variant === 'dark'
-  const night = variant === 'midnight'
+  // Dark glass styling: the midnight pages and the destination view's floating bar.
+  const night = variant === 'midnight' || floating
 
   return (
     <header
@@ -117,7 +116,7 @@ export function Navbar({
         aria-label="Main"
         className={`pointer-events-auto relative mx-auto flex items-center gap-3 transition-[background-color,box-shadow,border-radius] duration-500 ${
           floating
-            ? 'glass h-16 rounded-2xl bg-white/95! px-3 shadow-[0_10px_30px_-10px_rgb(7_29_64/0.3)] sm:px-5'
+            ? 'h-16 rounded-2xl border border-white/10 bg-[rgb(10_16_30/0.62)] px-3 shadow-[inset_0_1px_0_rgb(255_255_255/0.07),0_18px_50px_-20px_rgb(0_0_0/0.75)] backdrop-blur-xl backdrop-saturate-150 sm:px-5'
             : night
               ? 'h-16 max-w-[78rem] rounded-2xl border border-white/10 bg-[rgb(10_16_30/0.55)] px-3 shadow-[inset_0_1px_0_rgb(255_255_255/0.07),0_18px_50px_-20px_rgb(0_0_0/0.75)] backdrop-blur-xl backdrop-saturate-150 sm:px-5'
               : 'h-[4.5rem] px-4 sm:h-20 sm:px-8 lg:px-12'
@@ -165,7 +164,7 @@ export function Navbar({
         </ul>
 
         <div className="flex flex-1 items-center justify-end gap-2">
-          {renderAccount(variant)}
+          {renderAccount(floating ? 'midnight' : variant)}
           <button
             ref={menuButtonRef}
             type="button"

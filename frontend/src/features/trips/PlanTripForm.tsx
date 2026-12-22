@@ -118,7 +118,7 @@ export function PlanTripForm({
                     type="button"
                     disabled={inTrip || busy !== null}
                     onClick={() => void addTo(trip.id, trip.name)}
-                    className="flex h-10 w-full items-center gap-2 rounded-xl bg-white px-3 text-left font-semibold text-navy ring-1 ring-ink/10 hover:ring-accent disabled:cursor-default disabled:opacity-70 disabled:hover:ring-ink/10"
+                    className="flex h-10 w-full items-center gap-2 rounded-xl bg-surface px-3 text-left font-semibold text-navy ring-1 ring-ink/10 hover:ring-accent disabled:cursor-default disabled:opacity-70 disabled:hover:ring-ink/10"
                   >
                     {inTrip ? (
                       <CheckIcon className="size-4 text-emerald-700" strokeWidth="2.6" />
@@ -157,7 +157,7 @@ export function PlanTripForm({
             value={title}
             maxLength={MAX_TRIP_NAME_LENGTH}
             onChange={(event) => setTitle(event.target.value)}
-            className="h-10 rounded-xl bg-white px-3 text-sm font-medium text-navy ring-1 ring-ink/15"
+            className="h-10 rounded-xl bg-surface px-3 text-sm font-medium text-navy ring-1 ring-ink/15"
           />
         </label>
         <div className="grid grid-cols-2 gap-2">
@@ -167,7 +167,7 @@ export function PlanTripForm({
               type="date"
               value={startDate}
               onChange={(event) => setStartDate(event.target.value)}
-              className="h-10 rounded-xl bg-white px-2 text-sm text-navy ring-1 ring-ink/15"
+              className="h-10 rounded-xl bg-surface px-2 text-sm text-navy ring-1 ring-ink/15"
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
@@ -177,7 +177,7 @@ export function PlanTripForm({
               value={endDate}
               min={startDate}
               onChange={(event) => setEndDate(event.target.value)}
-              className="h-10 rounded-xl bg-white px-2 text-sm text-navy ring-1 ring-ink/15"
+              className="h-10 rounded-xl bg-surface px-2 text-sm text-navy ring-1 ring-ink/15"
             />
           </label>
         </div>

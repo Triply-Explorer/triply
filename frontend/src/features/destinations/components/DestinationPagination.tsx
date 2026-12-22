@@ -7,7 +7,7 @@ interface DestinationPaginationProps {
 }
 
 const buttonClass =
-  'h-10 rounded-full border border-ink/15 bg-white px-4 text-sm font-semibold text-navy hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:border-ink/10 disabled:text-ink-muted/60 disabled:hover:border-ink/10 disabled:hover:text-ink-muted/60'
+  'h-10 rounded-full border border-ink/15 bg-surface px-4 text-sm font-semibold text-navy hover:border-accent hover:text-brand-text disabled:cursor-not-allowed disabled:border-ink/10 disabled:text-ink-muted/60 disabled:hover:border-ink/10 disabled:hover:text-ink-muted/60'
 
 /** Previous / Next navigation using the page numbers from the server's metadata. */
 function DestinationPagination({

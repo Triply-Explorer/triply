@@ -75,7 +75,7 @@ export function EarthLoadingStatus() {
     <div className="pointer-events-none absolute inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] flex justify-center">
       <p
         role="status"
-        className="rounded-full bg-white/80 px-4 py-1.5 text-sm font-medium text-ink shadow-sm backdrop-blur-sm"
+        className="ui-dark rounded-full bg-surface/80 px-4 py-1.5 text-sm font-medium text-ink shadow-sm backdrop-blur-sm"
       >
         Loading the Earth…
       </p>
@@ -340,7 +340,7 @@ function EarthViewer({
         >
           <div
             role="alert"
-            className="max-w-md rounded-2xl bg-white/85 p-6 text-center text-ink-muted shadow-lg backdrop-blur-sm"
+            className="ui-dark max-w-md rounded-2xl bg-surface/85 p-6 text-center text-ink-muted shadow-lg backdrop-blur-sm"
           >
             <p className="text-lg font-semibold text-ink">The 3D Earth is not available</p>
             <p className="mt-2 text-sm leading-6">

@@ -82,7 +82,7 @@ export function PassportCard({ countries }: { countries: CountryOption[] }) {
     const { stats } = data
     body = (
       <div className="flex flex-col gap-3">
-        <div className="rounded-2xl bg-gradient-to-br from-[#0b2a57] to-navy p-3.5 text-white">
+        <div className="rounded-2xl bg-gradient-to-br from-[#0b2a57] to-midnight p-3.5 text-white">
           <p className="text-sm">
             <span className="text-2xl font-extrabold">{stats.countries}</span>{' '}
             {stats.countries === 1 ? 'country' : 'countries'} ·{' '}
@@ -128,7 +128,7 @@ export function PassportCard({ countries }: { countries: CountryOption[] }) {
                   type="button"
                   onClick={() => void removeStamp(stamp.countryCode)}
                   disabled={passport.pending.has(stamp.countryCode)}
-                  className="absolute -top-1 right-0 flex size-6 items-center justify-center rounded-full bg-white text-ink-muted opacity-0 shadow ring-1 ring-ink/10 transition-opacity group-hover:opacity-100 hover:text-rose-700 focus:opacity-100"
+                  className="absolute -top-1 right-0 flex size-6 items-center justify-center rounded-full bg-surface text-ink-muted opacity-0 shadow ring-1 ring-ink/10 transition-opacity group-hover:opacity-100 hover:text-rose-700 focus:opacity-100"
                 >
                   <CloseIcon className="size-3.5" />
                   <span className="sr-only">Remove the stamp of {stamp.country}</span>
@@ -153,7 +153,7 @@ export function PassportCard({ countries }: { countries: CountryOption[] }) {
               id="passport-country"
               value={code}
               onChange={(event) => setCode(event.target.value)}
-              className="h-10 min-w-0 flex-1 rounded-xl bg-white px-2 text-sm text-navy ring-1 ring-ink/15"
+              className="h-10 min-w-0 flex-1 rounded-xl bg-surface px-2 text-sm text-navy ring-1 ring-ink/15"
             >
               <option value="">Add a country…</option>
               {choices.map((option) => (
@@ -171,7 +171,7 @@ export function PassportCard({ countries }: { countries: CountryOption[] }) {
               value={date}
               max={todayLocal()}
               onChange={(event) => setDate(event.target.value)}
-              className="h-10 w-[8.6rem] rounded-xl bg-white px-2 text-sm text-navy ring-1 ring-ink/15"
+              className="h-10 w-[8.6rem] rounded-xl bg-surface px-2 text-sm text-navy ring-1 ring-ink/15"
             />
           </div>
           <button
@@ -196,7 +196,7 @@ export function PassportCard({ countries }: { countries: CountryOption[] }) {
     <section
       id="dashboard-passport"
       aria-labelledby="dashboard-passport-title"
-      className="rounded-[1.6rem] bg-white p-4 shadow-card ring-1 ring-ink/8 sm:p-5"
+      className="rounded-[1.6rem] bg-surface p-4 shadow-card ring-1 ring-ink/8 sm:p-5"
     >
       <div className="mb-3 flex items-center gap-3">
         <span className="text-brand">

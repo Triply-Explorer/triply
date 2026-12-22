@@ -83,7 +83,7 @@ export function PlaceSearchField({
           placeholder="e.g. Galata Tower, a restaurant, an address"
           autoComplete="off"
           aria-controls={`${id}-list`}
-          className="tp-field h-10 w-full rounded-xl border border-ink/15 bg-white pr-3 pl-9 text-sm text-navy placeholder:text-slate focus:border-navy focus:outline-none"
+          className="tp-field h-10 w-full rounded-xl border border-ink/15 bg-surface pr-3 pl-9 text-sm text-navy placeholder:text-slate focus:border-navy focus:outline-none"
         />
       </div>
       {state === 'error' && (
@@ -95,7 +95,7 @@ export function PlaceSearchField({
         <ul
           id={`${id}-list`}
           aria-live="polite"
-          className="tp-results flex max-h-48 flex-col overflow-y-auto rounded-xl bg-white ring-1 ring-ink/10"
+          className="tp-results flex max-h-48 flex-col overflow-y-auto rounded-xl bg-surface ring-1 ring-ink/10"
         >
           {state === 'searching' && results.length === 0 && (
             <li className="tp-muted px-3 py-2 text-xs text-ink-muted">Searching…</li>

@@ -132,11 +132,11 @@ function DestinationDetails({
       aria-labelledby="destination-details-heading"
       aria-busy={detail === null && error === null}
       onKeyDown={handleKeyDown}
-      className="flex flex-col gap-4 rounded-2xl border border-ink/10 bg-white/95 p-5 text-ink shadow-[0_8px_30px_rgb(19_35_58/0.16)] backdrop-blur-md"
+      className="flex flex-col gap-4 rounded-2xl border border-ink/10 bg-surface/95 p-5 text-ink shadow-[0_8px_30px_rgb(19_35_58/0.16)] backdrop-blur-md"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-accent">Destination details</p>
+          <p className="text-sm font-medium text-brand-text">Destination details</p>
           <h2
             id="destination-details-heading"
             ref={headingRef}

@@ -7,7 +7,7 @@ interface GoogleMapsLinksProps {
 }
 
 const linkClass =
-  'flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-ink/15 bg-white px-3 text-sm font-semibold whitespace-nowrap text-navy hover:border-accent hover:text-accent'
+  'flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-ink/15 bg-surface px-3 text-sm font-semibold whitespace-nowrap text-navy hover:border-accent hover:text-brand-text'
 
 function ExternalIcon() {
   return (

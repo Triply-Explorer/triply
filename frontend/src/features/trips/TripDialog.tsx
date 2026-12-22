@@ -48,11 +48,11 @@ interface PickedCity {
 }
 
 const inputClass =
-  'h-12 w-full rounded-xl border border-ink/15 bg-white px-4 text-base text-navy placeholder:text-slate focus:border-navy focus:outline-none aria-[invalid=true]:border-rose-500'
+  'h-12 w-full rounded-xl border border-ink/15 bg-surface px-4 text-base text-navy placeholder:text-slate focus:border-navy focus:outline-none aria-[invalid=true]:border-rose-500'
 const primaryButton =
   'h-12 rounded-full bg-accent px-6 text-base font-bold text-white shadow-cta transition-colors hover:bg-accent-strong disabled:opacity-70'
 const secondaryButton =
-  'h-11 rounded-full bg-white px-5 text-sm font-bold text-navy ring-1 ring-ink/10 hover:bg-sky-light disabled:opacity-60'
+  'h-11 rounded-full bg-surface px-5 text-sm font-bold text-navy ring-1 ring-ink/10 hover:bg-sky-light disabled:opacity-60'
 const detailsPrimaryButton =
   'trip-details-primary h-11 rounded-full px-5 text-sm font-bold transition disabled:opacity-60'
 const detailsSecondaryButton =
@@ -275,7 +275,7 @@ function CountrySuggestions({
               <button
                 type="button"
                 onClick={() => onPick({ id: item.id, name: item.name })}
-                className="flex h-9 items-center gap-1 rounded-full bg-white px-3 text-sm font-semibold text-navy ring-1 ring-ink/10 hover:bg-sky-light"
+                className="flex h-9 items-center gap-1 rounded-full bg-surface px-3 text-sm font-semibold text-navy ring-1 ring-ink/10 hover:bg-sky-light"
               >
                 <PlusIcon className="size-3.5 text-brand" strokeWidth="2.6" />
                 {item.name}
@@ -352,7 +352,7 @@ function CreateTrip({
                 <button
                   type="button"
                   onClick={() => setCities((list) => list.filter((item) => item.id !== city.id))}
-                  className="flex size-7 items-center justify-center rounded-full hover:bg-white"
+                  className="flex size-7 items-center justify-center rounded-full hover:bg-surface"
                 >
                   <CloseIcon className="size-3.5" />
                   <span className="sr-only">Remove {city.name}</span>
@@ -650,8 +650,8 @@ function TripDialog({ request, onClose }: TripDialogProps) {
       }}
       className={
         request.kind === 'view'
-          ? 'trip-details-dialog m-auto max-h-[calc(100dvh-2rem)] w-[min(38rem,calc(100vw-2rem))] overflow-y-auto rounded-[1.5rem] p-0 text-[#f3f6fb] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.72)] backdrop:bg-navy/55 backdrop:backdrop-blur-sm'
-          : 'm-auto max-h-[calc(100dvh-2rem)] w-[min(30rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl bg-white p-0 text-navy shadow-[0_30px_80px_-20px_rgb(7_29_64/0.55)] backdrop:bg-navy/45 backdrop:backdrop-blur-sm'
+          ? 'trip-details-dialog m-auto max-h-[calc(100dvh-2rem)] w-[min(38rem,calc(100vw-2rem))] overflow-y-auto rounded-[1.5rem] p-0 text-[#f3f6fb] shadow-[0_30px_80px_-20px_rgb(0_0_0/0.72)] backdrop:bg-midnight/55 backdrop:backdrop-blur-sm'
+          : 'ui-dark ui-dark-glass m-auto max-h-[calc(100dvh-2rem)] w-[min(30rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl bg-surface p-0 text-navy shadow-[0_30px_80px_-20px_rgb(0_0_0/0.72)] backdrop:bg-midnight/45 backdrop:backdrop-blur-sm'
       }
     >
       <div
