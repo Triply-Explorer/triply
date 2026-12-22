@@ -127,12 +127,16 @@ const MILESTONES: Milestone[] = [
 ]
 
 /**
- * Badges: reached ones carry an amber seal, the others show how far along they are ("2 of 5
- * countries") and never look reached. Travel badges are counted from the passport's stamps
- * and the completed trips; Pit Stop badges from the game's record in this browser.
+ * Badges: reached ones carry an amber seal and come first, the others follow, the closest to
+ * done first ("2 of 5 countries"), and never look reached. Each one says what earns it: Travel
+ * badges are counted from the passport's stamps and the completed trips, Pit Stop badges from
+ * the game's record in this browser.
  */
 export function PassportMilestones({ counts, game }: { counts: AtlasCounts; game: GameCounts }) {
   const all: Counts = { ...counts, ...game }
+  const progressOf = (item: Milestone) => Math.min(1, all[item.measure] / item.goal)
+  // Reached first, then by how far along; the list's own order breaks ties (sort is stable).
+  const ordered = [...MILESTONES].sort((a, b) => progressOf(b) - progressOf(a))
   const reached = MILESTONES.filter((item) => all[item.measure] >= item.goal).length
   return (
     <section aria-labelledby="world-milestones-title" className="flex flex-col gap-6">
@@ -154,10 +158,10 @@ export function PassportMilestones({ counts, game }: { counts: AtlasCounts; game
         </p>
       </Reveal>
       <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {MILESTONES.map((item, index) => {
+        {ordered.map((item, index) => {
           const value = all[item.measure]
           const done = value >= item.goal
-          const progress = Math.min(1, value / item.goal)
+          const progress = progressOf(item)
           return (
             <Reveal
               as="li"
@@ -165,24 +169,28 @@ export function PassportMilestones({ counts, game }: { counts: AtlasCounts; game
               index={index}
               className={`mw-milestone flex flex-col gap-3 rounded-[1.4rem] p-4 ${done ? 'mw-milestone-done' : ''}`}
             >
-              <span
-                aria-hidden="true"
-                className="mw-seal relative flex size-11 items-center justify-center rounded-full"
-              >
-                {done ? (
-                  <CheckIcon className="size-5" strokeWidth="2.6" />
-                ) : (
-                  <item.Icon className="size-[1.15rem]" strokeWidth="2" />
-                )}
+              <span className="flex items-start justify-between gap-2">
+                <span
+                  aria-hidden="true"
+                  className="mw-seal relative flex size-11 items-center justify-center rounded-full"
+                >
+                  {done ? (
+                    <CheckIcon className="size-5" strokeWidth="2.6" />
+                  ) : (
+                    <item.Icon className="size-[1.15rem]" strokeWidth="2" />
+                  )}
+                </span>
+                <span
+                  className={`mw-badge-kind inline-flex h-6 items-center rounded-full px-2.5 text-[0.62rem] font-extrabold tracking-[0.16em] uppercase ${
+                    item.game === true ? 'mw-badge-pitstop' : 'mw-badge-travel'
+                  }`}
+                >
+                  {item.game === true ? 'Pit Stop' : 'Travel'}
+                </span>
               </span>
               <span className="mt-display text-[1.08rem] leading-snug text-[#F4F7FC]">
                 {item.title}
               </span>
-              {item.game === true && (
-                <span className="-mt-1.5 text-[0.62rem] font-extrabold tracking-[0.18em] text-[#9AAAC0] uppercase">
-                  Pit Stop
-                </span>
-              )}
               {done ? (
                 <span className="mt-auto text-[0.66rem] font-extrabold tracking-[0.2em] text-[#FFB27A] uppercase">
                   Reached

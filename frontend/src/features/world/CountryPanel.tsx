@@ -1,23 +1,15 @@
-import { useId, useState } from 'react'
-import { ArrowRightIcon, CloseIcon, StampIcon } from '../../components/icons.tsx'
+import { type KeyboardEvent, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
+import { ArrowRightIcon, CloseIcon } from '../../components/icons.tsx'
 import type { CountryOption } from '../destinations/types.ts'
-import { Stamp } from '../passport/Stamp.tsx'
 import { usePassport } from '../passport/passportContext.ts'
-import { mjGlassButton, mjPrimary, mjSmallGlassButton } from '../trips/pages/midnightUi.tsx'
+import { useMediaQuery, useReducedMotion } from '../trips/pages/midnightMotion.ts'
+import { mjGlassButton, mjSmallGlassButton } from '../trips/pages/midnightUi.tsx'
 import { type Trip, formatTripDates } from '../trips/types.ts'
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-/** "14 Jul 2019" from a calendar date (or the date part of a timestamp). */
-function readableDate(value: string): string {
-  const [year, month, day] = value.slice(0, 10).split('-')
-  return `${Number(day)} ${MONTHS[Number(month) - 1] ?? ''} ${year}`
-}
-
-const todayLocal = () => {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-}
+import { readableDate } from './format.ts'
+import { PassportPostcard, type PostcardFace } from './PassportPostcard.tsx'
+import type { Postcards } from './usePostcards.ts'
+import { StampForm } from './StampForm.tsx'
+import { WorldStamp } from './WorldStamp.tsx'
 
 /**
  * The page of one country, opened from the map or the passport: its stamp and the completed
@@ -33,6 +25,10 @@ export function CountryPanel({
   completed,
   onOpenTrip,
   onClose,
+  onStamped,
+  scrollIntoView = true,
+  postcards,
+  initialFace = 'stamp',
   className = '',
 }: {
   code: string
@@ -44,13 +40,55 @@ export function CountryPanel({
   completed: Trip[]
   onOpenTrip: (tripId: string) => void
   onClose: () => void
+  /** A stamp added from this panel was saved. */
+  onStamped?: (code: string, name: string) => void
+  /** Under the map (narrow screen), bring itself into view on opening. */
+  scrollIntoView?: boolean
+  /** The user's postcards to past me (My World), to write and read one for this country. */
+  postcards: Postcards
+  /** Opened from a postcard on the map: the stamp card starts turned over. */
+  initialFace?: PostcardFace
   className?: string
 }) {
   const id = useId()
   const passport = usePassport()
-  const [date, setDate] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  const sectionRef = useRef<HTMLElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const wide = useMediaQuery('(min-width: 64rem)')
+  const reduced = useReducedMotion()
+  // Whatever had focus when the panel opened (the city, the stamp), to return to on close.
+  const [opener] = useState(() => document.activeElement)
+  // On opening, focus moves to the panel's title. Under the map (a narrow screen) the panel
+  // may be out of sight, so it also scrolls into view.
+  const onOpen = useEffectEvent(() => {
+    headingRef.current?.focus({ preventScroll: true })
+    if (!wide && scrollIntoView)
+      sectionRef.current?.scrollIntoView({
+        behavior: reduced ? 'auto' : 'smooth',
+        block: 'nearest',
+      })
+  })
+  useEffect(() => onOpen(), [])
+
+  function close() {
+    onClose()
+    if (
+      (opener instanceof HTMLElement || opener instanceof SVGElement) &&
+      opener !== document.body &&
+      opener.isConnected
+    )
+      opener.focus({ preventScroll: true })
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key !== 'Escape') return
+    event.stopPropagation()
+    if (confirming) setConfirming(false)
+    else close()
+  }
+
   const stamp = passport.passport?.stamps.find((item) => item.countryCode === code) ?? null
   const option = countries.find((item) => item.code === code) ?? null
   const title = stamp?.country ?? option?.name ?? name
@@ -69,16 +107,9 @@ export function CountryPanel({
     }))
     .filter((entry) => entry.stops.length > 0)
 
-  async function addStamp() {
-    if (option === null) return
-    setMessage(null)
-    try {
-      await passport.stamp(option.code, option.name, date === '' ? undefined : date)
-      setDate('')
-    } catch {
-      setMessage('The stamp did not work. Please try again.')
-    }
-  }
+  const stampedCodes = new Set((passport.passport?.stamps ?? []).map((item) => item.countryCode))
+  // A trip's stamp follows the trip (api-contract §7.5): it cannot be removed on its own.
+  const fromTrip = stamp?.source === 'TRIP'
 
   async function removeStamp() {
     setMessage(null)
@@ -92,6 +123,8 @@ export function CountryPanel({
 
   return (
     <section
+      ref={sectionRef}
+      onKeyDown={onKeyDown}
       aria-labelledby={`${id}-title`}
       className={`mw-panel mw-panel-in flex flex-col gap-5 rounded-[1.6rem] p-5 sm:p-6 ${className}`}
     >
@@ -106,8 +139,10 @@ export function CountryPanel({
                 : 'Not stamped yet'}
           </p>
           <h3
+            ref={headingRef}
             id={`${id}-title`}
-            className="mt-display truncate text-[1.9rem] leading-none font-medium text-[#F4F7FC]"
+            tabIndex={-1}
+            className="mt-display mw-focus-target truncate text-[1.9rem] leading-none font-medium text-[#F4F7FC]"
           >
             {city?.name ?? title}
           </h3>
@@ -123,7 +158,7 @@ export function CountryPanel({
         </div>
         <button
           type="button"
-          onClick={onClose}
+          onClick={close}
           className="-mt-1 -mr-1 flex size-9 shrink-0 items-center justify-center rounded-full text-[#9AAAC0] hover:bg-white/10 hover:text-[#F4F7FC]"
         >
           <CloseIcon className="size-4.5" />
@@ -137,53 +172,51 @@ export function CountryPanel({
         </p>
       )}
       {stamp !== null ? (
-        <div className="mw-paper flex items-center gap-4 rounded-[1.2rem] p-4">
-          <Stamp stamp={stamp} />
-          <dl className="mw-paper-ink flex min-w-0 flex-col gap-2 text-sm">
-            <div>
-              <dt className="text-[0.62rem] font-extrabold tracking-[0.2em] uppercase opacity-70">
-                First visit
-              </dt>
-              <dd className="font-semibold">
-                {stamp.firstVisitedOn === null
-                  ? 'Date not noted'
-                  : readableDate(stamp.firstVisitedOn)}
-              </dd>
+        <PassportPostcard
+          stamp={stamp}
+          card={postcards.byCode?.get(code) ?? null}
+          loading={postcards.byCode === null && !postcards.failed}
+          loadFailed={postcards.failed}
+          onRetryLoad={postcards.retry}
+          initialFace={initialFace}
+          onSave={(note, photo) => postcards.save(code, note, photo)}
+          front={
+            <div className="mw-paper flex h-full items-center gap-4 rounded-[1.2rem] p-4">
+              <WorldStamp stamp={stamp} />
+              <dl className="mw-paper-ink flex min-w-0 flex-col gap-2 text-sm">
+                <div>
+                  <dt className="text-[0.62rem] font-extrabold tracking-[0.2em] uppercase opacity-70">
+                    First visit
+                  </dt>
+                  <dd className="font-semibold">
+                    {stamp.firstVisitedOn === null
+                      ? 'Date not noted'
+                      : readableDate(stamp.firstVisitedOn)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[0.62rem] font-extrabold tracking-[0.2em] uppercase opacity-70">
+                    Stamped
+                  </dt>
+                  <dd className="font-semibold">{readableDate(stamp.stampedAt)}</dd>
+                </div>
+              </dl>
             </div>
-            <div>
-              <dt className="text-[0.62rem] font-extrabold tracking-[0.2em] uppercase opacity-70">
-                Stamped
-              </dt>
-              <dd className="font-semibold">{readableDate(stamp.stampedAt)}</dd>
-            </div>
-          </dl>
-        </div>
+          }
+        />
       ) : option !== null ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            void addStamp()
-          }}
-          className="flex flex-col gap-3"
-        >
+        <div className="flex flex-col gap-3">
           <p className="text-sm leading-6 text-[#C9D3E1]">
             Been to {title}? Stamp it into your passport and it lights up on your map.
           </p>
-          <label className="flex flex-col gap-1.5 text-xs font-bold text-[#9AAAC0]">
-            First visit (optional)
-            <input
-              type="date"
-              value={date}
-              max={todayLocal()}
-              onChange={(event) => setDate(event.target.value)}
-              className="mw-field h-11 rounded-full px-4 text-sm font-normal"
-            />
-          </label>
-          <button type="submit" disabled={busy} className={`${mjPrimary} h-11`}>
-            <StampIcon className="size-4" strokeWidth="2.2" />
-            {busy ? 'Stamping…' : 'Stamp my passport'}
-          </button>
-        </form>
+          <StampForm
+            countries={countries}
+            stamped={stampedCodes}
+            initialCode={option.code}
+            tone="glass"
+            onStamped={onStamped}
+          />
+        </div>
       ) : (
         <p className="text-sm leading-6 text-[#9AAAC0]">
           This territory is not in TRIPLY’s list of countries, so it cannot be stamped.
@@ -220,7 +253,13 @@ export function CountryPanel({
         </div>
       )}
 
+      {stamp !== null && fromTrip && (
+        <p className="text-xs leading-5 text-[#9AAAC0]">
+          Stamped by a finished trip: it stays as long as the trip does.
+        </p>
+      )}
       {stamp !== null &&
+        !fromTrip &&
         (confirming ? (
           <div className="flex flex-col gap-2.5 rounded-2xl bg-white/[0.04] p-3.5 ring-1 ring-white/10">
             <p className="text-sm text-[#C9D3E1]">

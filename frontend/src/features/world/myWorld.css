@@ -737,9 +737,107 @@
 
 .mw-stamp-on {
   transform: scale(1.08);
-  box-shadow:
-    0 0 0 3px rgb(244 119 33 / 0.55),
-    0 0 26px 4px rgb(244 119 33 / 0.35);
+  /* A glow that follows the stamp's own shape (round, square, oval or octagonal). */
+  filter: drop-shadow(0 0 3px rgb(244 119 33 / 0.9)) drop-shadow(0 0 12px rgb(244 119 33 / 0.45));
+}
+
+/* A country stamped a moment ago: one bright glow on its shape and a ring spreading from it
+   (after the page has had time to bring the map into view). Then it simply stays lit. */
+.mw-flash {
+  animation: mw-flash 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+@keyframes mw-flash {
+  0% {
+    fill-opacity: 0.35;
+    stroke: #fff;
+    filter: drop-shadow(0 0 0 rgb(255 178 122 / 0));
+  }
+  30% {
+    fill-opacity: 1;
+    stroke: #fff;
+    filter: drop-shadow(0 0 12px rgb(255 178 122 / 0.95));
+  }
+}
+
+.mw-flash-ring circle {
+  fill: none;
+  stroke: #ffd2ad;
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: mw-flash-ring 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+.mw-flash-ring .mw-flash-ring-late {
+  animation-delay: 0.75s;
+}
+
+@keyframes mw-flash-ring {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+/* The outline of the first stamp to come, on an empty passport's right page. */
+.mw-stamp-ghost {
+  color: rgb(91 74 49 / 0.4);
+  border: 2px dashed rgb(91 74 49 / 0.3);
+  box-shadow: inset 0 0 0 6px rgb(91 74 49 / 0.05);
+  transform: rotate(-8deg);
+}
+
+/* The paper fields' own arrow, like the dark fields' (select.mw-field). */
+select.mw-field-paper {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b4a31' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 0.9rem;
+}
+
+/* Places that only receive focus from code (a panel's title, the stamps' page after a
+   removal) so a screen reader continues there: no ring, as nothing there can be pressed. */
+.mw-focus-target:focus,
+.mw-focus-target:focus-visible {
+  outline: none;
+}
+
+/* A year in focus: cities and routes of other years fade back (WorldMap focusTrips). */
+.mw-focusable {
+  transition: opacity 0.45s ease;
+}
+
+.mw-dim {
+  opacity: 0.14;
+}
+
+/* A hand-added stamp's remove button: shown on hover or focus with a mouse, and always on a
+   touch screen (where there is no hover), or while its stamp is picked. */
+.mw-stamp-remove {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.group:hover .mw-stamp-remove,
+.mw-stamp-remove:focus-visible,
+.mw-stamp-remove-on {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .mw-stamp-remove {
+    opacity: 1;
+  }
 }
 
 .mw-field {
@@ -855,8 +953,13 @@ select.mw-field {
   .mw-bloom path,
   .mw-route-glow,
   .mw-intro-late,
-  .mw-milestone-fill {
+  .mw-milestone-fill,
+  .mw-flash {
     animation: none !important;
+  }
+
+  .mw-flash-ring {
+    display: none;
   }
 
   .mw-descent {
@@ -870,6 +973,8 @@ select.mw-field {
 
   .mw-country,
   .mw-stamp,
+  .mw-stamp-remove,
+  .mw-focusable,
   .mw-entry {
     transition: none;
   }
@@ -919,4 +1024,200 @@ select.mw-field {
 .mw-field-paper:focus {
   outline: 2px solid #b4541b;
   outline-offset: 2px;
+}
+
+/* The three parts of a first-visit date sit side by side: a tighter arrow than other fields. */
+select.mw-date-select {
+  padding-right: 1.6rem;
+  background-position: right 0.6rem center;
+  background-size: 0.8rem;
+  text-overflow: ellipsis;
+}
+
+/* What earns a badge: travelling (amber) or playing Pit Stop (cool blue). */
+.mw-badge-travel {
+  color: #ffd2ad;
+  background: rgb(244 119 33 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(255 178 122 / 0.4);
+}
+
+.mw-badge-pitstop {
+  color: #cfe0ff;
+  background: rgb(120 160 230 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(160 190 240 / 0.4);
+}
+
+@media (max-width: 26rem) {
+  select.mw-date-select {
+    padding-left: 0.6rem;
+    padding-right: 1.25rem;
+    background-position: right 0.45rem center;
+    background-size: 0.7rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* Passport Replay: the stop's stamp is pressed in again, coming down onto the paper, a little
+   blurred with fresh ink, then sharp. */
+.mw-press {
+  animation: mw-press 0.62s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@keyframes mw-press {
+  0% {
+    opacity: 0;
+    transform: scale(1.45) translateY(-6px);
+    filter: blur(1.5px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.93);
+    filter: blur(0);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.mw-replay-stamp {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-press {
+    animation: none;
+  }
+}
+
+/* ---- Postcard to Past Me -------------------------------------------------------- */
+
+/* The stamp card turns over to the postcard: both faces share one grid cell, so the card
+   keeps the height of the taller one and nothing below it jumps. */
+.mw-flip {
+  perspective: 1400px;
+}
+
+.mw-flip-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mw-flip[data-face='postcard'] .mw-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.mw-flip-face {
+  grid-area: 1 / 1;
+  min-width: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.mw-flip-back {
+  transform: rotateY(180deg);
+}
+
+/* The back: the passport's paper with a postcard's divider and address lines. */
+.mw-postcard {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgb(255 255 255 / 0.55), transparent 60%),
+    repeating-linear-gradient(0deg, rgb(120 90 40 / 0.07) 0 1px, transparent 1px 28px), #f5ecd9;
+}
+
+.mw-postcard-note {
+  font-family: var(--font-display, inherit);
+  font-style: italic;
+}
+
+/* The stamp as postage: a little tilted, with a perforated edge. */
+.mw-postage {
+  display: block;
+  padding: 0.2rem;
+  background: rgb(255 253 247 / 0.9);
+  outline: 2px dotted rgb(150 120 70 / 0.45);
+  outline-offset: -1px;
+  transform: rotate(4deg);
+  box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.5);
+}
+
+.mw-note-field {
+  color: #f4f7fc;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+.mw-note-field::placeholder {
+  color: #8191a8;
+}
+
+.mw-note-field:focus {
+  outline: 2px solid #ff9a52;
+  outline-offset: 1px;
+}
+
+/* The file input is visually hidden: its label shows the focus ring instead. */
+.mw-file-button:has(+ input:focus-visible) {
+  outline: 2px solid #ff9a52;
+  outline-offset: 2px;
+}
+
+/* Postcard mode: an envelope on each country with a postcard. */
+.mw-envelope {
+  color: #1d1611;
+}
+
+.mw-envelope:focus-visible {
+  outline: 2px solid #ffd2ad;
+  outline-offset: 1px;
+}
+
+.mw-envelope-in {
+  display: flex;
+  padding: 0.28rem 0.32rem;
+  border-radius: 0.55rem;
+  background: rgb(12 19 34 / 0.55);
+  box-shadow:
+    0 0 0 1px rgb(255 210 173 / 0.45),
+    0 8px 18px -6px rgb(0 0 0 / 0.8),
+    0 0 16px 1px rgb(244 119 33 / 0.45);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: mw-envelope-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mw-envelope:hover .mw-envelope-in,
+.mw-envelope:focus-visible .mw-envelope-in {
+  transform: translateY(-2px) scale(1.08);
+}
+
+.mw-envelope-paper {
+  fill: #f5ecd9;
+  stroke: #c9b48a;
+  stroke-width: 1;
+}
+
+.mw-envelope-flap {
+  fill: none;
+  stroke: #a88a58;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.mw-envelope-seal {
+  fill: #f47721;
+}
+
+@keyframes mw-envelope-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-flip-inner,
+  .mw-envelope-in {
+    transition: none;
+    animation: none;
+  }
 }

@@ -1,5 +1,5 @@
 import { type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react'
-import { MinusIcon, PlusIcon } from '../../components/icons.tsx'
+import { LocateIcon, MinusIcon, PlusIcon } from '../../components/icons.tsx'
 import { useReducedMotion } from '../trips/pages/midnightMotion.ts'
 import {
   MAP_VIEWBOX,
@@ -20,6 +20,8 @@ export interface MapCity {
   longitude: number
   /** The completed trips that went there (names). */
   trips: string[]
+  /** The same trips, by id. */
+  tripIds: string[]
 }
 
 /** A completed trip's way between its cities, in the order the trip has them. */
@@ -131,6 +133,10 @@ export function WorldMap({
   onSelect,
   awakening = false,
   onReady,
+  focusTrips = null,
+  flash = null,
+  envelopes = null,
+  onEnvelope,
   className = '',
 }: {
   /** Stamped country code → the line shown for it ("First visited 14 Jul 2019"). */
@@ -146,6 +152,19 @@ export function WorldMap({
   awakening?: boolean
   /** Called once the country shapes are drawn. */
   onReady?: () => void
+  /**
+   * Trips in focus (a year picked on the page): cities and routes of other trips fade back.
+   * null: every trip is in focus.
+   */
+  focusTrips?: ReadonlySet<string> | null
+  /** A country stamped a moment ago: it lights up once (a glow and a ring), then stays lit. */
+  flash?: string | null
+  /**
+   * Postcard mode: countries with a postcard to past me (code → country name). Each gets an
+   * envelope at its label point; a click opens that country's postcard (`onEnvelope`).
+   */
+  envelopes?: ReadonlyMap<string, string> | null
+  onEnvelope?: (code: string, name: string) => void
   /** Sizes the frame (its height); the map fills it. */
   className?: string
 }) {
@@ -321,6 +340,7 @@ export function WorldMap({
     else drag.current = null
   }
 
+  const flashAt = flash !== null && stamped.has(flash) ? (byCode.get(flash)?.label ?? null) : null
   const markerRadius = 4.2 / Math.sqrt(view.k)
   const lineScale = 1 / Math.sqrt(view.k)
   // Staggers of the opening, kept inside about a second and a half however much there is.
@@ -397,7 +417,7 @@ export function WorldMap({
                 style={isStamped ? stagger(country.code, stampOrder, countryStep) : undefined}
                 className={`mw-country ${country.code !== null ? 'mw-pickable' : ''} ${isStamped ? 'mw-stamped' : ''} ${
                   country.code !== null && country.code === selected ? 'mw-selected' : ''
-                }`}
+                } ${isStamped && country.code === flash ? 'mw-flash' : ''}`}
                 onPointerMove={(event) => {
                   if (drag.current?.moved === true) return
                   showTip(event, {
@@ -424,12 +444,26 @@ export function WorldMap({
           {selected !== null && byCode.get(selected) !== undefined && (
             <path d={byCode.get(selected)?.d} fillRule="evenodd" className="mw-selected-outline" />
           )}
+          {flashAt !== null && (
+            <g
+              key={`flash-${flash ?? ''}`}
+              aria-hidden="true"
+              className="mw-flash-ring"
+              transform={`translate(${flashAt[0].toFixed(1)} ${flashAt[1].toFixed(1)})`}
+            >
+              <circle r={16 / Math.sqrt(view.k)} />
+              <circle r={16 / Math.sqrt(view.k)} className="mw-flash-ring-late" />
+            </g>
+          )}
           {/* Your travel footprint: each completed trip's way between its own cities. */}
           {routePaths.length > 0 && (
             <g className="mw-routes" aria-hidden="true">
               {routePaths.map((route, index) => (
                 <g
                   key={route.id}
+                  className={`mw-focusable ${
+                    focusTrips !== null && !focusTrips.has(route.id) ? 'mw-dim' : ''
+                  }`}
                   style={{ ['--i' as string]: `${(index * routeStep).toFixed(0)}ms` }}
                 >
                   {awakening && (
@@ -464,7 +498,11 @@ export function WorldMap({
               role="button"
               aria-label={`${city.name}, ${city.country}: ${city.trips.join(', ')}`}
               data-city={city.id}
-              className={`mw-city ${city.id === selectedCity ? 'mw-city-on' : ''}`}
+              className={`mw-city mw-focusable ${city.id === selectedCity ? 'mw-city-on' : ''} ${
+                focusTrips !== null && !city.tripIds.some((id) => focusTrips.has(id))
+                  ? 'mw-dim'
+                  : ''
+              }`}
               transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
               onPointerMove={(event) =>
                 showTip(event, {
@@ -506,6 +544,55 @@ export function WorldMap({
       </div>
       <div aria-hidden="true" className="mw-vignette pointer-events-none absolute inset-0" />
 
+      {/* Postcard mode: one envelope per postcard, at the country's label point. A button of
+          its own (44px, whatever the zoom), so a small country such as the Bahamas is easy
+          to hit. Under the zoom buttons, which stay usable. */}
+      {envelopes !== null && envelopes.size > 0 && countries !== null && (
+        <ul
+          aria-label="Postcards on the map"
+          className="pointer-events-none absolute inset-0 z-[5]"
+        >
+          {[...envelopes].map(([code, name]) => {
+            const at = byCode.get(code)?.label
+            if (at === undefined) return null
+            const left = ((at[0] - frame.x) / frame.w) * 100
+            const top = ((at[1] - frame.y) / frame.h) * 100
+            if (left < 0 || left > 100 || top < 0 || top > 100) return null
+            return (
+              <li
+                key={code}
+                className="absolute"
+                style={{ left: `${left.toFixed(2)}%`, top: `${top.toFixed(2)}%` }}
+              >
+                <button
+                  type="button"
+                  data-envelope={code}
+                  onClick={() => onEnvelope?.(code, name)}
+                  onPointerEnter={() => setTip(null)}
+                  className="mw-envelope pointer-events-auto absolute flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full"
+                >
+                  <span aria-hidden="true" className="mw-envelope-in">
+                    <svg viewBox="0 0 28 20" className="h-[1.15rem] w-[1.6rem]">
+                      <rect
+                        x="1"
+                        y="1"
+                        width="26"
+                        height="18"
+                        rx="2.5"
+                        className="mw-envelope-paper"
+                      />
+                      <path d="M2 2.5 14 11.5 26 2.5" className="mw-envelope-flap" />
+                      <circle cx="14" cy="11.2" r="3.1" className="mw-envelope-seal" />
+                    </svg>
+                  </span>
+                  <span className="sr-only">Open the postcard from {name}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
       {countries === null && !failed && (
         <div
           aria-hidden="true"
@@ -528,9 +615,10 @@ export function WorldMap({
         </div>
       )}
 
+      {/* Hover help only: what it says is also each city's name, and the country panel. */}
       {tip !== null && (
         <div
-          role="status"
+          aria-hidden="true"
           className="mw-tip pointer-events-none absolute z-20 max-w-64 -translate-x-1/2 -translate-y-[calc(100%+0.85rem)] rounded-2xl px-3.5 py-2.5 text-left"
           style={{ left: tip.x, top: tip.y }}
         >
@@ -542,7 +630,7 @@ export function WorldMap({
         </div>
       )}
 
-      <div className="absolute right-3 bottom-3 z-10 flex gap-1.5 sm:right-5 sm:bottom-5 sm:flex-col">
+      <div className="absolute right-3 bottom-3 z-10 flex flex-col gap-1.5 sm:right-5 sm:bottom-5">
         <button
           type="button"
           onClick={() => zoom(1.6)}
@@ -560,6 +648,16 @@ export function WorldMap({
         >
           <MinusIcon className="size-4" strokeWidth="2.6" />
           <span className="sr-only">Zoom out</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setView(null)}
+          disabled={chosenView === null}
+          title="Reset view"
+          className="mt-chip mt-chip-button flex size-9 items-center justify-center rounded-full text-white disabled:opacity-40 sm:size-10"
+        >
+          <LocateIcon className="size-4" strokeWidth="2.2" />
+          <span className="sr-only">Reset view</span>
         </button>
       </div>
     </div>
