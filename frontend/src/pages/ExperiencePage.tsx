@@ -38,6 +38,7 @@ import { type Place, usePlaces } from '../features/destinations/media.ts'
 import type { Destination, DestinationPage } from '../features/destinations/types.ts'
 import type { RotationState } from '../features/earth/autoRotation.ts'
 import MapControls from '../features/earth/components/MapControls.tsx'
+import { isDayNightOn, rememberDayNight } from '../features/earth/dayNight.ts'
 import type { ExplorationLevel } from '../features/earth/lod.ts'
 import type { EarthPin } from '../features/earth/pinOverlay.ts'
 import type { TripRoute } from '../features/earth/tripRouteLayer.ts'
@@ -72,7 +73,12 @@ const OVERVIEW: PlacesView = { tab: 'overview', category: null, placeId: null }
 const countFormat = new Intl.NumberFormat('en-US')
 
 function isMyTripsScreen(state: ExperienceState): boolean {
-  return state.mode === 'dashboard' && state.section === 'trips' && state.trip === null && state.invite !== true
+  return (
+    state.mode === 'dashboard' &&
+    state.section === 'trips' &&
+    state.trip === null &&
+    state.invite !== true
+  )
 }
 
 /** "  New   York " → "New York": the text that is actually sent to the API. */
@@ -163,7 +169,8 @@ function ExperiencePage() {
   const [rotation, setRotation] = useState<RotationState>('waiting')
   const [searchFocused, setSearchFocused] = useState(false)
   const [spaceTransition, setSpaceTransition] = useState(
-    () => initialTripsScreen.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () =>
+      initialTripsScreen.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   // The map under the destination view: the 3D Earth (satellite) or the street map.
   const [mapView, setMapView] = useState<MapView>('satellite')
@@ -253,6 +260,8 @@ function ExperiencePage() {
         tripItems?.[0]?.id ??
         null)
   const [spinning, setSpinning] = useState(false)
+  // Day & night on the Explore globe (the real sun); on unless the user switched it off.
+  const [dayNight, setDayNight] = useState(isDayNightOn)
   const [spinError, setSpinError] = useState<string | null>(null)
 
   // Search starts 300 ms after the user stops typing; clearing the box applies immediately.
@@ -535,6 +544,7 @@ function ExperiencePage() {
           <EarthViewer
             ref={attachEarth}
             mode={mode}
+            dayNight={dayNight}
             pins={pins}
             visitedCountries={visitedCountries}
             tripRoutes={tripRoutes}
@@ -588,10 +598,7 @@ function ExperiencePage() {
         onNavigate={handleNavigate}
         midnight={mode === 'dashboard' && experience.section !== 'saved'}
         renderAccount={(variant) => (
-          <AccountMenu
-            variant={variant}
-            onOpenSection={navigateDashboard}
-          />
+          <AccountMenu variant={variant} onOpenSection={navigateDashboard} />
         )}
       />
 
@@ -725,6 +732,15 @@ function ExperiencePage() {
           onResetView={handleResetView}
           onSpin={mode === 'explore' ? () => void handleSpin() : undefined}
           spinning={spinning}
+          dayNight={dayNight}
+          onToggleDayNight={
+            mode === 'explore'
+              ? () => {
+                  rememberDayNight(!dayNight)
+                  setDayNight(!dayNight)
+                }
+              : undefined
+          }
         />
       )}
 
