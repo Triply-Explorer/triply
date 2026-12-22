@@ -106,7 +106,7 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
   const triggerClass = signedIn
     ? dark
       ? 'h-11 gap-1.5 rounded-full border border-white/20 bg-white/[0.12] px-3 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_6px_18px_-8px_rgb(0_0_0/0.35)] backdrop-blur-xl hover:bg-white/[0.2]'
-      : 'h-12 gap-1.5 bg-white pr-3 pl-1.5 text-navy shadow-[0_6px_18px_-8px_rgb(7_29_64/0.35)] hover:bg-sky-light'
+      : 'h-12 gap-1.5 bg-surface pr-3 pl-1.5 text-navy shadow-[0_6px_18px_-8px_rgb(7_29_64/0.35)] hover:bg-sky-light'
     : dark
       ? 'h-11 gap-1.5 rounded-full border border-white/20 bg-white/[0.12] px-3 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_6px_18px_-8px_rgb(0_0_0/0.35)] backdrop-blur-xl hover:bg-white/[0.2]'
       : variant === 'floating'
@@ -144,8 +144,8 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
             night
               ? 'border border-white/10 bg-[rgb(12_19_36/0.92)] text-[#F4F7FC] shadow-[0_24px_60px_-20px_rgb(0_0_0/0.85)] backdrop-blur-xl'
               : dark
-                ? 'explore-glass-menu text-navy'
-                : 'bg-white text-navy shadow-card ring-1 ring-ink/5'
+                ? 'ui-dark explore-glass-menu text-navy'
+                : 'ui-dark ui-dark-glass bg-surface text-navy shadow-card'
           }`}
         >
           {signedIn ? (
@@ -212,7 +212,7 @@ function AccountMenu({ variant, onOpenSection }: AccountMenuProps) {
                 <li className="mt-1 border-t border-ink/10 pt-1">
                   <button
                     type="button"
-                    className={`${itemClass} text-rose-800 hover:bg-rose-50`}
+                    className={`${itemClass} ${night ? 'text-[#FECDD3] hover:bg-rose-500/[0.14]' : 'text-rose-800 hover:bg-rose-50'}`}
                     onClick={() => choose(() => setDeleting(true))}
                   >
                     Delete account…

@@ -25,7 +25,7 @@ const CURRENCIES = [
 ]
 
 const field =
-  'h-11 w-full rounded-xl border border-ink/15 bg-white px-3.5 text-base text-navy focus:border-navy focus:outline-none'
+  'h-11 w-full rounded-xl border border-ink/15 bg-surface px-3.5 text-base text-navy focus:border-navy focus:outline-none'
 const labelText = 'text-sm font-bold'
 
 function errorText(error: unknown, fallback: string): string {
@@ -91,7 +91,7 @@ function ProfileForm() {
           value={bio}
           onChange={(e) => setBio(e.target.value)}
           placeholder="Where you love to travel, what you look for…"
-          className="w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-base text-navy focus:border-navy focus:outline-none"
+          className="w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2.5 text-base text-navy focus:border-navy focus:outline-none"
         />
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -261,7 +261,7 @@ function SessionsPanel({ onDone }: { onDone: () => void }) {
         type="button"
         disabled={busy}
         onClick={() => void run()}
-        className="h-11 self-start rounded-full bg-navy px-6 text-sm font-bold text-white hover:bg-navy-soft disabled:opacity-50"
+        className="h-11 self-start rounded-full bg-midnight px-6 text-sm font-bold text-white hover:bg-midnight-soft disabled:opacity-50"
       >
         {busy ? 'Signing out…' : 'Sign out everywhere'}
       </button>
@@ -303,7 +303,7 @@ export default function AccountSettingsDialog({ onClose }: { onClose: () => void
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
-      className="pointer-events-auto m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-1.5rem))] overflow-y-auto rounded-3xl bg-white p-0 text-navy shadow-[0_30px_80px_-20px_rgb(7_29_64/0.55)] backdrop:bg-navy/45 backdrop:backdrop-blur-sm"
+      className="ui-dark ui-dark-glass pointer-events-auto m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-1.5rem))] overflow-y-auto rounded-3xl bg-surface p-0 text-navy shadow-[0_30px_80px_-20px_rgb(0_0_0/0.72)] backdrop:bg-midnight/45 backdrop:backdrop-blur-sm"
     >
       <div className="flex flex-col gap-5 p-6 sm:p-8">
         <header className="flex items-start gap-3">
@@ -332,7 +332,7 @@ export default function AccountSettingsDialog({ onClose }: { onClose: () => void
               aria-selected={tab === item.id}
               aria-controls={`${id}-panel`}
               onClick={() => setTab(item.id)}
-              className={`h-9 rounded-full px-4 text-sm font-bold ${tab === item.id ? 'bg-navy text-white' : 'text-navy hover:bg-sky-light'}`}
+              className={`h-9 rounded-full px-4 text-sm font-bold ${tab === item.id ? 'bg-midnight text-white' : 'text-navy hover:bg-sky-light'}`}
             >
               {item.label}
             </button>

@@ -178,7 +178,7 @@ function CountryPanel({ code, name: pickedName, onClose, onOpenCity }: CountryPa
           onClose()
         }
       }}
-      className="enter-left flex max-h-full min-h-0 flex-col overflow-hidden rounded-[1.75rem] bg-white text-navy shadow-[0_24px_60px_-18px_rgb(7_29_64/0.55)]"
+      className="ui-dark ui-dark-glass enter-left flex max-h-full min-h-0 flex-col overflow-hidden rounded-[1.75rem] bg-surface text-navy shadow-[0_24px_60px_-18px_rgb(0_0_0/0.7)]"
     >
       <div
         onWheel={(event) => event.stopPropagation()}
@@ -203,7 +203,7 @@ function CountryPanel({ code, name: pickedName, onClose, onOpenCity }: CountryPa
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3 left-3 flex size-10 items-center justify-center rounded-full bg-white/90 text-navy shadow-md hover:bg-white"
+            className="absolute top-3 left-3 flex size-10 items-center justify-center rounded-full bg-surface/90 text-navy shadow-md hover:bg-surface"
           >
             <CloseIcon className="size-5" />
             <span className="sr-only">Close country details</span>
@@ -230,7 +230,7 @@ function CountryPanel({ code, name: pickedName, onClose, onOpenCity }: CountryPa
           <div
             role="tablist"
             aria-label={`About ${name}`}
-            className="sticky top-0 z-10 -mx-2 flex gap-1 border-b border-ink/10 bg-white px-2 pt-2"
+            className="sticky top-0 z-10 -mx-2 flex gap-1 border-b border-ink/10 bg-surface px-2 pt-2"
           >
             {(['overview', 'cities'] as const).map((item) => (
               <button
@@ -267,7 +267,7 @@ function CountryPanel({ code, name: pickedName, onClose, onOpenCity }: CountryPa
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-ink/10 bg-white p-3 sm:px-5 sm:pb-4">
+      <div className="shrink-0 border-t border-ink/10 bg-surface p-3 sm:px-5 sm:pb-4">
         <button
           type="button"
           onClick={() => trips.openPlanner({ kind: 'create', country: { code, name } })}

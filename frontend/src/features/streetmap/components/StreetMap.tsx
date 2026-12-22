@@ -208,7 +208,7 @@ function StreetMap({ destination, places, selectedPlace, onPlacePick, padding }:
       {status === 'loading' && (
         <p
           role="status"
-          className="absolute top-[40%] left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-4 py-1.5 text-sm font-medium text-navy shadow-sm sm:left-[62%]"
+          className="ui-dark absolute top-[40%] left-1/2 -translate-x-1/2 rounded-full bg-surface/90 px-4 py-1.5 text-sm font-medium text-navy shadow-sm sm:left-[62%]"
         >
           Loading the street map…
         </p>
@@ -217,7 +217,7 @@ function StreetMap({ destination, places, selectedPlace, onPlacePick, padding }:
         <div className="absolute top-[35%] left-1/2 w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 sm:left-[62%]">
           <div
             role="alert"
-            className="rounded-2xl bg-white/95 p-5 text-center text-ink-muted shadow-lg"
+            className="ui-dark rounded-2xl bg-surface/95 p-5 text-center text-ink-muted shadow-lg"
           >
             <p className="text-base font-semibold text-navy">The street map could not be loaded</p>
             <p className="mt-1 text-sm leading-6">

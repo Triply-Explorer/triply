@@ -94,7 +94,7 @@ function AddToTripPopover({
       ref={ref}
       role="dialog"
       aria-label={`Add ${destination.name} to a trip`}
-      className="absolute inset-x-0 top-full z-20 mt-2 flex max-h-[22rem] flex-col gap-2 overflow-y-auto rounded-2xl bg-white p-4 text-sm shadow-[0_24px_50px_-18px_rgb(7_29_64/0.45)] ring-1 ring-ink/8"
+      className="absolute inset-x-0 top-full z-20 mt-2 flex max-h-[22rem] flex-col gap-2 overflow-y-auto rounded-2xl bg-surface p-4 text-sm shadow-[0_24px_50px_-18px_rgb(7_29_64/0.45)] ring-1 ring-ink/8"
     >
       <div className="flex items-center justify-between">
         <p className="text-[0.7rem] font-extrabold tracking-[0.16em] text-brand-text uppercase">
@@ -148,7 +148,7 @@ function SavedItemCard({
           small={!featured}
           className={`w-full ${featured ? 'aspect-[4/5] sm:aspect-auto sm:min-h-[30rem] sm:flex-1' : 'aspect-[4/5]'}`}
         >
-          <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-midnight/80 via-midnight/10 to-transparent" />
           <button
             type="button"
             onClick={onOpen}
@@ -173,7 +173,7 @@ function SavedItemCard({
           type="button"
           onClick={() => void remove()}
           disabled={busy}
-          className="absolute top-3 right-3 z-10 flex size-10 items-center justify-center rounded-full bg-white/92 text-brand shadow backdrop-blur transition-colors hover:bg-white disabled:opacity-60"
+          className="absolute top-3 right-3 z-10 flex size-10 items-center justify-center rounded-full bg-surface/92 text-brand shadow backdrop-blur transition-colors hover:bg-surface disabled:opacity-60"
         >
           <HeartIcon filled className="size-5" />
           <span className="sr-only">Remove {destination.name} from saved</span>
@@ -184,7 +184,7 @@ function SavedItemCard({
           type="button"
           aria-expanded={adding}
           onClick={() => setAdding((value) => !value)}
-          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-navy px-4 text-sm font-bold text-white transition-colors hover:bg-navy-soft"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-midnight px-4 text-sm font-bold text-white transition-colors hover:bg-midnight-soft"
         >
           <PlusIcon className="size-4" strokeWidth="2.6" />
           Add to My Trip
@@ -413,7 +413,7 @@ export function SavedPage({
                 aria-pressed={isActive}
                 onClick={() => setCategory(item.id)}
                 className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-bold transition-colors ${
-                  isActive ? 'bg-navy text-white' : 'text-navy hover:bg-ink/5'
+                  isActive ? 'bg-midnight text-white' : 'text-navy hover:bg-ink/5'
                 }`}
               >
                 {item.icon}

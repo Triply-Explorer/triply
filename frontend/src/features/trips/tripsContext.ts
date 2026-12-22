@@ -10,6 +10,11 @@ export type PlannerRequest =
       destination?: Pick<Destination, 'id' | 'name'>
       /** Planning a whole country: the name is prefilled and its cities are suggested. */
       country?: { code: string; name: string }
+      /**
+       * Cities the draft starts with (e.g. Spin the World's suggestions): editable and
+       * removable in the form; nothing is saved until the user creates the trip.
+       */
+      cities?: Pick<Destination, 'id' | 'name'>[]
     }
   | { kind: 'view'; tripId: string }
 

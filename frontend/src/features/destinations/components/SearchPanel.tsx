@@ -113,7 +113,7 @@ function SearchPanel({
   }
 
   return (
-    <div className="search-dock pointer-events-none absolute inset-x-3 top-[calc(4.75rem+env(safe-area-inset-top))] z-30 flex flex-col items-center gap-2 sm:top-[max(5.75rem,14.5vh)]">
+    <div className="search-dock ui-dark pointer-events-none absolute inset-x-3 top-[calc(4.75rem+env(safe-area-inset-top))] z-30 flex flex-col items-center gap-2 sm:top-[max(5.75rem,14.5vh)]">
       <form
         data-earth-obstacle=""
         role="search"
@@ -171,7 +171,7 @@ function SearchPanel({
         aria-labelledby="results-heading"
         hidden={!open}
         onKeyDown={handlePanelKeyDown}
-        className="enter-fade pointer-events-auto fixed inset-x-0 bottom-0 z-30 flex max-h-[62dvh] flex-col gap-3 overflow-y-auto rounded-t-3xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-navy shadow-[0_-8px_30px_rgb(7_29_64/0.2)] sm:static sm:max-h-[calc(100dvh-max(5.75rem,14.5vh)-5.5rem)] sm:w-[min(36rem,38vw)] sm:min-w-[24rem] sm:rounded-3xl sm:pb-4 sm:shadow-card"
+        className="enter-fade ui-dark-glass pointer-events-auto fixed inset-x-0 bottom-0 z-30 flex max-h-[62dvh] flex-col gap-3 overflow-y-auto rounded-t-3xl bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-navy shadow-[0_-8px_30px_rgb(0_0_0/0.5)] sm:static sm:max-h-[calc(100dvh-max(5.75rem,14.5vh)-5.5rem)] sm:w-[min(36rem,38vw)] sm:min-w-[24rem] sm:rounded-3xl sm:pb-4 sm:shadow-card"
       >
         <div className="flex items-center justify-between gap-3">
           <h2
@@ -209,7 +209,7 @@ function SearchPanel({
                   aria-pressed={active}
                   onClick={() => scope.onChange(saved)}
                   className={`h-9 rounded-full text-sm font-semibold transition-colors ${
-                    active ? 'bg-white text-navy shadow-sm' : 'text-ink-muted hover:text-navy'
+                    active ? 'bg-surface text-navy shadow-sm' : 'text-ink-muted hover:text-navy'
                   }`}
                 >
                   {saved ? 'Saved places' : 'All destinations'}
@@ -232,7 +232,7 @@ function SearchPanel({
             onChange={(event) => onCountryChange(event.target.value)}
             aria-busy={countriesStatus === 'loading'}
             aria-describedby={countriesStatus === 'error' ? 'destination-country-error' : undefined}
-            className="h-10 w-full rounded-xl border border-ink/15 bg-white px-3 text-sm text-navy"
+            className="h-10 w-full rounded-xl border border-ink/15 bg-surface px-3 text-sm text-navy"
           >
             <option value={ALL_COUNTRIES}>All countries</option>
             {countriesStatus === 'loading' && (
@@ -255,7 +255,7 @@ function SearchPanel({
               <button
                 type="button"
                 onClick={onRetryCountries}
-                className="font-medium text-accent underline underline-offset-2 hover:text-accent-strong"
+                className="font-medium text-brand-text underline underline-offset-2 hover:text-brand-text-strong"
               >
                 Try again
               </button>

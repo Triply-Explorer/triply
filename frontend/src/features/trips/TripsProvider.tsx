@@ -11,6 +11,7 @@ import {
   removeTripDestination,
   updateTrip,
 } from './api.ts'
+import { parseDraftCities } from './plannerDraft.ts'
 import TripDialog from './TripDialog.tsx'
 import { type PlannerRequest, TripsContext } from './tripsContext.ts'
 import type { Trip, TripDraft } from './types.ts'
@@ -44,7 +45,9 @@ function takePending(): PlannerRequest | null {
     if (request?.kind === 'create') {
       const destination = request.destination as Record<string, unknown> | undefined
       const country = request.country as Record<string, unknown> | undefined
+      const cities = parseDraftCities(request.cities)
       return {
+        ...(cities === undefined ? {} : { cities }),
         kind: 'create',
         ...(typeof destination?.id === 'string' && typeof destination.name === 'string'
           ? { destination: { id: destination.id, name: destination.name } }

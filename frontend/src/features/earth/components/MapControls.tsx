@@ -88,7 +88,7 @@ function MapControls({
   return (
     <div
       data-map-controls=""
-      className="pointer-events-none absolute right-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 flex flex-col items-center gap-3 sm:right-5 sm:bottom-[calc(2.75rem+env(safe-area-inset-bottom))]"
+      className="ui-dark pointer-events-none absolute right-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 flex flex-col items-center gap-3 sm:right-5 sm:bottom-[calc(2.75rem+env(safe-area-inset-bottom))]"
     >
       <div role="group" aria-label="Globe controls" className="contents">
         {onSpin !== undefined && (

@@ -77,7 +77,7 @@ export default function SharedTripPage({ token }: { token: string }) {
         )}
 
         {error !== null && (
-          <section className="rounded-3xl bg-white p-6 shadow-card">
+          <section className="rounded-3xl bg-surface p-6 shadow-card">
             <h1 className="text-2xl font-black text-navy">
               {error.status === 404
                 ? 'This link does not work any more'
@@ -93,7 +93,7 @@ export default function SharedTripPage({ token }: { token: string }) {
 
         {trip !== null && (
           <>
-            <header className="rounded-3xl bg-white p-5 shadow-card sm:p-7">
+            <header className="rounded-3xl bg-surface p-5 shadow-card sm:p-7">
               <p className="text-xs font-black tracking-[0.2em] text-brand-text uppercase">
                 Shared travel plan
               </p>
@@ -124,7 +124,7 @@ export default function SharedTripPage({ token }: { token: string }) {
                   type="button"
                   disabled={downloading}
                   onClick={() => void download()}
-                  className="h-11 rounded-full bg-navy px-5 text-sm font-bold text-white hover:bg-navy-soft disabled:opacity-50"
+                  className="h-11 rounded-full bg-midnight px-5 text-sm font-bold text-white hover:bg-midnight-soft disabled:opacity-50"
                 >
                   {downloading ? 'Preparing PDF…' : 'Download PDF'}
                 </button>

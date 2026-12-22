@@ -76,6 +76,7 @@ import {
   zoomFromHeight,
 } from './lod.ts'
 import { MarkerOverlay } from './markerOverlay.ts'
+import { easeOutCubic, rectangleCenterLongitude, spinDegreesTo } from './spinTarget.ts'
 import { type EarthPin, PinOverlay } from './pinOverlay.ts'
 import { PlaceOverlay } from './placeOverlay.ts'
 import { HomeRoute } from './routeLayer.ts'
@@ -162,6 +163,9 @@ const VISITED_FILL = Color.fromCssColorString('#ffc53d').withAlpha(0.42)
 const VISITED_LINE = Color.fromCssColorString('#ffb703')
 /** Spin the globe: one and a quarter turns, slowing down to a stop. */
 const SPIN_TURNS = 1.25
+/** Spin the World: at least two full turns, slowing down over a few seconds onto the country. */
+const SPIN_WORLD_TURNS = 2
+const SPIN_WORLD_SECONDS = 3.4
 
 function smoothstep(from: number, to: number, value: number): number {
   const t = CesiumMath.clamp((value - from) / (to - from), 0, 1)
@@ -197,6 +201,8 @@ export class EarthController {
   private readonly visitedLines = new PolylineCollection()
   private visitedCodes: string[] = []
   private spinFrame = 0
+  /** Ends a running Spin the World early (another screen opened): stops it and resolves it. */
+  private stopWorldSpin: (() => void) | null = null
   private hoveredShape: CountryShape | null = null
   private selectedCountry: string | null = null
   private selectedCity: Destination | null = null
@@ -365,21 +371,26 @@ export class EarthController {
     this.scene.requestRender()
   }
 
-  flyToCountry(code: string): void {
+  /** `onSettled` runs once the flight has ended (arrived or interrupted), or at once without one. */
+  flyToCountry(code: string, onSettled?: () => void): void {
     const shape = this.countries?.get(code) ?? null
     if (shape === null) {
       if (this.countries === null) {
         // Boundaries still loading: fly as soon as they arrive.
         this.pendingCountryFlight = code
-        return
+      } else {
+        this.flyToLoadedCities(code)
       }
-      this.flyToLoadedCities(code)
+      onSettled?.()
       return
     }
     const rectangle = this.countries?.focusRectangle(shape)
-    if (rectangle === undefined) return
-    this.widget.camera.flyTo(
-      this.trackFlight({
+    if (rectangle === undefined) {
+      onSettled?.()
+      return
+    }
+    const flight = this.trackFlight(
+      {
         destination: Rectangle.fromDegrees(
           rectangle.west,
           rectangle.south,
@@ -387,8 +398,16 @@ export class EarthController {
           rectangle.north,
         ),
         duration: this.duration(2.2),
-      }),
+      },
+      onSettled,
     )
+    this.widget.camera.flyTo({
+      ...flight,
+      cancel: () => {
+        flight.cancel()
+        onSettled?.()
+      },
+    })
   }
 
   /**
@@ -453,6 +472,7 @@ export class EarthController {
   /** Switches the Earth to another screen: framing, layers, labels and interaction. */
   setMode(mode: EarthMode): void {
     if (mode === this.mode) return
+    this.stopWorldSpin?.()
     this.applyMode(mode, true)
   }
 
@@ -502,6 +522,62 @@ export class EarthController {
           this.updateRotationState()
           resolve()
         }
+      }
+      this.spinFrame = requestAnimationFrame(step)
+    })
+  }
+
+  /**
+   * Spin the World: the Earth turns (at least SPIN_WORLD_TURNS times), slows down and stops
+   * with the country `code` facing the viewer, then the camera settles on the country.
+   * Resolves once everything stands still. With reduced motion, or before the country
+   * boundaries have loaded, it skips the spin and only shows the country.
+   */
+  spinToCountry(code: string, seconds = SPIN_WORLD_SECONDS): Promise<void> {
+    cancelAnimationFrame(this.spinFrame)
+    if (this.destroyed) return Promise.resolve()
+    const shape = this.countries?.get(code) ?? null
+    const rectangle = shape === null ? null : (this.countries?.focusRectangle(shape) ?? null)
+    if (this.reducedMotion() || rectangle === null) {
+      return new Promise((resolve) => this.flyToCountry(code, resolve))
+    }
+    this.rotation.stop()
+    const camera = this.widget.camera
+    const from = CesiumMath.toDegrees(camera.positionCartographic.longitude)
+    const total = CesiumMath.toRadians(
+      spinDegreesTo(from, rectangleCenterLongitude(rectangle), SPIN_WORLD_TURNS),
+    )
+    const start = performance.now()
+    let turned = 0
+    return new Promise((resolve) => {
+      const finish = () => {
+        this.stopWorldSpin = null
+        resolve()
+      }
+      this.stopWorldSpin = () => {
+        cancelAnimationFrame(this.spinFrame)
+        finish()
+      }
+      const step = (now: number) => {
+        if (this.destroyed) {
+          finish()
+          return
+        }
+        const t = Math.min(1, (now - start) / (seconds * 1000))
+        const target = total * easeOutCubic(t)
+        // Same direction as "Spin the globe": the camera travels east around the axis.
+        camera.rotate(Cartesian3.UNIT_Z, -(target - turned))
+        turned = target
+        this.scene.requestRender()
+        if (t < 1) {
+          this.spinFrame = requestAnimationFrame(step)
+          return
+        }
+        this.stopWorldSpin = null
+        this.flyToCountry(code, () => {
+          this.updateRotationState()
+          resolve()
+        })
       }
       this.spinFrame = requestAnimationFrame(step)
     })
@@ -608,6 +684,7 @@ export class EarthController {
   destroy(): void {
     if (this.destroyed) return
     this.destroyed = true
+    this.stopWorldSpin?.()
     window.clearTimeout(this.dataTimer)
     window.clearTimeout(this.clickTimer)
     window.clearInterval(this.sunTimer)

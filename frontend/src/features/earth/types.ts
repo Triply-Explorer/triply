@@ -19,4 +19,9 @@ export interface EarthHandle {
   focus: () => void
   /** "Spin the globe": spins the Earth; resolves when it has stopped. */
   spin: () => Promise<void>
+  /**
+   * "Spin the World": spins the Earth, slows down onto the country `code` and frames it.
+   * Resolves when everything stands still (at once, framed, with reduced motion).
+   */
+  spinToCountry: (code: string) => Promise<void>
 }

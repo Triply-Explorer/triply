@@ -32,7 +32,7 @@ interface ItineraryViewProps {
 }
 
 const fieldClass =
-  'tp-field h-10 w-full rounded-xl border border-ink/15 bg-white px-3 text-sm text-navy placeholder:text-slate focus:border-navy focus:outline-none'
+  'tp-field h-10 w-full rounded-xl border border-ink/15 bg-surface px-3 text-sm text-navy placeholder:text-slate focus:border-navy focus:outline-none'
 const smallButton =
   'tp-mini flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-bold text-navy ring-1 ring-ink/10 hover:bg-sky-light disabled:opacity-40'
 
@@ -196,14 +196,14 @@ function StopForm({
           value={note}
           onChange={(event) => setNote(event.target.value)}
           placeholder="Tickets, opening hours, what to try…"
-          className="tp-field w-full rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm text-navy placeholder:text-slate focus:border-navy focus:outline-none"
+          className="tp-field w-full rounded-xl border border-ink/15 bg-surface px-3 py-2 text-sm text-navy placeholder:text-slate focus:border-navy focus:outline-none"
         />
       </label>
       <div className="flex justify-end gap-2">
         <button
           type="button"
           onClick={onCancel}
-          className="tp-btn-ghost h-9 rounded-full px-4 text-sm font-bold text-navy hover:bg-white"
+          className="tp-btn-ghost h-9 rounded-full px-4 text-sm font-bold text-navy hover:bg-surface"
         >
           Cancel
         </button>
@@ -259,7 +259,7 @@ function StopCard({
 
   return (
     <article
-      className="tp-stop relative flex flex-col gap-2 rounded-2xl bg-white p-3.5 ring-1 ring-ink/10"
+      className="tp-stop relative flex flex-col gap-2 rounded-2xl bg-surface p-3.5 ring-1 ring-ink/10"
       aria-label={stop.name}
     >
       <div className="flex items-start gap-3">
@@ -296,7 +296,7 @@ function StopCard({
                   type="button"
                   disabled={busy}
                   onClick={() => void actions.deletePhoto(stop.id, photo.id)}
-                  className="tp-photo-del absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full bg-navy text-white shadow disabled:opacity-40"
+                  className="tp-photo-del absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full bg-midnight text-white shadow disabled:opacity-40"
                 >
                   <CloseIcon className="size-3.5" strokeWidth="3" />
                   <span className="sr-only">Delete photo</span>
@@ -389,7 +389,7 @@ export function ItineraryView({
       {days.map((day) => (
         <li
           key={day.dayNumber}
-          className="tp-day rounded-3xl bg-white/70 p-3.5 ring-1 ring-ink/10 sm:p-4"
+          className="tp-day rounded-3xl bg-surface/70 p-3.5 ring-1 ring-ink/10 sm:p-4"
         >
           <div className="mb-3 flex items-baseline gap-3">
             <h3 className="tp-day-title text-lg font-black text-navy">Day {day.dayNumber}</h3>

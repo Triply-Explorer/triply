@@ -50,7 +50,7 @@ export default function DeleteAccountDialog({ onClose }: { onClose: () => void }
         event.preventDefault()
         onClose()
       }}
-      className="pointer-events-auto m-auto w-[min(26rem,calc(100vw-2rem))] rounded-3xl bg-white p-0 text-navy shadow-[0_30px_80px_-20px_rgb(7_29_64/0.55)] backdrop:bg-navy/45 backdrop:backdrop-blur-sm"
+      className="ui-dark ui-dark-glass pointer-events-auto m-auto w-[min(26rem,calc(100vw-2rem))] rounded-3xl bg-surface p-0 text-navy shadow-[0_30px_80px_-20px_rgb(0_0_0/0.72)] backdrop:bg-midnight/45 backdrop:backdrop-blur-sm"
     >
       <form
         onSubmit={(event) => void submit(event)}
@@ -80,7 +80,7 @@ export default function DeleteAccountDialog({ onClose }: { onClose: () => void }
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="h-12 w-full rounded-xl border border-ink/15 bg-white px-4 text-base focus:border-navy focus:outline-none"
+            className="h-12 w-full rounded-xl border border-ink/15 bg-surface px-4 text-base focus:border-navy focus:outline-none"
           />
         </label>
         {error !== null && (

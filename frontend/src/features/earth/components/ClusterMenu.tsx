@@ -60,7 +60,7 @@ function ClusterMenu({ cluster, onSelect, onClose }: ClusterMenuProps) {
       aria-label="Destinations at this spot"
       onKeyDown={handleKeyDown}
       style={{ left, top, width: MENU_WIDTH }}
-      className="fixed z-30 rounded-xl border border-ink/10 bg-white/95 p-2 text-ink shadow-[0_8px_24px_rgb(19_35_58/0.18)] backdrop-blur-md"
+      className="ui-dark fixed z-30 rounded-xl border border-ink/10 bg-surface/95 p-2 text-ink shadow-[0_8px_24px_rgb(0_0_0/0.45)] backdrop-blur-md"
     >
       <p className="px-2 pt-1 pb-2 text-xs font-medium text-ink-muted">
         {cluster.cities.length + 1} destinations here
