@@ -1,6 +1,7 @@
 /**
- * Real-provider smoke test for Triply AI (verification gates 1–5). It makes real Anthropic API
- * calls (billed) and Geoapify place searches, so run it on purpose only:
+ * Real-provider smoke test for Triply AI (verification gates 1–5). It makes real model calls
+ * (Anthropic, billed, or Gemini, as aiProvider() picks) and Geoapify place searches, so run it
+ * on purpose only:
  *
  *   npm run ai:smoke                         # gates 1–4
  *   npm run ai:smoke -- --country=TR --single=istanbul --multi=istanbul,izmir
@@ -44,7 +45,7 @@ type Gate = { name: string; run: () => Promise<string> };
 
 const gates: Gate[] = [
   {
-    name: '1. Anthropic API smoke test (structured output)',
+    name: '1. Provider smoke test (structured output)',
     run: async () => {
       const answer = await aiProvider().generateStructured({
         system: 'Answer with the JSON the schema asks for.',
@@ -52,7 +53,7 @@ const gates: Gate[] = [
         schema: z.object({ ok: z.boolean() }),
         maxTokens: 2048,
       });
-      return `model ${env.ANTHROPIC_MODEL}, effort ${env.ANTHROPIC_EFFORT}: ok = ${String(answer.ok)}`;
+      return `${providerLabel()}: ok = ${String(answer.ok)}`;
     },
   },
   {
@@ -104,6 +105,14 @@ const gates: Gate[] = [
   },
 ];
 
+/** Which provider and model aiProvider() uses (the same rule; never the key). */
+function providerLabel(): string {
+  const choice = env.AI_PROVIDER ?? (env.ANTHROPIC_API_KEY ? 'anthropic' : 'gemini');
+  return choice === 'gemini'
+    ? `Gemini, model ${env.GEMINI_MODEL}`
+    : `Anthropic, model ${env.ANTHROPIC_MODEL}, effort ${env.ANTHROPIC_EFFORT}`;
+}
+
 function summarizePreview(preview: Awaited<ReturnType<typeof generateItinerary>>): string {
   const days = preview.draft.days
     .map((day) => `day ${day.dayNumber} ${day.citySlug}: ${day.stops.map((stop) => stop.name).join(' → ')}`)
@@ -116,11 +125,12 @@ function summarizePreview(preview: Awaited<ReturnType<typeof generateItinerary>>
 }
 
 async function main(): Promise<void> {
-  if (!env.ANTHROPIC_API_KEY) {
-    console.log('ANTHROPIC_API_KEY is not set: nothing was called. Set it in backend/.env (never commit it).');
+  if (!env.ANTHROPIC_API_KEY && !env.GEMINI_API_KEY) {
+    console.log('Neither ANTHROPIC_API_KEY nor GEMINI_API_KEY is set: nothing was called. Set one in backend/.env (never commit it).');
     process.exitCode = 1;
     return;
   }
+  console.log(`Provider: ${providerLabel()}`);
   let failed = 0;
   for (const gate of gates) {
     const started = performance.now();

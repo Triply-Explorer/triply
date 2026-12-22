@@ -29,7 +29,7 @@ import {
   loadCities,
   loadCountry,
 } from './aiCatalog.js';
-import { cleanText, cleanTime, round1, stopNameOf, stopNoteOf, straightLineKm } from './aiText.js';
+import { cleanText, cleanTime, refNames, round1, stopNameOf, stopNoteOf, straightLineKm, withoutRefs } from './aiText.js';
 import { ProposalStore } from './proposalStore.js';
 import { CITY_SUGGESTION_SYSTEM, ITINERARY_SYSTEM, describePreferences } from './prompts.js';
 
@@ -230,6 +230,9 @@ export function resolveDraft(
   input: { cities: CityInfo[]; candidates: Map<string, Candidate>; startDate: string; endDate: string; name?: string },
 ): { draft: ItineraryDraft; skipped: string[] } {
   const { cities, candidates, startDate, endDate } = input;
+  // Model text never shows the data's internal codes (P…/F…): they become the names.
+  const names = refNames(candidates);
+  const text = (value: string, max: number) => cleanText(withoutRefs(value, names), max);
   const dayCount = dayCountOf(startDate, endDate);
   const cityBySlug = new Map(cities.map((city) => [city.slug, city]));
   const skipped: string[] = [];
@@ -281,7 +284,7 @@ export function resolveDraft(
         latitude: candidate.latitude,
         longitude: candidate.longitude,
         startTime: cleanTime(stop.startTime),
-        aiNote: cleanText(stop.note, 400),
+        aiNote: text(stop.note, 400),
         attribution: candidate.attribution,
       });
     }
@@ -291,7 +294,7 @@ export function resolveDraft(
       dayNumber,
       date: dateOfDay(startDate, dayNumber),
       citySlug,
-      theme: cleanText(answer?.theme ?? '', 80),
+      theme: text(answer?.theme ?? '', 80),
       stops,
       straightLineKm: straightLineKm(stops),
       transfer:
@@ -318,7 +321,9 @@ export function resolveDraft(
   }
 
   const fallbackName = cities.length === 1 ? `${cities[0]!.name} trip` : `${cities.map((city) => city.name).join(', ')}`;
-  const name = cleanText(input.name ?? output.tripName, MAX_TRIP_NAME_LENGTH) || cleanText(fallbackName, MAX_TRIP_NAME_LENGTH);
+  const name =
+    (input.name !== undefined ? cleanText(input.name, MAX_TRIP_NAME_LENGTH) : text(output.tripName, MAX_TRIP_NAME_LENGTH)) ||
+    cleanText(fallbackName, MAX_TRIP_NAME_LENGTH);
   return {
     draft: {
       name,
@@ -327,7 +332,7 @@ export function resolveDraft(
       cities: order.map(summary),
       legs: legsOf(order),
       days,
-      notes: output.notes.slice(0, 5).map((note) => cleanText(note, 300)).filter((note) => note !== ''),
+      notes: output.notes.slice(0, 5).map((note) => text(note, 300)).filter((note) => note !== ''),
     },
     skipped,
   };

@@ -1040,9 +1040,12 @@ interface InvitationPreview {
 
 ### 7.14 Triply AI (itinerary planner and trip assistant)
 
-**Implemented**, no migration. Anthropic Claude through the official SDK, backend only
-(`ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` default `claude-opus-5-6`, `ANTHROPIC_EFFORT`, see
-`.env.example`). Code: `src/services/ai/*`, `src/integrations/anthropic/*`,
+**Implemented**, no migration. One model provider, backend only, through its official SDK:
+Anthropic Claude (`ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` default `claude-opus-5-6`,
+`ANTHROPIC_EFFORT`) or Google Gemini (`GEMINI_API_KEY`, `GEMINI_MODEL` default
+`gemini-3.5-flash-lite`). Anthropic is used when its key is set, otherwise Gemini; `AI_PROVIDER`
+forces one (see `.env.example`). The endpoints, bodies and errors below are the same for both.
+Code: `src/services/ai/*`, `src/integrations/{anthropic,gemini}/*`,
 `src/{controllers,routes,validators}/ai*`.
 
 | Method & path | Auth | Body | Success | Errors |

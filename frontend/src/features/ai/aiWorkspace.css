@@ -94,6 +94,97 @@ html:has(.ai-ws[open]) .plane-cursor-trail {
   box-shadow: 0 0 24px rgb(229 200 121 / 0.18);
 }
 
+/* Triply AI's animated mark (TriplyAiMark.tsx): the orbit turns, the halo breathes, the star
+   glints. "Thinking" (an answer is being prepared) makes it quicker and brighter. */
+.ai-mark {
+  width: 78%;
+  height: 78%;
+  overflow: visible;
+  filter: drop-shadow(0 0 4px rgb(229 200 121 / 0.35));
+}
+
+.ai-mark-orbit,
+.ai-mark-halo,
+.ai-mark-core {
+  transform-box: view-box;
+  transform-origin: 20px 20px;
+}
+
+.ai-mark-orbit {
+  animation: ai-mark-orbit 14s linear infinite;
+}
+
+.ai-mark-halo {
+  animation: ai-mark-breathe 4.8s ease-in-out infinite;
+}
+
+.ai-mark-core {
+  animation: ai-mark-glint 4.8s ease-in-out infinite;
+}
+
+.ai-mark[data-thinking='true'] .ai-mark-orbit {
+  animation-duration: 3.2s;
+}
+
+.ai-mark[data-thinking='true'] .ai-mark-halo {
+  animation-duration: 1.6s;
+}
+
+.ai-mark[data-thinking='true'] .ai-mark-core {
+  animation-duration: 1.6s;
+}
+
+/* The tile around a thinking mark glows a little more. */
+.ai-header-mark:has(.ai-mark[data-thinking='true']),
+.ai-chat-mark:has(.ai-mark[data-thinking='true']) {
+  border-color: rgb(229 200 121 / 0.6);
+  box-shadow: 0 0 30px rgb(229 200 121 / 0.32);
+  transition:
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+/* The small mark beside "Triply AI is thinking…". */
+.ai-typing-mark {
+  display: inline-flex;
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.ai-typing-mark .ai-mark {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes ai-mark-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ai-mark-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes ai-mark-glint {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.06) rotate(8deg);
+  }
+}
+
 .ai-eyebrow {
   color: var(--ai-gold);
   font-size: 0.6875rem;
@@ -144,6 +235,54 @@ html:has(.ai-ws[open]) .plane-cursor-trail {
 
 .ai-close:hover {
   background: var(--ai-glass-2);
+}
+
+/* "Download PDF" in the header of a saved trip, beside the status. */
+.ai-header-pdf {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.25rem;
+  padding: 0 0.9rem;
+  border: 1px solid rgb(229 200 121 / 0.4);
+  border-radius: 999px;
+  background: rgb(229 200 121 / 0.08);
+  color: var(--ai-gold);
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.ai-header-pdf:hover:not(:disabled) {
+  border-color: rgb(229 200 121 / 0.7);
+  background: rgb(229 200 121 / 0.16);
+}
+
+.ai-header-pdf:focus-visible {
+  outline: 2px solid var(--ai-gold);
+  outline-offset: 2px;
+}
+
+.ai-header-pdf:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.ai-header-pdf[aria-busy='true'] {
+  opacity: 1;
+}
+
+.ai-header-pdf-spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid rgb(229 200 121 / 0.25);
+  border-top-color: var(--ai-gold);
+  border-radius: 999px;
+  animation: ai-mark-orbit 0.8s linear infinite;
 }
 
 /* ---- Layout: settings | map over itinerary | chat ---- */
@@ -264,6 +403,23 @@ html:has(.ai-ws[open]) .plane-cursor-trail {
 @media (max-width: 639.98px) {
   .ai-status {
     display: none;
+  }
+
+  /* Icon only on phones; the label stays for screen readers. */
+  .ai-header-pdf {
+    width: 2.5rem;
+    height: 2.5rem;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .ai-header-pdf-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .ai-panes button svg {
@@ -585,7 +741,8 @@ select.ai-input option {
   overflow: hidden;
   border: 1px solid var(--ai-line-strong);
   border-radius: 0.9rem;
-  background: rgb(12 22 37 / 0.98);
+  /* Opaque: an open list covers the next form fields, which must not show through. */
+  background: rgb(12 22 37);
   box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.7);
 }
 
@@ -611,6 +768,67 @@ select.ai-input option {
 .ai-result-country {
   color: var(--ai-faint);
   font-size: 0.75rem;
+}
+
+/* Cards blur their backdrop, so each is its own stacking context and a later card (When) would
+   paint over an open dropdown: the card showing a results list (city search or country list)
+   is lifted above the cards after it. */
+.ai-card:has(.ai-results) {
+  position: relative;
+  z-index: 6;
+}
+
+.ai-results-scroll {
+  max-height: min(18rem, 45vh);
+  padding: 0.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgb(229 200 121 / 0.35) transparent;
+  scrollbar-width: thin;
+}
+
+.ai-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ai-option[data-active] {
+  background: rgb(229 200 121 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(229 200 121 / 0.28);
+}
+
+.ai-option[aria-selected='true'] .ai-result-name {
+  color: var(--ai-gold);
+}
+
+.ai-option-check {
+  flex: none;
+  color: var(--ai-gold);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ai-option-empty {
+  padding: 0.75rem 0.65rem;
+  color: var(--ai-faint);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+@media (pointer: coarse) {
+  .ai-option {
+    min-height: 2.75rem;
+  }
 }
 
 .ai-country,
@@ -1287,40 +1505,6 @@ select.ai-input option {
   font-size: 0.75rem;
 }
 
-.ai-typing-dots {
-  display: inline-flex;
-  gap: 0.2rem;
-}
-
-.ai-typing-dots i {
-  width: 0.35rem;
-  height: 0.35rem;
-  border-radius: 999px;
-  background: var(--ai-gold);
-  animation: ai-dot 1.2s ease-in-out infinite;
-}
-
-.ai-typing-dots i:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.ai-typing-dots i:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-@keyframes ai-dot {
-  0%,
-  80%,
-  100% {
-    opacity: 0.25;
-    transform: translateY(0);
-  }
-  40% {
-    opacity: 1;
-    transform: translateY(-3px);
-  }
-}
-
 .ai-proposal {
   display: flex;
   flex-direction: column;
@@ -1431,7 +1615,14 @@ select.ai-input option {
   .ai-empty-mark,
   .ai-shimmer,
   .ai-loading,
-  .ai-typing-dots i {
+  .ai-mark-orbit,
+  .ai-mark-halo,
+  .ai-mark-core {
+    animation: none;
+  }
+
+  /* A still ring: "Preparing PDF…" already says it is working. */
+  .ai-header-pdf-spinner {
     animation: none;
   }
 

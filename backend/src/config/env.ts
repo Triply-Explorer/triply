@@ -22,14 +22,20 @@ const postgresUrl = (name: string) =>
     error: `${name} must be a valid postgresql:// connection string`,
   });
 
-/** Optional API key: blank means "not configured"; a missing key never prevents startup. */
-const optionalApiKey = (name: string) =>
+/**
+ * Optional API key: blank means "not configured"; a missing key never prevents startup.
+ * `allowDots` is for providers whose keys contain '.' (Google's newer Gemini API keys).
+ */
+const optionalApiKey = (name: string, allowDots = false) =>
   z.preprocess(
     (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
     z
       .string()
       .trim()
-      .regex(/^[A-Za-z0-9_-]{8,200}$/, `${name} must be 8-200 letters, digits, '-' or '_'`)
+      .regex(
+        allowDots ? /^[A-Za-z0-9._-]{8,200}$/ : /^[A-Za-z0-9_-]{8,200}$/,
+        `${name} must be 8-200 letters, digits, ${allowDots ? "'.', " : ''}'-' or '_'`,
+      )
       .optional(),
   );
 
@@ -115,6 +121,19 @@ const envSchema = z.object({
   ANTHROPIC_EFFORT: z.enum(['low', 'medium', 'high', 'xhigh', 'max']).default('medium'),
   // Upper bound for one model call (milliseconds), retries excluded.
   ANTHROPIC_TIMEOUT_MS: z.coerce.number().int().min(10_000).max(600_000).default(120_000),
+  // Triply AI through Google Gemini, called from the backend only. Used when ANTHROPIC_API_KEY is
+  // not set (or AI_PROVIDER=gemini). The key is read from this variable only.
+  GEMINI_API_KEY: optionalApiKey('GEMINI_API_KEY', true),
+  // Model id (https://ai.google.dev/gemini-api/docs/models); it must support JSON schema output.
+  GEMINI_MODEL: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9][a-z0-9.-]{2,79}$/, 'GEMINI_MODEL must be a model id such as gemini-3.8-flash')
+    .default('gemini-3.5-flash-lite'),
+  // Upper bound for one Gemini call (milliseconds), retries excluded.
+  GEMINI_TIMEOUT_MS: z.coerce.number().int().min(10_000).max(600_000).default(120_000),
+  // Optional: force the provider. Unset: Anthropic when ANTHROPIC_API_KEY is set, else Gemini.
+  AI_PROVIDER: z.enum(['anthropic', 'gemini']).optional(),
   // Triply AI requests (city suggestions, itinerary generation, chat) per user per 15 minutes.
   AI_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10_000).default(30),
 });

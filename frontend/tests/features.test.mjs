@@ -105,3 +105,41 @@ test('profile updates and session-ending actions', async (t) => {
   next('/auth/logout-all', undefined, 'POST')
   await auth.logoutEverywhere('mock')
 })
+
+test('Triply AI: country search ignores accents and case, and ranks prefix matches first', async () => {
+  const { filterCountries } = await vite.ssrLoadModule('/src/features/ai/countrySearch.ts')
+  const countries = [
+    ['CI', 'Ivory Coast'],
+    ['IT', 'Italy'],
+    ['JP', 'Japan'],
+    ['KR', 'South Korea'],
+    ['TR', 'Türkiye'],
+    ['AX', 'Åland Islands'],
+  ].map(([code, name]) => ({ code, name, capital: null }))
+  const names = (query) => filterCountries(countries, query).map((country) => country.name)
+  assert.deepEqual(names('Italy'), ['Italy'])
+  assert.deepEqual(names('ita'), ['Italy'])
+  assert.deepEqual(names('JAPAN'), ['Japan'])
+  assert.deepEqual(names('Türkiye'), ['Türkiye'])
+  assert.deepEqual(names('turkiye'), ['Türkiye'])
+  assert.deepEqual(names('TÜRK'), ['Türkiye'])
+  assert.deepEqual(names('Turkey'), ['Türkiye'])
+  assert.deepEqual(names('aland'), ['Åland Islands'])
+  assert.deepEqual(names('korea'), ['South Korea'])
+  // Prefix matches first, then word starts, then anywhere in the name.
+  assert.deepEqual(names('i'), ['Ivory Coast', 'Italy', 'Åland Islands', 'Türkiye'])
+  assert.deepEqual(names('zzz'), [])
+  assert.equal(names('  ').length, countries.length)
+})
+
+test('Triply AI: database and upstream outages get their own message, not the generic one', async () => {
+  const { ApiError } = await vite.ssrLoadModule('/src/lib/api/client.ts')
+  const { describeAiError } = await vite.ssrLoadModule('/src/features/ai/aiApi.ts')
+  const generic = 'Something went wrong with Triply AI. Please try again in a moment.'
+  const database = describeAiError(new ApiError('http', 'x', 503, 'DATABASE_UNAVAILABLE'))
+  assert.match(database, /cannot reach its database/)
+  assert.notEqual(database, generic)
+  assert.match(describeAiError(new ApiError('http', 'x', 502, 'UPSTREAM_ERROR')), /did not respond/)
+  assert.match(describeAiError(new ApiError('http', 'x', 503, 'AI_UNAVAILABLE')), /busy/)
+  assert.equal(describeAiError(new ApiError('http', 'x', 500, 'INTERNAL_ERROR')), generic)
+})

@@ -46,6 +46,7 @@ import {
 } from './aiApi.ts'
 import { AssistantChat, type ChatEntry } from './AssistantChat.tsx'
 import { DraftItinerary } from './DraftItinerary.tsx'
+import { TriplyAiMark } from './TriplyAiMark.tsx'
 import { ItineraryMap } from './ItineraryMap.tsx'
 import { draftModel, type MapModel, planModel, proposalModel } from './mapModels.ts'
 import { type GenerateRequest, PlanSetup } from './PlanSetup.tsx'
@@ -131,6 +132,8 @@ export function TriplyAiWorkspace({
   const [loadError, setLoadError] = useState<ApiError | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
+  // The PDF is being prepared (the header and the side panel both show it).
+  const [pdfLoading, setPdfLoading] = useState(false)
   const [message, setMessage] = useState<{ tone: 'error' | 'info'; text: string } | null>(null)
   const [preferences, setPreferences] = useState<AiPreferences>({})
   const [asking, setAsking] = useState(false)
@@ -324,9 +327,11 @@ export function TriplyAiWorkspace({
             run((token) => deleteStopPhoto(token, tripId, stopId, photoId)),
         }
 
+  // The whole saved trip as the backend's PDF (GET /trips/:id/pdf); read-only, saves nothing.
   async function downloadPdf() {
-    if (plan === null || tripId === null) return
+    if (plan === null || tripId === null || pdfLoading) return
     setBusy(true)
+    setPdfLoading(true)
     setMessage(null)
     try {
       const blob = await withToken((token) => downloadTripPdf(token, tripId))
@@ -335,6 +340,7 @@ export function TriplyAiWorkspace({
       setMessage({ tone: 'error', text: describePlanError(toApiError(caught)) })
     } finally {
       setBusy(false)
+      setPdfLoading(false)
     }
   }
 
@@ -524,9 +530,10 @@ export function TriplyAiWorkspace({
             type="button"
             className="ai-btn ai-btn-outline ai-btn-block"
             disabled={busy}
+            aria-busy={pdfLoading}
             onClick={() => void downloadPdf()}
           >
-            Download PDF
+            {pdfLoading ? 'Preparing PDF…' : 'Download PDF'}
           </button>
           <details className="ai-share">
             <summary>{isOwner ? 'Share link and people' : 'Sharing'}</summary>
@@ -559,7 +566,7 @@ export function TriplyAiWorkspace({
       preview === null ? (
         <div className="ai-empty">
           <span className="ai-empty-mark" aria-hidden="true">
-            <SparklesIcon className="size-7" />
+            <TriplyAiMark thinking={generating} />
           </span>
           <p className="ai-empty-title">
             {generating ? 'Triply AI is planning your days…' : 'Your itinerary appears here'}
@@ -687,7 +694,7 @@ export function TriplyAiWorkspace({
       <div className="ai-shell">
         <header className="ai-header">
           <span className="ai-header-mark" aria-hidden="true">
-            <SparklesIcon className="size-5" />
+            <TriplyAiMark thinking={generating || asking} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="ai-eyebrow">Triply AI</p>
@@ -698,6 +705,32 @@ export function TriplyAiWorkspace({
           <span className="ai-status" data-state={mapKind}>
             {status}
           </span>
+          {mode === 'trip' && plan !== null && (
+            <button
+              type="button"
+              className="ai-header-pdf"
+              disabled={busy}
+              aria-busy={pdfLoading}
+              onClick={() => void downloadPdf()}
+            >
+              {pdfLoading ? (
+                <span className="ai-header-pdf-spinner" aria-hidden="true" />
+              ) : (
+                <svg viewBox="0 0 20 20" aria-hidden="true" className="size-4" fill="none">
+                  <path
+                    d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 14.5V16h12v-1.5"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
+              <span className="ai-header-pdf-label">
+                {pdfLoading ? 'Preparing PDF…' : 'Download PDF'}
+              </span>
+            </button>
+          )}
           <button type="button" className="ai-close" onClick={requestClose}>
             <CloseIcon className="size-5" />
             <span className="sr-only">Close Triply AI</span>

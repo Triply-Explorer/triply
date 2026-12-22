@@ -25,7 +25,7 @@ import { MAX_ITINERARY_DAYS, MAX_STOPS_PER_DAY, dateOfDay, daysOf, insertStopTx,
 import { findTripFor } from '../trip.service.js';
 import { type Db, requireTripRole, touchTrip } from '../tripAccess.js';
 import { type Candidate, type CityInfo, describeCandidates, loadCandidates, loadCities } from './aiCatalog.js';
-import { cleanText, cleanTime, stopNameOf, stopNoteOf, straightLineKm } from './aiText.js';
+import { cleanText, cleanTime, refNames, stopNameOf, stopNoteOf, straightLineKm, withoutRefs } from './aiText.js';
 import { ProposalStore } from './proposalStore.js';
 import { ASSISTANT_SYSTEM, describePreferences } from './prompts.js';
 
@@ -229,6 +229,8 @@ export function simulate(
 ): Simulation {
   const { trip, stopRefs } = context;
   const refOf = new Map([...stopRefs].map(([ref, stop]) => [stop.id, ref]));
+  // Notes never show the data's internal codes (P…/F…/S…): they become the names.
+  const names = refNames(candidates, stopRefs);
   const plan = new Map<number, PlanStop[]>();
   for (const day of trip.days) {
     plan.set(
@@ -292,7 +294,7 @@ export function simulate(
             latitude: candidate.latitude,
             longitude: candidate.longitude,
             candidate,
-            aiNote: cleanText(op.note, 400),
+            aiNote: cleanText(withoutRefs(op.note, names), 400),
             destinationId: linkOfCity.get(candidate.citySlug) ?? null,
           },
           op.toPosition,
@@ -461,9 +463,12 @@ export async function chatAboutTrip(userId: string, tripId: string, body: ChatBo
     messages: [{ role: 'user', content: `<trip_data>\n${data}\n</trip_data>\n\n${first!.content}` }, ...rest],
   });
 
+  // The reply and its warning never show the data's internal codes (P…/F…/S…) either.
+  const names = refNames(candidates.byRef, context.stopRefs);
   const answer: ChatAnswer = {
-    reply: cleanText(output.reply, 2_000) || 'Here is what I found.',
-    impractical: output.impractical === null ? null : cleanText(output.impractical, 600) || null,
+    reply: cleanText(withoutRefs(output.reply, names), 2_000) || 'Here is what I found.',
+    impractical:
+      output.impractical === null ? null : cleanText(withoutRefs(output.impractical, names), 600) || null,
     proposal: null,
     skipped: [],
     readOnly: !context.canEdit,

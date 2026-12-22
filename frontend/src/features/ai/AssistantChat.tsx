@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
 import { ArrowRightIcon, SparklesIcon } from '../../components/icons.tsx'
+import { TriplyAiMark } from './TriplyAiMark.tsx'
 import { type EditProposal, MAX_MESSAGE_LENGTH } from './aiApi.ts'
 
 export interface ChatEntry {
@@ -169,7 +170,7 @@ export function AssistantChat({
     <section className="ai-chat" aria-labelledby={`${id}-title`}>
       <header className="ai-chat-head">
         <span className="ai-chat-mark" aria-hidden="true">
-          <SparklesIcon className="size-4" />
+          <TriplyAiMark thinking={pending} />
         </span>
         <div>
           <h3 id={`${id}-title`} className="ai-chat-title">
@@ -217,10 +218,8 @@ export function AssistantChat({
         )}
         {pending && (
           <p className="ai-typing" role="status">
-            <span aria-hidden="true" className="ai-typing-dots">
-              <i />
-              <i />
-              <i />
+            <span aria-hidden="true" className="ai-typing-mark">
+              <TriplyAiMark thinking />
             </span>
             {pendingLabel}
           </p>
