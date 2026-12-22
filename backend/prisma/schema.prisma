@@ -64,6 +64,7 @@ model Country {
   favoritedBy Favorite[]
   localFoods  LocalFood[]
   visits      CountryVisit[]
+  postcards   CountryPostcard[]
 
   @@index([continent])
   @@map("countries")
@@ -155,6 +156,7 @@ model User {
   uploadedPhotos      TripStopPhoto[]
   tripInvitesCreated  TripInvite[]     @relation("TripInviteCreatedBy")
   tripInvitesAccepted TripInvite[]     @relation("TripInviteAcceptedBy")
+  postcards           CountryPostcard[]
 
   @@map("users")
 }
@@ -346,6 +348,29 @@ model LocalFoodPlace {
   @@id([foodId, cityId])
   @@index([cityId])
   @@map("local_food_places")
+}
+
+/// "Postcard to Past Me" (My World): at most one per user and country. Written only for a
+/// stamped country (checked by the API); kept when the stamp is removed, shown again when the
+/// country is stamped again.
+/// CHECK: note 1-280 characters, not blank; the photo columns are all set or all null,
+/// photo_content_type image/jpeg, image/png or image/webp, photo_byte_size 1 byte - 3 MB and
+/// equal to octet_length(photo_data)
+model CountryPostcard {
+  userId           String   @map("user_id") @db.Uuid
+  countryCode      String   @map("country_code") @db.Char(2)
+  note             String
+  photoContentType String?  @map("photo_content_type")
+  photoByteSize    Int?     @map("photo_byte_size")
+  photoData        Bytes?   @map("photo_data")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  country Country @relation(fields: [countryCode], references: [code], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([userId, countryCode])
+  @@map("country_postcards")
 }
 
 /// The digital passport: one row = one visited country = one stamp.

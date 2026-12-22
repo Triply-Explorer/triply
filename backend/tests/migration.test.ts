@@ -451,9 +451,8 @@ describe('local food featured rank migration (additive)', () => {
         .join('\n')
     : '';
 
-  it('is the newest migration, after trip sharing, and runs in one transaction', () => {
+  it('comes right after trip sharing, and runs in one transaction', () => {
     expect(dir).toBeDefined();
-    expect(dirs.at(-1)).toBe(dir);
     expect(dirs.indexOf(dir!)).toBe(dirs.findIndex((entry) => entry.endsWith('_trip_sharing')) + 1);
     expect(body.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
   });
@@ -474,5 +473,45 @@ describe('local food featured rank migration (additive)', () => {
     expect(body).toMatch(/f\."name" = 'Aydın İnciri'/);
     expect(body).toMatch(/c\."slug" = 'aydin'/);
     expect(body).toMatch(/p\."featured_rank" IS NULL/);
+  });
+});
+
+describe('country postcards migration (additive)', () => {
+  const dirs = readdirSync(migrationsDir).filter((entry) => /^\d{14}_/.test(entry)).sort();
+  const dir = dirs.find((entry) => entry.endsWith('_country_postcards'));
+  const body = dir
+    ? readFileSync(`${migrationsDir}${dir}/migration.sql`, 'utf8')
+        .split('\n')
+        .filter((line) => !line.trimStart().startsWith('--'))
+        .join('\n')
+    : '';
+  const topLevel = body.replace(/DO \$\$[\s\S]*?\$\$;/g, '');
+
+  it('is the newest migration, after local food featured rank, and runs in one transaction', () => {
+    expect(dir).toBeDefined();
+    expect(dirs.at(-1)).toBe(dir);
+    expect(dirs.indexOf(dir!)).toBe(dirs.findIndex((entry) => entry.endsWith('_local_food_featured_rank')) + 1);
+    expect(topLevel.match(/^\s*(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/gim)?.map((m) => m.trim())).toEqual(['BEGIN', 'COMMIT']);
+  });
+
+  it('only creates country_postcards: one per user and country, gone with the user', () => {
+    expect([...body.matchAll(/CREATE TABLE "(\w+)"/g)].map((m) => m[1])).toEqual(['country_postcards']);
+    expect(new Set([...body.matchAll(/ALTER TABLE "(\w+)"/g)].map((m) => m[1]))).toEqual(new Set(['country_postcards']));
+    expect(body).toMatch(/CONSTRAINT "country_postcards_pkey" PRIMARY KEY \("user_id","country_code"\)/);
+    expect(body).toMatch(/FOREIGN KEY \("user_id"\) REFERENCES "users"\("id"\) ON DELETE CASCADE/);
+    expect(body).toMatch(/FOREIGN KEY \("country_code"\) REFERENCES "countries"\("code"\) ON DELETE RESTRICT/);
+    expect(body).not.toMatch(/\b(DROP|TRUNCATE|RENAME|GRANT|TRIGGER|FUNCTION|CREATE TYPE)\b/i);
+    expect(body).not.toMatch(/\bDELETE\s+FROM\b|\bUPDATE\s+"?\w+"?\s+SET\b|\bINSERT\s+INTO\b|ALTER\s+COLUMN/i);
+  });
+
+  it('limits the note to 280 characters and the photo to the stop photo rules', () => {
+    expect(body).toMatch(/CHECK \(char_length\("note"\) BETWEEN 1 AND 280 AND "note" ~ '\[\^\[:space:\]\]'\)/);
+    expect(body).toMatch(/"photo_content_type" IN \('image\/jpeg', 'image\/png', 'image\/webp'\)/);
+    expect(body).toMatch(/"photo_byte_size" BETWEEN 1 AND 3145728 AND "photo_byte_size" = octet_length\("photo_data"\)/);
+  });
+
+  it('keeps the Supabase Data API roles away from the new table', () => {
+    expect(body).toMatch(/ALTER TABLE "country_postcards" ENABLE ROW LEVEL SECURITY;/);
+    expect(body).toMatch(/REVOKE ALL ON TABLE "country_postcards" FROM %I/);
   });
 });
