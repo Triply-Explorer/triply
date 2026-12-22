@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
  * back button, reloads and shared links work, without reloading the page or the Earth.
  */
 export type ExperienceMode = 'home' | 'explore' | 'dashboard' | 'destination'
-/** `games`: the Pit Stop page ("Where am I?"); it keeps no server data and needs no account. */
+/** `games`: the Guess World game page; it keeps no server data and needs no account. */
 export type DashboardSection = 'trips' | 'saved' | 'world' | 'games'
 
 export interface ExperienceState {

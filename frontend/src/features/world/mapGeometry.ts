@@ -77,6 +77,10 @@ export interface MapCountry {
   d: string
   /** Where a label or a highlight centres. */
   label: [number, number]
+  /** Approximate land area (square degrees × cos latitude): decides which names fit. */
+  size: number
+  /** [minX, minY, maxX, maxY] in map units of the largest polygon (neighbours for colouring). */
+  box: [number, number, number, number]
 }
 
 /** Points closer than this (SVG units) to the last kept one are dropped: a lighter path. */
@@ -101,7 +105,23 @@ function ringPath(ring: number[]): string {
 
 function toMapCountry(shape: CountryShape): MapCountry {
   const d = shape.polygons.flatMap((polygon) => polygon.map(ringPath)).join('')
-  return { code: shape.code, name: shape.name, d, label: project(shape.labelLon, shape.labelLat) }
+  let main = 0
+  shape.areas.forEach((area, index) => {
+    if (area > (shape.areas[main] ?? 0)) main = index
+  })
+  const [west, south, east, north] = shape.boxes[main] ?? [0, 0, 0, 0]
+  const [x1, y1] = project(west, north)
+  const [x2, y2] = project(east, south)
+  const [x3] = project(west, south)
+  const [x4] = project(east, north)
+  return {
+    code: shape.code,
+    name: shape.name,
+    d,
+    label: project(shape.labelLon, shape.labelLat),
+    size: shape.areas.reduce((sum, area) => sum + area, 0),
+    box: [Math.min(x1, x3), y1, Math.max(x2, x4), y2],
+  }
 }
 
 /** Meridians every 30° and parallels every 30°, as one faint path. */

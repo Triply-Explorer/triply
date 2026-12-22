@@ -1,5 +1,5 @@
 /**
- * "Where am I?": the rules of Pit Stop's game, apart from the screen. Five rounds; each
+ * Guess World: the rules of the game, apart from the screen. Five rounds; each
  * shows a clue about a TRIPLY destination (a local dish, how the city is described, a photo,
  * the continent), the player drops a pin on the world map and scores by how close it lands.
  */
