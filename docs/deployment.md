@@ -8,7 +8,14 @@ settings) and means the frontend needs no API address of its own.
 ```
 browser ──> triply.vercel.app ──┬── static files (React build)
                                 └── /api/*  ──> triply-api.onrender.com ──> Supabase
+
+browser ──> Preview address ────┬── static files (that branch's build)
+                                └── /api/*  ──> staging API ──> staging Supabase (test data only)
 ```
+
+Only the production host reaches the production API. Every other host, including all
+Vercel Preview addresses, is sent to a separate staging API (see
+[Preview deployments](#preview-deployments)).
 
 The addresses above are examples. Verify them against the target environment.
 
@@ -48,7 +55,8 @@ generate the Prisma client without applying migrations or seeding the database.
 
    Use the two pooler URLs, not the "direct connection" one: the pooler works over IPv4,
    which every host supports.
-3. Verify the actual service URL against the API rewrite in `frontend/vercel.json`.
+3. Verify the actual service URL against the production API rewrite in
+   `frontend/vercel.json` (the rule with the `host` condition).
    The Blueprint checks `/api/v1/health`, which can succeed while the database is offline.
    After an approved deployment, also check `/api/v1/health/db` on that service for
    HTTP 200 and `"success": true`.
@@ -66,6 +74,17 @@ that takes up to a minute; open the site a few minutes before a demo.
 3. Deploy, then put the address Vercel gives you into `CLIENT_URL` on Render and redeploy
    the API.
 
+`vercel.json` has two `/api` rules, applied in order (the first match wins):
+
+1. requests whose host is exactly `triply.vercel.app` go to the production API;
+2. every other host goes to the staging API.
+
+A new production domain (for example a custom domain) therefore reaches **staging** until a
+rule with its exact host is added above the staging rule, and its origin is added to the
+production `CLIENT_URL`. That fails safe: an address that is not listed never reaches
+production data. The `host` condition uses `{ "eq": "..." }` because a plain string is read
+as a regular expression.
+
 `vercel.json` also sends every other path to `index.html`, so links like
 `/shared/<token>` work when opened directly.
 
@@ -79,6 +98,80 @@ that takes up to a minute; open the site a few minutes before a demo.
 
 ## Preview deployments
 
-Vercel also builds every branch on its own address. Those addresses are not in
-`CLIENT_URL`, so logging in fails there. Add them to `CLIENT_URL` (comma separated) if
-you need them.
+Vercel builds every branch on its own address, such as
+`triply-<hash>-<team>.vercel.app` or `triply-git-<branch>-<team>.vercel.app`. Previews run
+code that has not been reviewed yet, so they never talk to the production API, its database
+or its users. Do **not** add Preview addresses to the production `CLIENT_URL`.
+
+Instead, `frontend/vercel.json` sends their `/api` requests to a staging API with its own
+database. The staging API trusts the Preview addresses through `CLIENT_ORIGIN_PATTERN`,
+so new branches need no configuration.
+
+### Staging setup (once)
+
+1. **Database:** create a separate Supabase project (for example `triply-staging`). Never
+   copy production users or data into it. Apply the migrations and, optionally, seed the
+   catalog, with `DIRECT_URL` pointing at the **staging** project only:
+
+   ```
+   npx prisma migrate deploy
+   npm run db:seed -- --apply
+   ```
+
+   Both commands use `DIRECT_URL`. Check it before running them.
+2. **API:** create a second Render web service (for example `triply-api-staging`) from the
+   same repository, with the same settings as `triply-api` (root `backend`, the same build
+   and start commands, health check `/api/v1/health`). Set:
+
+   | Variable | Value |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `NODE_VERSION` | `24` |
+   | `APP_ENV` | `staging` |
+   | `TRUST_PROXY` | `2` |
+   | `DB_SSL_CA_PATH` | `certs/supabase-ca-2021.crt` |
+   | `DATABASE_URL`, `DIRECT_URL` | the **staging** Supabase pooler URLs |
+   | `JWT_ACCESS_SECRET` | a **new** random value, never the production one |
+   | `CLIENT_URL` | at least one exact origin, e.g. the Preview address of a staging branch |
+   | `CLIENT_ORIGIN_PATTERN` | see below |
+   | `GEOAPIFY_API_KEY`, `UNSPLASH_ACCESS_KEY` | optional; separate keys keep quotas apart |
+   | `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | leave unset (AI answers 503), or separate keys with spending limits |
+
+   Never give the staging service production database URLs, the production JWT secret or
+   other production credentials.
+3. **Pattern:** for a Vercel team slug `<team>`, use
+
+   ```
+   ^https://triply-(?:[a-z0-9]{9}|git-[a-z0-9-]{1,63})-<team>\.vercel\.app$
+   ```
+
+   The server refuses to start if the pattern is set without `APP_ENV=staging`, is not
+   anchored (`^https://` ... `$`), is not a valid regular expression, or matches obviously
+   foreign origins (any Vercel project, another team, plain http, other domains). The
+   pattern only admits origins on staging; production accepts nothing but its exact
+   `CLIENT_URL`.
+4. **Routing:** replace the placeholder `https://triply-api-staging.invalid` in
+   `frontend/vercel.json` with the staging service's address. Until then Preview API calls
+   fail, and production is unaffected.
+5. **Protection:** keep Vercel Deployment Protection (Vercel Authentication) on for
+   Previews, so only team members can open them.
+
+### Check
+
+On a Preview:
+
+- `/api/v1/health/db` answers HTTP 200 (served by staging);
+- register a **new** test account, log out and log in again (production accounts do not
+  exist on staging);
+- the `triply_refresh` cookie is set for the Preview host only.
+
+On production (`triply.vercel.app`), after the change is deployed: log in with an existing
+account. If that fails, production requests are reaching staging: check the `host` rule in
+`vercel.json` first.
+
+### Why not a pattern on production
+
+A pattern on `*.vercel.app` names cannot prove that an address belongs to this project:
+another account can choose project and team names that produce a matching host. On
+staging that risk is limited to test accounts. On production it would expose real users,
+and it would also put unreviewed branch code in front of their sessions.

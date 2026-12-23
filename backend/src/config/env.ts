@@ -39,8 +39,46 @@ const optionalApiKey = (name: string, allowDots = false) =>
       .optional(),
   );
 
+/**
+ * Origins a CLIENT_ORIGIN_PATTERN must never match. A pattern that admits one of them is too
+ * broad (any *.vercel.app project, another Vercel team, plain http or a lookalike domain) and
+ * stops the server from starting.
+ */
+export const FORBIDDEN_PATTERN_PROBES = [
+  'https://vercel.app',
+  'https://evil.vercel.app',
+  'https://evil-project-evil-team.vercel.app',
+  'https://evil.example.com',
+  'https://vercel.app.evil.example.com',
+  'http://localhost:5173',
+] as const;
+
+function compiles(pattern: string): boolean {
+  try {
+    new RegExp(pattern);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Rejects patterns that could trust everything: they must be anchored to a full https origin. */
+function isSafeOriginPattern(pattern: string): boolean {
+  // Zod runs every refinement, so an invalid pattern can reach this check too.
+  if (!compiles(pattern) || !pattern.startsWith('^https://') || !pattern.endsWith('$')) return false;
+  const regex = new RegExp(pattern);
+  return FORBIDDEN_PATTERN_PROBES.every((probe) => !regex.test(probe));
+}
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  // Which deployment this is. Unset: production when NODE_ENV=production, else development.
+  // Only APP_ENV=staging (a backend with its own database and no real users) may use
+  // CLIENT_ORIGIN_PATTERN.
+  APP_ENV: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.enum(['production', 'staging', 'development']).optional(),
+  ),
   PORT: z.coerce.number().int().min(1).max(65535).default(5000),
   CLIENT_URL: z
     .string()
@@ -54,6 +92,22 @@ const envSchema = z.object({
     .pipe(z.array(z.url({ protocol: /^https?$/ })).min(1))
     // Browsers send Origin without a path or trailing slash; normalise so CORS matches.
     .transform((origins) => origins.map((origin) => new URL(origin).origin)),
+  // Staging only: an anchored regular expression for extra trusted origins, such as this
+  // project's Vercel Preview addresses. Matched against the whole Origin header, in addition to
+  // CLIENT_URL. Never set it on production: the server refuses to start unless APP_ENV=staging.
+  CLIENT_ORIGIN_PATTERN: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z
+      .string()
+      .trim()
+      .max(300, 'CLIENT_ORIGIN_PATTERN must be at most 300 characters')
+      .refine(compiles, { error: 'CLIENT_ORIGIN_PATTERN must be a valid regular expression' })
+      .refine(isSafeOriginPattern, {
+        error: "CLIENT_ORIGIN_PATTERN must start with '^https://', end with '$' and match only this project's origins",
+      })
+      .transform((value) => new RegExp(value))
+      .optional(),
+  ),
 
   // Runtime connection (Supabase transaction pooler).
   DATABASE_URL: postgresUrl('DATABASE_URL'),
@@ -136,7 +190,22 @@ const envSchema = z.object({
   AI_PROVIDER: z.enum(['anthropic', 'gemini']).optional(),
   // Triply AI requests (city suggestions, itinerary generation, chat) per user per 15 minutes.
   AI_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10_000).default(30),
-});
+})
+  // Startup guard: an origin pattern is a staging convenience, never allowed on production.
+  .superRefine((value, ctx) => {
+    const appEnv = value.APP_ENV ?? (value.NODE_ENV === 'production' ? 'production' : 'development');
+    if (value.CLIENT_ORIGIN_PATTERN !== undefined && appEnv !== 'staging') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['CLIENT_ORIGIN_PATTERN'],
+        message: 'CLIENT_ORIGIN_PATTERN is only allowed when APP_ENV=staging',
+      });
+    }
+  })
+  .transform((value) => ({
+    ...value,
+    APP_ENV: value.APP_ENV ?? (value.NODE_ENV === 'production' ? 'production' : 'development'),
+  }));
 
 export type Env = z.infer<typeof envSchema>;
 
